@@ -111,7 +111,7 @@ export default function AdminPermissionMatrix() {
           <div className="space-y-1.5">
             <label className={lab}>Email</label>
             <input autoFocus type="email" className="input w-full" value={editing.email} onChange={e => setEditing({ ...editing, email: e.target.value })} />
-            {!!editing.id && (
+            {(!!editing.id || role !== 'STUDENT') && (
               <>
                 <label className={lab}>Họ tên</label>
                 <input className="input w-full" value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} />
