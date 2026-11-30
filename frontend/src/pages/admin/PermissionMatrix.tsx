@@ -80,7 +80,7 @@ export default function AdminPermissionMatrix() {
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="table-header">
-                <th className="text-left px-4 py-3">MSSV</th>
+                <th className="text-left px-4 py-3">{role === 'STUDENT' ? 'MSSV' : 'Username'}</th>
                 <th className="text-left px-4 py-3">Họ tên</th>
                 <th className="text-left px-4 py-3">Email</th>
                 <th className="text-left px-4 py-3">Trạng thái</th>
@@ -117,9 +117,9 @@ export default function AdminPermissionMatrix() {
                 <input className="input w-full" value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} />
               </>
             )}
-            {!!editing.id && (
+            {(!!editing.id || role !== 'STUDENT') && (
               <>
-              <label className={lab}>MSSV</label>
+              <label className={lab}>{role === 'STUDENT' ? 'MSSV' : 'Username'}</label>
               <input disabled={!!editing.id} className="input w-full" value={editing.username} onChange={e => setEditing({ ...editing, username: e.target.value })} />
               <label className={lab}>{editing.id ? 'Mật khẩu mới (bỏ trống nếu không đổi)' : 'Mật khẩu'}</label>
               <input type="password" autoComplete="new-password" className="input w-full" value={editing.password} onChange={e => setEditing({ ...editing, password: e.target.value })} />
