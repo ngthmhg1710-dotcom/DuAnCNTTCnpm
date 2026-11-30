@@ -43,7 +43,6 @@ const StaffAnalytics = lazy(() => import('./pages/staff/Analytics'))
 const StaffReports = lazy(() => import('./pages/staff/Reports'))
 const StaffReportDetail = lazy(() => import('./pages/staff/ReportDetail'))
 const StaffAttentionStudents = lazy(() => import('./pages/staff/AttentionStudents'))
-const StaffRecommendations = lazy(() => import('./pages/staff/Recommendations'))
 const StaffNotifications = lazy(() => import('./pages/staff/Notifications'))
 const StaffMessages = lazy(() => import('./pages/staff/Messages'))
 
@@ -123,7 +122,6 @@ export default function App() {
         <Route path="reports" element={<StaffReports />} />
         <Route path="reports/:id" element={<StaffReportDetail />} />
         <Route path="attention-students" element={<StaffAttentionStudents />} />
-        <Route path="recommendations" element={<StaffRecommendations />} />
         <Route path="notifications" element={<StaffNotifications />} />
         <Route path="messages" element={<StaffMessages />} />
       </Route>

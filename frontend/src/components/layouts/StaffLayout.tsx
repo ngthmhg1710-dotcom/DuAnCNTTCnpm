@@ -11,7 +11,6 @@ import {
   LineChartOutlined,
   FileDoneOutlined,
   WarningOutlined,
-  BulbOutlined,
   BellOutlined,
   SendOutlined,
   LogoutOutlined,
@@ -30,7 +29,6 @@ const navItems = [
   { to: '/staff/analytics', icon: <LineChartOutlined />, label: 'Thống kê' },
   { to: '/staff/reports', icon: <FileDoneOutlined />, label: 'Báo cáo' },
   { to: '/staff/attention-students', icon: <WarningOutlined />, label: 'Cần chú ý' },
-  { to: '/staff/recommendations', icon: <BulbOutlined />, label: 'Hoạt động đề xuất' },
   { to: '/staff/notifications', icon: <BellOutlined />, label: 'Thông báo' },
   { to: '/staff/messages', icon: <SendOutlined />, label: 'Gửi nhắc nhở' },
 ]
