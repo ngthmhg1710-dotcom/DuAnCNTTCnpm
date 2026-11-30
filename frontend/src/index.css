@@ -993,3 +993,16 @@ html { scroll-behavior: smooth; }
   padding: 16px;
   background: #fff;
 }
+
+/* Nút lọc dạng viên thuốc: co theo nội dung (khác .badge ở staff/admin có chiều rộng cố định) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-width: 1px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}

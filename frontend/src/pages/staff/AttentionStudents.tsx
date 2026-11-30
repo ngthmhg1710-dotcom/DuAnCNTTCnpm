@@ -128,9 +128,9 @@ export default function StaffAttentionStudents() {
       <StatFilterBar value={filters} onChange={setFilters} showCategory={false} semesterAllLabel="Học kỳ hiện tại" />
 
       <div className="flex flex-wrap gap-2 mb-4">
-        <button onClick={() => setFlag('')} className={`badge border ${flag === '' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}`}>Tất cả</button>
+        <button onClick={() => setFlag('')} className={`chip ${flag === '' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}>Tất cả</button>
         {data?.summary?.map(s => (
-          <button key={s.code} onClick={() => setFlag(s.code === flag ? '' : s.code)} className={`badge border ${flag === s.code ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}`}>
+          <button key={s.code} onClick={() => setFlag(s.code === flag ? '' : s.code)} className={`chip ${flag === s.code ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}>
             {s.label} ({s.count})
           </button>
         ))}

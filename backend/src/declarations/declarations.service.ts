@@ -60,7 +60,11 @@ export class DeclarationsService {
         select: { code: true },
       });
       if (dup) throw new BadRequestException(`Bạn đã khai báo hoạt động này (${dup.code}).`);
-      info = { external: true, type: str(ext.type) || 'Khác', startDate: String(ext.startDate), location: str(ext.location) || undefined };
+      const type = str(ext.type);
+      if (type && !(await this.prisma.category.findUnique({ where: { type_name: { type: 'CRITERIA_GROUP', name: type } } }))) {
+        throw new BadRequestException('Loại hoạt động phải là một nhóm tiêu chí có trong hệ thống.');
+      }
+      info = { external: true, type: type || 'Khác', startDate: String(ext.startDate), location: str(ext.location) || undefined };
     }
 
     const count = await this.prisma.declaration.count();
