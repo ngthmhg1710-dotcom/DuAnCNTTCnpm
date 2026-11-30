@@ -56,7 +56,7 @@ export default function StaffCriteriaCreate() {
             <option value="">-- Chọn nhóm --</option>
             {[...new Set([...categories, form.group].filter(Boolean))].map(c => <option key={c}>{c}</option>)}
           </select>
-          <p className="text-xs text-slate-400 mt-1">Thêm nhóm ở trang Quản lý tiêu chí; đổi tên/xóa nhóm ở Admin → Danh mục → Nhóm tiêu chí. Hoạt động có loại trùng tên nhóm sẽ được tính vào tiêu chí.</p>
+          <p className="text-xs text-slate-400 mt-1">Thêm/đổi tên nhóm ở Admin → Danh mục → Nhóm tiêu chí. Hoạt động có loại trùng tên nhóm sẽ được tính vào tiêu chí.</p>
         </div>
         <div>
           <label htmlFor="cc-name" className="block text-sm font-medium text-slate-700 mb-1.5">Tên tiêu chí</label>

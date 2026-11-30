@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { Transform } from 'class-transformer';
@@ -28,10 +28,8 @@ export class CategoriesController {
     return this.service.list((CATEGORY_TYPES as readonly string[]).includes(type) ? (type as CategoryType) : 'ACTIVITY');
   }
 
-  // Cán bộ chỉ được thêm nhóm tiêu chí; các loại danh mục khác do Admin quản lý.
-  @Post() @Roles(Role.ADMIN, Role.STAFF)
-  create(@Body() dto: CategoryDto, @Req() req: any) {
-    if (req.user.role === Role.STAFF && dto.type !== 'CRITERIA_GROUP') throw new ForbiddenException('Cán bộ chỉ được thêm nhóm tiêu chí.');
+  @Post() @Roles(Role.ADMIN)
+  create(@Body() dto: CategoryDto) {
     return this.service.create(dto.type, dto.name);
   }
 
