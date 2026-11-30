@@ -23,15 +23,6 @@ export default function CriteriaDetail() {
       <h1 className="text-xl font-bold text-slate-800 mb-1">{g.name}</h1>
       <p className="text-slate-500 text-sm mb-5">Thông tin hỗ trợ theo dõi, không phải chấm điểm rèn luyện chính thức</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-        {[['Mức yêu cầu', `${g.required} hoạt động`], ['Kết quả hiện tại', `${g.current} hoạt động`], ['Còn thiếu', `${g.missing} hoạt động`]].map(([k, v]) => (
-          <div key={k} className="stat-card text-center">
-            <div className="text-lg font-bold text-slate-800">{v}</div>
-            <div className="text-xs text-slate-500 mt-1">{k}</div>
-          </div>
-        ))}
-      </div>
-
       {ruleRows.length > 0 && (
         <div className="card mb-4 overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100">
