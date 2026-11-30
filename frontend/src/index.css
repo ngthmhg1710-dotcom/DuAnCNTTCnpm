@@ -1004,5 +1004,10 @@ html { scroll-behavior: smooth; }
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+  color: #475569;
+  background: #fff;
+  border-color: #e2e8f0;
   transition: background-color 0.15s;
 }
+.chip:hover { background: #f8fafc; }
+.chip.active { color: #fff; background: #1e293b; border-color: #1e293b; }
