@@ -15,22 +15,22 @@ export class SemestersController {
     return this.service.list();
   }
 
-  @Post() @Roles(Role.STAFF, Role.ADMIN)
+  @Post() @Roles(Role.ADMIN)
   create(@Body() dto: SemesterDto) {
     return this.service.create(dto);
   }
 
-  @Patch(':id') @Roles(Role.STAFF, Role.ADMIN)
+  @Patch(':id') @Roles(Role.ADMIN)
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: SemesterDto) {
     return this.service.update(id, dto);
   }
 
-  @Post(':id/current') @Roles(Role.STAFF, Role.ADMIN)
+  @Post(':id/current') @Roles(Role.ADMIN)
   setCurrent(@Param('id', ParseIntPipe) id: number) {
     return this.service.setCurrent(id);
   }
 
-  @Delete(':id') @Roles(Role.STAFF, Role.ADMIN)
+  @Delete(':id') @Roles(Role.ADMIN)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.service.remove(id);
   }

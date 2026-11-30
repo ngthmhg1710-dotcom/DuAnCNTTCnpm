@@ -36,7 +36,6 @@ const StaffActivityDetail = lazy(() => import('./pages/staff/ActivityDetail'))
 const StaffParticipations = lazy(() => import('./pages/staff/Participations'))
 const StaffVerifications = lazy(() => import('./pages/staff/Verifications'))
 const StaffVerificationDetail = lazy(() => import('./pages/staff/VerificationDetail'))
-const StaffSemesters = lazy(() => import('./pages/staff/Semesters'))
 const StaffCriteria = lazy(() => import('./pages/staff/Criteria'))
 const StaffCriteriaCreate = lazy(() => import('./pages/staff/CriteriaCreate'))
 const StaffCriteriaDetail = lazy(() => import('./pages/staff/CriteriaDetail'))
@@ -54,6 +53,7 @@ const AdminAccounts = lazy(() => import('./pages/admin/Accounts'))
 const AdminAccountDetail = lazy(() => import('./pages/admin/AccountDetail'))
 const AdminRoles = lazy(() => import('./pages/admin/Roles'))
 const AdminPermissionMatrix = lazy(() => import('./pages/admin/PermissionMatrix'))
+const AdminSemesters = lazy(() => import('./pages/admin/Semesters'))
 const AdminCategories = lazy(() => import('./pages/admin/Categories'))
 const AdminIntegrations = lazy(() => import('./pages/admin/Integrations'))
 const AdminSynchronization = lazy(() => import('./pages/admin/Synchronization'))
@@ -115,7 +115,6 @@ export default function App() {
         <Route path="participations" element={<StaffParticipations />} />
         <Route path="verifications" element={<StaffVerifications />} />
         <Route path="verifications/:id" element={<StaffVerificationDetail />} />
-        <Route path="semesters" element={<StaffSemesters />} />
         <Route path="criteria" element={<StaffCriteria />} />
         <Route path="criteria/create" element={<StaffCriteriaCreate />} />
         <Route path="criteria/:id" element={<StaffCriteriaDetail />} />
@@ -141,6 +140,7 @@ export default function App() {
         <Route path="accounts/:id" element={<AdminAccountDetail />} />
         <Route path="roles" element={<AdminRoles />} />
         <Route path="roles/:id/permissions" element={<AdminPermissionMatrix />} />
+        <Route path="semesters" element={<AdminSemesters />} />
         <Route path="categories" element={<AdminCategories />} />
         <Route path="integrations" element={<AdminIntegrations />} />
         <Route path="synchronization" element={<AdminSynchronization />} />
