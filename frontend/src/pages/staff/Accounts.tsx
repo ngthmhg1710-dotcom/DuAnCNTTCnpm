@@ -38,7 +38,7 @@ export default function StaffAccounts() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Tài khoản sinh viên</h1>
-          <p className="text-slate-500 text-sm mt-1">Cấp mail, thêm, sửa, xóa tài khoản sinh viên</p>
+          <p className="text-slate-500 text-sm mt-1">Cấp tài khoản bằng email (MSSV lấy từ email), sửa, xóa tài khoản sinh viên</p>
         </div>
         <button onClick={() => setEditing(empty)} className="btn-primary self-start sm:self-auto">+ Thêm tài khoản</button>
       </div>
@@ -81,12 +81,16 @@ export default function StaffAccounts() {
       {editing && (
         <Modal title={editing.id ? 'Sửa tài khoản' : 'Thêm tài khoản'} onClose={() => setEditing(null)}>
           <div className="space-y-1.5">
-            <label className={lab}>MSSV</label>
-            <input autoFocus disabled={!!editing.id} className="input w-full" value={editing.username} onChange={e => setEditing({ ...editing, username: e.target.value })} />
-            <label className={lab}>Họ tên</label>
-            <input className="input w-full" value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} />
             <label className={lab}>Email</label>
-            <input type="email" className="input w-full" value={editing.email} onChange={e => setEditing({ ...editing, email: e.target.value })} />
+            <input autoFocus={!editing.id} type="email" className="input w-full" value={editing.email} onChange={e => setEditing({ ...editing, email: e.target.value })} />
+            {!!editing.id && (
+              <>
+              <label className={lab}>MSSV</label>
+              <input autoFocus disabled={!!editing.id} className="input w-full" value={editing.username} onChange={e => setEditing({ ...editing, username: e.target.value })} />
+              <label className={lab}>Họ tên</label>
+              <input className="input w-full" value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} />
+              </>
+            )}
             {!!editing.id && (
               <>
                 <label className={lab}>Trạng thái</label>

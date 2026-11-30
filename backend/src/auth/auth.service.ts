@@ -22,7 +22,7 @@ export class AuthService {
   async createUser(actor: any, b: any) {
     const role = actor.role === 'ADMIN' && b.role ? b.role : 'STUDENT';
     const email = String(b.email || '').trim().toLowerCase();
-    const username = String(b.username || '').trim() || email;
+    const username = String(b.username || '').trim() || (role === 'STUDENT' ? email.split('@')[0] : email); // email sinh viên TDTU có dạng MSSV@student.tdtu.edu.vn
     if (!username || !email) throw new BadRequestException('Thiếu email');
     try {
       const user = await this.prisma.user.create({ data: { username, email, name: b.name || email.split('@')[0], role, passwordHash: b.password ? hashPw(String(b.password)) : null } });
