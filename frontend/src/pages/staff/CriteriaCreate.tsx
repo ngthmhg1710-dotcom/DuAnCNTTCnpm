@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
-import { getCategories, getCriteria, getSemesters, saveCriteria, type Semester } from '../../lib/api'
+import { getCategories, getCriteria, getSemesters, saveCategory, saveCriteria, type Semester } from '../../lib/api'
 
 export default function StaffCriteriaCreate() {
   const navigate = useNavigate()
@@ -24,6 +24,18 @@ export default function StaffCriteriaCreate() {
       })
     }
   }, [id])
+
+  const addGroup = async () => {
+    const name = prompt('Tên nhóm tiêu chí mới:')?.trim()
+    if (!name) return
+    try {
+      await saveCategory({ type: 'CRITERIA_GROUP', name })
+      setCategories(c => (c.includes(name) ? c : [...c, name]))
+      setForm(f => ({ ...f, group: name }))
+    } catch (e: any) {
+      setToast(e?.response?.data?.message?.toString() || 'Không thêm được nhóm.')
+    }
+  }
 
   const handleSave = async () => {
     if (!form.semesterId) return setToast('Vui lòng tạo học kỳ trước.')
@@ -56,7 +68,8 @@ export default function StaffCriteriaCreate() {
             <option value="">-- Chọn nhóm --</option>
             {[...new Set([...categories, form.group].filter(Boolean))].map(c => <option key={c}>{c}</option>)}
           </select>
-          <p className="text-xs text-slate-400 mt-1">Thêm/đổi tên nhóm ở Admin → Danh mục → Nhóm tiêu chí. Hoạt động có loại trùng tên nhóm sẽ được tính vào tiêu chí.</p>
+          <button type="button" onClick={addGroup} className="text-xs text-blue-600 hover:underline mt-1">+ Thêm nhóm mới</button>
+          <p className="text-xs text-slate-400 mt-1">Đổi tên/xóa nhóm ở Admin → Danh mục → Nhóm tiêu chí. Hoạt động có loại trùng tên nhóm sẽ được tính vào tiêu chí.</p>
         </div>
         <div>
           <label htmlFor="cc-name" className="block text-sm font-medium text-slate-700 mb-1.5">Tên tiêu chí</label>
