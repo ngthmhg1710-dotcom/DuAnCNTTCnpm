@@ -61,7 +61,8 @@ export default function StudentDashboard() {
     `${c.earned ?? 0}/${c.points ?? 0}`,
     `Đã tham gia ${c.current}/${c.required} lần`,
     DOTS[i % DOTS.length],
-  ])
+    c.id,
+  ] as const)
   const score = progress?.estimated ?? 0
   const maxTotal = progress?.maxTotal ?? 0
   const pct = maxTotal ? Math.round((score / maxTotal) * 100) : 0
@@ -115,10 +116,10 @@ export default function StudentDashboard() {
       </section>
 
       <section className="category-grid">
-        {categories.map(([name, score, state, dot]) => (
+        {categories.map(([name, score, state, dot, id]) => (
           <button
-            key={name}
-            onClick={() => navigate('/student/criteria')}
+            key={id}
+            onClick={() => navigate(`/student/criteria/${id}`)}
             className="category-item"
             aria-label={`Xem chi tiết tiêu chí ${name}`}
           >
