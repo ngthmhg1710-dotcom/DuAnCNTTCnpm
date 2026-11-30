@@ -1,8 +1,8 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
-import { Observable, tap } from 'rxjs';
+import { Observable, from, switchMap, tap } from 'rxjs';
 import { PrismaService } from '../prisma.service';
 
-type Rule = { action: string | ((req: any) => string); object: string; detail?: (req: any, res: any) => string };
+type Rule = { model?: 'activity' | 'criteria' | 'semester' | 'category' | 'integration' | 'roleDef'; setting?: string; action: string | ((req: any) => string); object: string; detail?: (req: any, res: any) => string };
 
 const login: Rule = { action: 'LOGIN', object: 'Tài khoản', detail: (req) => String(req.body?.username ?? req.body?.email ?? '') };
 const declAction: Record<string, string> = { receive: 'RECEIVE', approve: 'APPROVE', reject: 'REJECT', supplement: 'REQUEST_INFO' };
@@ -10,6 +10,7 @@ const declAction: Record<string, string> = { receive: 'RECEIVE', approve: 'APPRO
 const PART_LABEL: Record<string, string> = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng', CANCELLED: 'Hủy đăng ký' };
 
 // Đổi trạng thái hoạt động (chỉ gửi cờ trạng thái) được ghi riêng để nhìn log biết ngay là công bố/đóng/hủy.
+const SECRET = ['apiKey', 'password'];
 const STATE_KEYS = ['published', 'closed', 'cancelled'];
 const isStateOnly = (b: any) => b && Object.keys(b).length > 0 && Object.keys(b).every((k) => STATE_KEYS.includes(k));
 function activityAction(req: any) {
@@ -32,34 +33,35 @@ const RULES: Record<string, Rule> = {
   'POST /students/import': { action: 'IMPORT', object: 'Sinh viên', detail: (_r, res) => `Thêm ${res?.created ?? 0}, lỗi ${res?.errors?.length ?? 0}` },
   'POST /auth/logout': { action: 'REVOKE_TOKEN', object: 'Tài khoản', detail: () => 'Đăng xuất, thu hồi token' },
   'POST /activities': { action: 'CREATE', object: 'Hoạt động', detail: (req) => String(req.body?.title ?? '') },
-  'PATCH /activities/:id': { action: activityAction, object: 'Hoạt động', detail: activityDetail },
+  'PATCH /activities/:id': { model: 'activity', action: activityAction, object: 'Hoạt động', detail: activityDetail },
   'DELETE /activities/:id': { action: 'DELETE', object: 'Hoạt động' },
   'POST /semesters': { action: 'CREATE', object: 'Học kỳ', detail: (req) => `${req.body?.name ?? ''} ${req.body?.year ?? ''}` },
-  'PATCH /semesters/:id': { action: 'UPDATE', object: 'Học kỳ' },
+  'PATCH /semesters/:id': { model: 'semester', action: 'UPDATE', object: 'Học kỳ' },
   'POST /semesters/:id/current': { action: 'SET_CURRENT', object: 'Học kỳ' },
   'DELETE /semesters/:id': { action: 'DELETE', object: 'Học kỳ' },
   'POST /criteria': { action: 'CREATE', object: 'Tiêu chí', detail: (req) => String(req.body?.name ?? '') },
-  'PATCH /criteria/:id': { action: 'UPDATE', object: 'Tiêu chí' },
+  'PATCH /criteria/:id': { model: 'criteria', action: 'UPDATE', object: 'Tiêu chí' },
   'DELETE /criteria/:id': { action: 'DELETE', object: 'Tiêu chí' },
   'POST /categories': { action: 'CREATE', object: 'Danh mục', detail: (req) => `${req.body?.type ?? ''}: ${req.body?.name ?? ''}` },
-  'PATCH /categories/:id': { action: 'UPDATE', object: 'Danh mục', detail: (req) => `Đổi tên → ${req.body?.name ?? ''}` },
+  'PATCH /categories/:id': { model: 'category', action: 'UPDATE', object: 'Danh mục', detail: (req) => `Đổi tên → ${req.body?.name ?? ''}` },
   'DELETE /categories/:id': { action: 'DELETE', object: 'Danh mục' },
-  'PUT /alert-settings': { action: 'UPDATE', object: 'Cấu hình cảnh báo', detail: (req) => JSON.stringify(req.body ?? {}) },
+  'PUT /alert-settings': { setting: 'alerts', action: 'UPDATE', object: 'Cấu hình cảnh báo', detail: (req) => JSON.stringify(req.body ?? {}) },
   'POST /analytics/reminders': { action: 'REMIND', object: 'Thông báo', detail: (_r, res) => `Nhắc nhở sinh viên: gửi ${res?.sent ?? 0}, bỏ qua ${res?.skipped ?? 0} (đã nhắc trong 7 ngày), ${res?.flagged ?? 0} bị gắn cờ` },
   'POST /messages/send': { action: 'SEND', object: 'Thông báo', detail: (req, res) => `Gửi tới ${res?.students ?? 0} sinh viên của ${req.body?.activityIds?.length ?? 0} hoạt động (hệ thống ${res?.app ?? 0}, email ${res?.email ?? 0}, email lỗi ${res?.emailFailedCount ?? 0}): ${String(req.body?.subject ?? '').slice(0, 80)}` },
   'POST /jobs/run': { action: 'AUTO_REMIND', object: 'Thông báo', detail: (_r, res) => res ? `Tự động: nhắc ${res.activities?.length ?? 0} hoạt động${res.criteria && !res.criteria.error ? `, nhắc tiêu chí ${res.criteria.sent ?? 0} sinh viên` : ''}` : 'Bị từ chối (sai/thiếu khóa)' },
-  'PUT /alert-settings/reminders': { action: 'UPDATE', object: 'Cấu hình nhắc nhở', detail: (req) => `Tự động: ${req.body?.auto ? 'bật' : 'tắt'}, kèm email: ${req.body?.email ? 'bật' : 'tắt'}` },
+  'PUT /alert-settings/reminders': { setting: 'reminders', action: 'UPDATE', object: 'Cấu hình nhắc nhở', detail: (req) => `Tự động: ${req.body?.auto ? 'bật' : 'tắt'}, kèm email: ${req.body?.email ? 'bật' : 'tắt'}` },
   'POST /notifications': { action: 'CREATE', object: 'Thông báo', detail: (req) => String(req.body?.title ?? '') },
   'POST /integrations': { action: 'CREATE', object: 'Tích hợp', detail: (req) => String(req.body?.name ?? '') },
-  'PATCH /integrations/:id': { action: 'UPDATE', object: 'Tích hợp' },
+  'PATCH /integrations/:id': { model: 'integration', action: 'UPDATE', object: 'Tích hợp' },
   'DELETE /integrations/:id': { action: 'DELETE', object: 'Tích hợp' },
   // Đối tác đẩy dữ liệu (không đăng nhập nên không có người thực hiện): ghi cả thành công lẫn bị từ chối.
   'POST /partner/ingest/:dataType': { action: 'PUSH', object: 'Tích hợp', detail: (req, res) => `Đối tác đẩy ${req.params?.dataType}: ${res ? `${res.success}/${res.records} bản ghi thành công, ${res.failed} lỗi` : 'bị từ chối'}` },
   'POST /integrations/errors/:id/retry': { action: 'RETRY', object: 'Tích hợp', detail: (_r, res) => `Thử lại bản ghi lỗi: ${res?.message ?? ''}` },
   'POST /integrations/sync-history/:id/retry': { action: 'RETRY', object: 'Tích hợp', detail: (_r, res) => `Thử lại lần đồng bộ: xử lý ${res?.resolved ?? 0}/${res?.total ?? 0}, còn lỗi ${res?.stillFailing ?? 0}` },
+  'POST /integrations/:id/test': { action: 'TEST', object: 'Tích hợp', detail: (_r, res) => `Kiểm tra kết nối: ${res?.ok === false ? 'không thành công' : 'đã gửi'}` },
   'POST /integrations/:id/sync': { action: 'SYNC', object: 'Tích hợp', detail: (_r, res) => `${res?.status ?? ''}: ${res?.success ?? 0}/${res?.records ?? 0}` },
   'POST /roles': { action: 'CREATE', object: 'Vai trò', detail: (req) => String(req.body?.name ?? '') },
-  'PATCH /roles/:id': { action: 'UPDATE', object: 'Vai trò' },
+  'PATCH /roles/:id': { model: 'roleDef', action: 'UPDATE', object: 'Vai trò' },
   'DELETE /roles/:id': { action: 'DELETE', object: 'Vai trò' },
   // Điểm danh quyết định điểm rèn luyện nên mọi lần đổi trạng thái đều ghi: ai đổi, sinh viên nào, hoạt động nào, từ gì sang gì.
   'PATCH /participations/:id': {
@@ -71,7 +73,7 @@ const RULES: Record<string, Rule> = {
   'POST /participations/import': { action: 'IMPORT', object: 'Điểm danh', detail: (req, res) => `HĐ ${req.body?.activityId}: cập nhật ${res?.updated ?? 0}, thêm ${res?.created ?? 0}, lỗi ${res?.errors?.length ?? 0}` },
   'POST /participations': { action: 'REGISTER', object: 'Hoạt động' },
   'DELETE /participations/:activityId': { action: 'CANCEL', object: 'Hoạt động' },
-  'POST /declarations': { action: 'CREATE', object: 'Minh chứng', detail: (req) => String(req.body?.activityName ?? '') },
+  'POST /declarations': { action: 'CREATE', object: 'Minh chứng', detail: (req) => String(req.body?.external?.name ?? (req.body?.activityId ? `Hoạt động #${req.body.activityId}` : '')) },
   'PATCH /declarations/:code': { action: (req) => declAction[req.body?.action] ?? 'UPDATE', object: 'Minh chứng', detail: (req) => String(req.body?.note ?? '') },
 };
 
@@ -83,17 +85,43 @@ export class AuditInterceptor implements NestInterceptor {
     const req = ctx.switchToHttp().getRequest();
     const rule = RULES[`${req.method} ${String(req.route?.path ?? '').replace(/^\/api/, '')}`];
     if (!rule) return next.handle();
-    return next.handle().pipe(
-      tap({
-        next: (res) => this.write(req, rule, 'SUCCESS', res),
-        error: () => this.write(req, rule, 'FAILED'),
+    // Với rule có `model`, đọc bản ghi trước khi sửa để lưu giá trị trước/sau của các trường bị đổi.
+    const id = Number(req.params?.id);
+    const db = this.prisma as any;
+    const loadBefore = rule.setting
+      ? db.setting.findUnique({ where: { key: rule.setting } }).then((r: any) => r?.value ?? {}).catch(() => null)
+      : rule.model && id ? db[rule.model].findUnique({ where: { id } }).catch(() => null) : Promise.resolve(null);
+    return from(loadBefore).pipe(
+      switchMap((row: any) => {
+        const diff = row ? this.diff(row, req.body ?? {}, !!rule.setting) : undefined;
+        return next.handle().pipe(
+          tap({
+            next: (res) => this.write(req, rule, 'SUCCESS', res, diff),
+            error: (e) => this.write(req, rule, 'FAILED', undefined, undefined, e),
+          }),
+        );
       }),
     );
   }
 
-  private write(req: any, rule: Rule, status: string, res?: any) {
+  // Chỉ giữ các trường có trong body mà giá trị thật sự khác (khóa bí mật chỉ ghi là đã đổi, không lưu giá trị).
+  private diff(row: any, body: any, isSetting: boolean) {
+    const before: any = {};
+    const after: any = {};
+    for (const k of Object.keys(body)) {
+      if (!isSetting && !(k in row)) continue;
+      if (String(row[k] ?? '') === String(body[k] ?? '')) continue;
+      const hide = SECRET.includes(k);
+      before[k] = hide ? '***' : row[k];
+      after[k] = hide ? '***' : body[k];
+    }
+    return Object.keys(after).length ? { before, after } : undefined;
+  }
+
+  private write(req: any, rule: Rule, status: string, res?: any, diff?: { before: any; after: any }, err?: any) {
     const user = req.user ?? res?.user;
-    const detail = rule.detail?.(req, res) || null;
+    const base = rule.detail?.(req, res) || null;
+    const detail = err ? `${base ? `${base} · ` : ''}Lỗi: ${String(err?.response?.message ?? err?.message ?? err).slice(0, 200)}` : base;
     return this.prisma.auditLog
       .create({
         data: {
@@ -103,6 +131,8 @@ export class AuditInterceptor implements NestInterceptor {
           objectId: String(req.params?.id ?? req.params?.code ?? req.params?.activityId ?? req.body?.activityId ?? res?.id ?? '') || null,
           status,
           detail,
+          before: diff?.before,
+          after: diff?.after,
         },
       })
       .catch(() => {}); // ghi log lỗi không được làm hỏng request chính

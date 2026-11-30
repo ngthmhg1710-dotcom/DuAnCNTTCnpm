@@ -81,7 +81,7 @@ export default function StaffAccounts() {
       {editing && (
         <Modal title={editing.id ? 'Sửa tài khoản' : 'Thêm tài khoản'} onClose={() => setEditing(null)}>
           <div className="space-y-1.5">
-            <label className={lab}>MSSV (username)</label>
+            <label className={lab}>MSSV</label>
             <input autoFocus disabled={!!editing.id} className="input w-full" value={editing.username} onChange={e => setEditing({ ...editing, username: e.target.value })} />
             <label className={lab}>Họ tên</label>
             <input className="input w-full" value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} />

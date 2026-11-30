@@ -5,19 +5,19 @@ import { getDeclaration, type DeclarationRow } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 
 const timeline = [
-  { step: 'Sinh viên gửi', time: '10/09/2024 08:30', done: true, note: '' },
+  { step: 'Sinh viên gửi', time: '10/09/2024 08:30', done: true, note: '', isRequest: false },
   { step: 'Cán bộ tiếp nhận', time: '10/09/2024 14:00', done: true, note: 'Nguyễn Thị Thu đã tiếp nhận' },
   { step: 'Kiểm tra', time: '11/09/2024 09:00', done: true, note: 'Đang kiểm tra thông tin' },
-  { step: 'Xác minh', time: '12/09/2024 10:30', done: true, note: '' },
+  { step: 'Xác minh', time: '12/09/2024 10:30', done: true, note: '', isRequest: false },
   { step: 'Chấp nhận', time: '12/09/2024 11:00', done: true, note: 'Đã xác minh và chấp nhận' },
 ]
 
 const timelineNeedSupplement = [
-  { step: 'Sinh viên gửi', time: '02/10/2024 10:00', done: true, note: '' },
+  { step: 'Sinh viên gửi', time: '02/10/2024 10:00', done: true, note: '', isRequest: false },
   { step: 'Cán bộ tiếp nhận', time: '02/10/2024 16:00', done: true, note: 'Trần Minh Quang đã tiếp nhận' },
   { step: 'Yêu cầu bổ sung', time: '03/10/2024 09:30', done: true, note: 'Cần bổ sung ảnh chứng nhận từ BTC', isRequest: true },
-  { step: 'Xác minh', time: '—', done: false, note: '' },
-  { step: 'Kết quả', time: '—', done: false, note: '' },
+  { step: 'Xác minh', time: '—', done: false, note: '', isRequest: false },
+  { step: 'Kết quả', time: '—', done: false, note: '', isRequest: false },
 ]
 
 export default function DeclarationDetail() {

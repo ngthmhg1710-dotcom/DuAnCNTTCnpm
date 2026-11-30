@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getAuditLogs, type AuditLogItem } from '../../lib/api'
+import { getAuditLog, type AuditLogItem } from '../../lib/api'
 import { actionLabel, fmtTime } from './AuditLogs'
 
 export default function AdminAuditDetail() {
@@ -10,7 +10,7 @@ export default function AdminAuditDetail() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getAuditLogs().then(ls => setLog(ls.find(x => x.id === Number(id)) ?? null)).catch(() => {}).finally(() => setLoading(false))
+    getAuditLog(Number(id)).then(setLog).catch(() => {}).finally(() => setLoading(false))
   }, [id])
 
   return (
@@ -36,6 +36,13 @@ export default function AdminAuditDetail() {
               <div key={k}><dt className="text-slate-500 text-xs">{k}</dt><dd className="text-slate-800 font-medium mt-0.5">{v}</dd></div>
             ))}
           </dl>
+          {log.after && (
+            <div className="mt-5 grid grid-cols-2 gap-4 text-xs">
+              {([['Trước khi đổi', log.before], ['Sau khi đổi', log.after]] as const).map(([t, o]) => (
+                <div key={t}><div className="text-slate-500 mb-1">{t}</div><pre className="bg-slate-50 rounded p-3 whitespace-pre-wrap break-words">{JSON.stringify(o, null, 2)}</pre></div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

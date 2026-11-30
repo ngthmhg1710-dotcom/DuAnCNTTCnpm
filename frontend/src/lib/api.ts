@@ -435,7 +435,8 @@ export type DeclarationRow = {
 export type EvidenceFile = { name: string; data: string };
 
 export async function createDeclaration(payload: {
-  activityId: number;
+  activityId?: number;
+  external?: { name: string; unit: string; type?: string; startDate: string; location?: string };
   content?: string;
   description?: string;
   files?: EvidenceFile[];
@@ -449,6 +450,7 @@ export async function createDeclaration(payload: {
   try {
     const { data } = await api.post<DeclarationRow>('/declarations', {
       activityId: payload.activityId,
+      external: payload.external,
       content: payload.content,
       description: payload.description,
       files: payload.files,
@@ -463,13 +465,10 @@ export async function createDeclaration(payload: {
   if (!createdOnServer) throw new Error('Không thể tạo khai báo. Vui lòng thử lại.');
   const newItem: DeclarationRow = createdOnServer;
 
-  const raw = localStorage.getItem('tdtu_declarations');
-  const list: DeclarationRow[] = raw ? JSON.parse(raw) : [];
-  list.unshift(newItem);
-  localStorage.setItem('tdtu_declarations', JSON.stringify(list));
-
   return newItem;
 }
+
+localStorage.removeItem('tdtu_declarations') // bỏ bản sao cũ còn sót trên máy
 
 // Chỉ lấy từ server (không trộn localStorage) để số liệu dashboard khớp dữ liệu thật.
 export const getMyDeclarationStatuses = async () =>
@@ -482,16 +481,7 @@ export async function getDeclarations(): Promise<DeclarationRow[]> {
     if (Array.isArray(data)) serverRows = data;
   } catch (e) {}
 
-  const raw = localStorage.getItem('tdtu_declarations');
-  const localRows: DeclarationRow[] = raw ? JSON.parse(raw) : [];
-
-  // Server is the source of truth (staff review changes status there); local copies only fill gaps
-  const combined = [...serverRows];
-  for (const l of localRows) {
-    if (!combined.some(c => c.code === l.code)) combined.push(l);
-  }
-
-  return combined;
+  return serverRows;
 }
 
 export async function getDeclaration(code: string): Promise<DeclarationRow> {
@@ -533,10 +523,17 @@ export type AuditLogItem = {
   objectId: string | null;
   status: 'Thành công' | 'Thất bại';
   detail: string | null;
+  before?: Record<string, unknown> | null;
+  after?: Record<string, unknown> | null;
 };
 
-export async function getAuditLogs() {
-  const { data } = await api.get<AuditLogItem[]>('/audit-logs');
+export type AuditQuery = { q?: string; role?: string; object?: string; action?: string; from?: string; to?: string; page?: number };
+export async function getAuditLogs(params: AuditQuery = {}) {
+  const { data } = await api.get<{ total: number; page: number; size: number; items: AuditLogItem[]; objects: string[]; actions: string[] }>('/audit-logs', { params });
+  return data;
+}
+export async function getAuditLog(id: number) {
+  const { data } = await api.get<AuditLogItem>(`/audit-logs/${id}`);
   return data;
 }
 

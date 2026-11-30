@@ -34,6 +34,8 @@ function readEvidence(file: File): Promise<EvidenceFile | null> {
 export default function DeclarationCreate() {
   const navigate = useNavigate()
   const [toast, setToast] = useState('')
+  const [ext, setExt] = useState(false)
+  const [x, setX] = useState({ name: '', unit: '', type: '', startDate: '', location: '' })
   const [form, setForm] = useState({ activityId: 0, content: '', description: '' })
   const [activities, setActivities] = useState<Activity[]>([])
   useEffect(() => { getActivities().then(list => setActivities(list.filter(a => a.status !== 'Đã hủy'))).catch(() => setToast('Không tải được danh sách hoạt động.')) }, [])
@@ -44,7 +46,11 @@ export default function DeclarationCreate() {
 
   const validate = () => {
     const e: Record<string, string> = {}
-    if (!form.activityId) e.name = 'Vui lòng chọn hoạt động từ danh sách'
+    if (ext) {
+      if (!x.name.trim()) e.name = 'Vui lòng nhập tên hoạt động'
+      if (!x.unit.trim()) e.unit = 'Vui lòng nhập đơn vị tổ chức'
+      if (!x.startDate) e.startDate = 'Vui lòng chọn ngày tham gia'
+    } else if (!form.activityId) e.name = 'Vui lòng chọn hoạt động từ danh sách'
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -52,7 +58,7 @@ export default function DeclarationCreate() {
   const handleSubmit = async (draft: boolean) => {
     if (!validate()) return
     try {
-      await createDeclaration({ activityId: form.activityId, content: form.content, description: form.description, files, isDraft: draft })
+      await createDeclaration({ ...(ext ? { external: x } : { activityId: form.activityId }), content: form.content, description: form.description, files, isDraft: draft })
       setToast(draft ? 'Đã lưu nháp.' : 'Khai báo đã được gửi thành công!')
       setTimeout(() => navigate('/student/declarations'), 1200)
     } catch (err: any) {
@@ -70,6 +76,37 @@ export default function DeclarationCreate() {
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label className="col-span-1 md:col-span-2 flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={ext} onChange={e => { setExt(e.target.checked); setErrors({}) }} /> Hoạt động ngoài Khoa (chưa có trong hệ thống)
+          </label>
+          {ext ? (
+            <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Tên hoạt động <span className="text-red-500">*</span></label>
+                <input className="input" value={x.name} onChange={e => setX(v => ({ ...v, name: e.target.value }))} />
+                {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Đơn vị tổ chức <span className="text-red-500">*</span></label>
+                <input className="input" value={x.unit} onChange={e => setX(v => ({ ...v, unit: e.target.value }))} />
+                {errors.unit && <p className="text-red-500 text-xs mt-1">{errors.unit}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Ngày tham gia <span className="text-red-500">*</span></label>
+                <input type="date" max={day(new Date().toISOString())} className="input" value={x.startDate} onChange={e => setX(v => ({ ...v, startDate: e.target.value }))} />
+                {errors.startDate && <p className="text-red-500 text-xs mt-1">{errors.startDate}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Loại hoạt động</label>
+                <input className="input" value={x.type} onChange={e => setX(v => ({ ...v, type: e.target.value }))} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>
+                <input className="input" value={x.location} onChange={e => setX(v => ({ ...v, location: e.target.value }))} />
+              </div>
+            </div>
+          ) : (
+            <>
           <div className="col-span-1 md:col-span-2">
             <label htmlFor="declarationcreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Hoạt động <span className="text-red-500">*</span></label>
             <Select id="declarationcreate-f1" showSearch className="w-full" size="large" placeholder="Chọn hoạt động trong danh sách"
@@ -86,6 +123,8 @@ export default function DeclarationCreate() {
               <div><div className="text-xs text-slate-400">Thời gian</div><div className="text-slate-800">{fmt(picked.startAt)}{picked.endAt && day(picked.endAt) !== day(picked.startAt) ? ` đến ${fmt(picked.endAt)}` : ''}</div></div>
               <div><div className="text-xs text-slate-400">Địa điểm</div><div className="text-slate-800">{picked.location || 'Chưa cập nhật'}</div></div>
             </div>
+          )}
+            </>
           )}
           <div className="col-span-1 md:col-span-2">
             <label htmlFor="declarationcreate-f7" className="block text-sm font-medium text-slate-700 mb-1.5">Nội dung hoạt động</label>

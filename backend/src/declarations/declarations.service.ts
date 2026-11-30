@@ -24,24 +24,44 @@ export class DeclarationsService {
     };
   }
 
-  async create(dto: { activityId?: number; content?: string; description?: string; files?: { name: string; data: string }[] }, studentUserId: number) {
+  async create(dto: { activityId?: number; external?: { name?: string; unit?: string; type?: string; startDate?: string; location?: string }; content?: string; description?: string; files?: { name: string; data: string }[] }, studentUserId: number) {
     const student = await this.prisma.student.findUnique({ where: { userId: studentUserId } });
     if (!student) throw new BadRequestException('Không tìm thấy thông tin sinh viên.');
 
-    // Chỉ khai báo hoạt động có sẵn trong hệ thống; tên, đơn vị, thời gian, địa điểm lấy từ hoạt động, không nhận từ client.
-    const activityId = Number(dto.activityId);
-    if (!Number.isInteger(activityId) || activityId < 1) throw new BadRequestException('Vui lòng chọn hoạt động từ danh sách.');
-    const activity = await this.prisma.activity.findUnique({ where: { id: activityId } });
-    if (!activity || !activity.published || activity.cancelled) throw new BadRequestException('Hoạt động không tồn tại hoặc đã bị hủy.');
-    if (await this.prisma.participation.count({ where: { studentId: student.id, activityId, status: 'ATTENDED' } })) {
-      throw new BadRequestException('Bạn đã được ghi nhận tham gia hoạt động này, không cần khai báo.');
-    }
-    const dup = await this.prisma.declaration.findFirst({
-      where: { studentId: student.id, status: { not: 'REJECTED' }, details: { path: ['activityId'], equals: activityId } },
-      select: { code: true },
-    });
-    if (dup) throw new BadRequestException(`Bạn đã khai báo hoạt động này (${dup.code}).`);
+    // Hoạt động trong hệ thống: lấy thông tin từ hoạt động. Hoạt động ngoài Khoa (không có activityId): sinh viên tự nhập.
+    const ext = dto.external;
     const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); // YYYY-MM-DD
+    const str = (v: unknown) => String(v ?? '').trim();
+    let activityName: string, unit: string, info: Record<string, any>;
+    if (dto.activityId) {
+      const activityId = Number(dto.activityId);
+      if (!Number.isInteger(activityId) || activityId < 1) throw new BadRequestException('Hoạt động không hợp lệ.');
+      const activity = await this.prisma.activity.findUnique({ where: { id: activityId } });
+      if (!activity || !activity.published || activity.cancelled) throw new BadRequestException('Hoạt động không tồn tại hoặc đã bị hủy.');
+      if (await this.prisma.participation.count({ where: { studentId: student.id, activityId, status: 'ATTENDED' } })) {
+        throw new BadRequestException('Bạn đã được ghi nhận tham gia hoạt động này, không cần khai báo.');
+      }
+      const dup = await this.prisma.declaration.findFirst({
+        where: { studentId: student.id, status: { not: 'REJECTED' }, details: { path: ['activityId'], equals: activityId } },
+        select: { code: true },
+      });
+      if (dup) throw new BadRequestException(`Bạn đã khai báo hoạt động này (${dup.code}).`);
+      activityName = activity.title;
+      unit = activity.unit || 'Khoa Công nghệ thông tin';
+      info = { activityId, type: activity.category, startDate: day(activity.startAt), endDate: activity.endAt ? day(activity.endAt) : undefined, location: activity.location ?? undefined };
+    } else {
+      activityName = str(ext?.name);
+      unit = str(ext?.unit);
+      if (!activityName || !unit) throw new BadRequestException('Vui lòng nhập tên hoạt động và đơn vị tổ chức.');
+      if (!ext?.startDate || isNaN(+new Date(ext.startDate))) throw new BadRequestException('Vui lòng nhập ngày tham gia hợp lệ.');
+      if (new Date(ext.startDate) > new Date()) throw new BadRequestException('Ngày tham gia không được ở tương lai.');
+      const dup = await this.prisma.declaration.findFirst({
+        where: { studentId: student.id, status: { not: 'REJECTED' }, activityName, details: { path: ['startDate'], equals: String(ext.startDate) } },
+        select: { code: true },
+      });
+      if (dup) throw new BadRequestException(`Bạn đã khai báo hoạt động này (${dup.code}).`);
+      info = { external: true, type: str(ext.type) || 'Khác', startDate: String(ext.startDate), location: str(ext.location) || undefined };
+    }
 
     const count = await this.prisma.declaration.count();
     const code = `KB-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
@@ -50,15 +70,11 @@ export class DeclarationsService {
       data: {
         code,
         studentId: student.id,
-        activityName: activity.title,
-        unit: activity.unit || 'Khoa Công nghệ thông tin',
+        activityName,
+        unit,
         status: 'SUBMITTED',
         details: {
-          activityId,
-          type: activity.category,
-          startDate: day(activity.startAt),
-          endDate: activity.endAt ? day(activity.endAt) : undefined,
-          location: activity.location ?? undefined,
+          ...info,
           content: dto.content,
           description: dto.description,
           files: Array.isArray(dto.files) ? dto.files.slice(0, 3) : [],

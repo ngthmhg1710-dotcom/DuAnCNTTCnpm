@@ -174,7 +174,7 @@ export default function AdminAccounts() {
           <table className="w-full min-w-[700px] text-sm">
           <thead>
             <tr className="table-header">
-              <th className="text-left px-4 py-3">Username</th>
+              <th className="text-left px-4 py-3">MSSV</th>
               <th className="text-left px-4 py-3">Họ tên</th>
               <th className="text-left px-4 py-3">Email</th>
               <th className="text-left px-4 py-3">Vai trò</th>

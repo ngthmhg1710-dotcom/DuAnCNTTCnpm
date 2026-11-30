@@ -5,30 +5,38 @@ import { statusBadge } from '../../components/ui/Badge'
 
 export const actionLabel: Record<string, string> = {
   LOGIN: 'Đăng nhập', CREATE: 'Tạo mới', UPDATE: 'Cập nhật', LOCK: 'Khóa tài khoản', DELETE: 'Xóa', IMPORT: 'Import',
-  REGISTER: 'Đăng ký', CANCEL: 'Hủy đăng ký', RECEIVE: 'Tiếp nhận', APPROVE: 'Duyệt', REJECT: 'Từ chối', REQUEST_INFO: 'Yêu cầu bổ sung',
+  REGISTER: 'Đăng ký', CANCEL: 'Hủy', RECEIVE: 'Tiếp nhận', APPROVE: 'Duyệt', REJECT: 'Từ chối', REQUEST_INFO: 'Yêu cầu bổ sung',
+  PUBLISH: 'Công bố', UNPUBLISH: 'Chuyển về nháp', CLOSE: 'Đóng đăng ký', REOPEN: 'Mở lại đăng ký', RESTORE: 'Khôi phục', CHANGE_ROLE: 'Đổi vai trò',
+  REVOKE_TOKEN: 'Đăng xuất', SET_CURRENT: 'Đặt học kỳ hiện tại', REMIND: 'Nhắc nhở', AUTO_REMIND: 'Nhắc tự động', SEND: 'Gửi thông báo',
+  SYNC: 'Đồng bộ', PUSH: 'Đối tác đẩy dữ liệu', RETRY: 'Thử lại', TEST: 'Kiểm tra kết nối',
 }
 export const fmtTime = (t: string) => new Date(t).toLocaleString('vi-VN')
 
 export default function AdminAuditLogs() {
   const navigate = useNavigate()
   const [logs, setLogs] = useState<AuditLogItem[]>([])
+  const [total, setTotal] = useState(0)
+  const [objects, setObjects] = useState<string[]>([])
+  const [actions, setActions] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [q, setQ] = useState('')
-  const [role, setRole] = useState('')
-  const [action, setAction] = useState('')
-  const [date, setDate] = useState('')
+  const [f, setF] = useState({ q: '', role: '', object: '', action: '', from: '', to: '' })
+  const [page, setPage] = useState(1)
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF(p => ({ ...p, [k]: e.target.value })); setPage(1) }
 
   useEffect(() => {
-    getAuditLogs().then(setLogs).catch(() => setError('Không tải được nhật ký (phiên đăng nhập hết hạn hoặc lỗi server).')).finally(() => setLoading(false))
-  }, [])
+    setLoading(true)
+    const t = setTimeout(() => {
+      getAuditLogs({ ...f, page })
+        .then(r => { setLogs(r.items); setTotal(r.total); setObjects(r.objects); setActions(r.actions); setError('') })
+        .catch(() => setError('Không tải được nhật ký (phiên đăng nhập hết hạn hoặc lỗi server).'))
+        .finally(() => setLoading(false))
+    }, 300)
+    return () => clearTimeout(t)
+  }, [f, page])
 
-  const rows = logs.filter(l =>
-    `${l.user} ${l.detail ?? ''} ${l.objectId ?? ''}`.toLowerCase().includes(q.toLowerCase()) &&
-    (!role || l.role === role) &&
-    (!action || l.action === action) &&
-    (!date || new Date(l.time).toLocaleDateString('sv') === date)
-  )
+  const rows = logs
+  const pages = Math.max(1, Math.ceil(total / 50))
 
   return (
     <div className="page-container">
@@ -39,15 +47,20 @@ export default function AdminAuditLogs() {
       </div>
 
       <div className="card mb-5 p-4 flex flex-col sm:flex-row flex-wrap gap-3">
-        <input className="input w-full sm:w-auto sm:max-w-xs" placeholder="Tìm theo người dùng, chi tiết..." value={q} onChange={e => setQ(e.target.value)} />
-        <select className="select w-full sm:w-auto" value={role} onChange={e => setRole(e.target.value)}>
-          <option value="">Tất cả vai trò</option><option>Admin</option><option>Cán bộ</option><option>Sinh viên</option>
+        <input className="input w-full sm:w-auto sm:max-w-xs" placeholder="Tìm theo người dùng, chi tiết, mã đối tượng..." value={f.q} onChange={set('q')} />
+        <select className="select w-full sm:w-auto" value={f.role} onChange={set('role')}>
+          <option value="">Tất cả vai trò</option><option value="ADMIN">Admin</option><option value="STAFF">Cán bộ</option><option value="STUDENT">Sinh viên</option>
         </select>
-        <select className="select w-full sm:w-auto" value={action} onChange={e => setAction(e.target.value)}>
+        <select className="select w-full sm:w-auto" value={f.object} onChange={set('object')}>
+          <option value="">Tất cả đối tượng</option>
+          {objects.map(o => <option key={o}>{o}</option>)}
+        </select>
+        <select className="select w-full sm:w-auto" value={f.action} onChange={set('action')}>
           <option value="">Tất cả hành động</option>
-          {Object.entries(actionLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          {actions.map(k => <option key={k} value={k}>{actionLabel[k] ?? k}</option>)}
         </select>
-        <input type="date" className="select w-full sm:w-auto" value={date} onChange={e => setDate(e.target.value)} />
+        <input type="date" aria-label="Từ ngày" className="select w-full sm:w-auto" value={f.from} onChange={set('from')} />
+        <input type="date" aria-label="Đến ngày" className="select w-full sm:w-auto" value={f.to} onChange={set('to')} />
       </div>
 
       <div className="card overflow-hidden">
@@ -88,6 +101,13 @@ export default function AdminAuditLogs() {
           </table>
         </div>
       </div>
+      {pages > 1 && (
+        <div className="flex items-center justify-end gap-3 mt-4 text-sm">
+          <button className="btn-secondary text-xs" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Trước</button>
+          <span className="text-slate-500">Trang {page}/{pages}</span>
+          <button className="btn-secondary text-xs" disabled={page >= pages} onClick={() => setPage(page + 1)}>Sau →</button>
+        </div>
+      )}
     </div>
   )
 }

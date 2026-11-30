@@ -21,9 +21,9 @@ export class AuthService {
 
   async createUser(actor: any, b: any) {
     const role = actor.role === 'ADMIN' && b.role ? b.role : 'STUDENT';
-    const username = String(b.username || '').trim();
     const email = String(b.email || '').trim().toLowerCase();
-    if (!username || !email || !b.name) throw new BadRequestException('Thiếu username, họ tên hoặc email');
+    const username = String(b.username || '').trim() || email;
+    if (!username || !email || !b.name) throw new BadRequestException('Thiếu họ tên hoặc email');
     try {
       const user = await this.prisma.user.create({ data: { username, email, name: b.name, role, passwordHash: b.password ? hashPw(String(b.password)) : null } });
       await this.ensureStudent(user);

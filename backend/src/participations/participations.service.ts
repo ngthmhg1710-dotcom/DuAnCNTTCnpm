@@ -165,27 +165,30 @@ export class ParticipationsService {
     return rows.sort((a, b) => +new Date(b.date) - +new Date(a.date));
   }
 
-  // ponytail: đếm rồi mới tạo, nên 2 người bấm cùng lúc ở chỗ cuối có thể vượt 1 suất; cần khóa hàng (SELECT ... FOR UPDATE) nếu đăng ký rất đông.
+  // Khóa hàng hoạt động (FOR UPDATE) trong transaction: các lượt đăng ký cùng hoạt động xếp hàng, nên đếm suất rồi tạo không bị vượt.
   async register(userId: number, activityId: number) {
     const student = await this.studentOf(userId);
     const key = { studentId_activityId: { studentId: student.id, activityId } };
-    const existing = await this.prisma.participation.findUnique({ where: key });
-    if (existing) return existing; // đăng ký lại không tính thêm suất
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Activity" WHERE id = ${activityId} FOR UPDATE`;
+      const existing = await tx.participation.findUnique({ where: key });
+      if (existing) return existing; // đăng ký lại không tính thêm suất
 
-    const activity = await this.prisma.activity.findUnique({
-      where: { id: activityId },
-      include: { _count: { select: { participations: true } } },
+      const activity = await tx.activity.findUnique({
+        where: { id: activityId },
+        include: { _count: { select: { participations: true } } },
+      });
+      if (!activity || !activity.published) throw new NotFoundException('Không tìm thấy hoạt động.');
+      if (activity.cancelled) throw new BadRequestException('Hoạt động đã bị hủy.');
+      if (activity.closed) throw new BadRequestException('Hoạt động đã đóng đăng ký.');
+      if ((activity.endAt ?? activity.startAt) < new Date()) throw new BadRequestException('Hoạt động đã kết thúc, không thể đăng ký.');
+      const notInAudience = audienceError(activity, student);
+      if (notInAudience) throw new BadRequestException(notInAudience);
+      if (activity.capacity && activity._count.participations >= activity.capacity)
+        throw new BadRequestException(`Hoạt động đã đủ ${activity.capacity} người, không thể đăng ký thêm.`);
+
+      return tx.participation.create({ data: { studentId: student.id, activityId } });
     });
-    if (!activity || !activity.published) throw new NotFoundException('Không tìm thấy hoạt động.');
-    if (activity.cancelled) throw new BadRequestException('Hoạt động đã bị hủy.');
-    if (activity.closed) throw new BadRequestException('Hoạt động đã đóng đăng ký.');
-    if ((activity.endAt ?? activity.startAt) < new Date()) throw new BadRequestException('Hoạt động đã kết thúc, không thể đăng ký.');
-    const notInAudience = audienceError(activity, student);
-    if (notInAudience) throw new BadRequestException(notInAudience);
-    if (activity.capacity && activity._count.participations >= activity.capacity)
-      throw new BadRequestException(`Hoạt động đã đủ ${activity.capacity} người, không thể đăng ký thêm.`);
-
-    return this.prisma.participation.create({ data: { studentId: student.id, activityId } });
   }
 
   async cancel(userId: number, activityId: number) {
