@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { statusBadge } from '../../components/ui/Badge'
 import { Toast } from '../../components/ui/Toast'
-import { deleteCriteria, getCriteria, getCriteriaSummary, getSemesters, type CriteriaRow, type CriteriaSummary, type Semester } from '../../lib/api'
+import { Modal } from '../../components/ui/Modal'
+import { deleteCriteria, getCriteria, saveCategory, getCriteriaSummary, getSemesters, type CriteriaRow, type CriteriaSummary, type Semester } from '../../lib/api'
 
 export default function StaffCriteria() {
   const navigate = useNavigate()
@@ -11,6 +12,15 @@ export default function StaffCriteria() {
   const [semesters, setSemesters] = useState<Semester[]>([])
   const [semesterId, setSemesterId] = useState<number | undefined>()
   const [summary, setSummary] = useState<CriteriaSummary | null>(null)
+
+  const [groupModal, setGroupModal] = useState(false)
+  const [groupName, setGroupName] = useState('')
+  const addGroup = async () => {
+    const name = groupName.trim()
+    if (!name) return
+    try { await saveCategory({ type: 'CRITERIA_GROUP', name }); setToast(`Đã thêm nhóm "${name}".`); setGroupName(''); setGroupModal(false) }
+    catch (e: any) { setToast(e?.response?.data?.message?.toString() || 'Không thêm được nhóm.') }
+  }
 
   const load = () => getCriteria().then(setItems).catch(() => setToast('Không tải được danh sách tiêu chí.'))
   useEffect(() => { load(); getSemesters().then(setSemesters).catch(() => {}) }, [])
@@ -31,7 +41,10 @@ export default function StaffCriteria() {
           <h1 className="text-2xl font-bold text-slate-800">Quản lý tiêu chí</h1>
           <p className="text-slate-500 text-sm mt-1">Cấu hình tiêu chí hoạt động theo học kỳ</p>
         </div>
-        <button onClick={() => navigate('/staff/criteria/create')} className="btn-primary">+ Thêm tiêu chí</button>
+        <div className="flex gap-2">
+          <button onClick={() => setGroupModal(true)} className="btn-secondary">+ Thêm nhóm</button>
+          <button onClick={() => navigate('/staff/criteria/create')} className="btn-primary">+ Thêm tiêu chí</button>
+        </div>
       </div>
 
       <div className="card overflow-hidden">
@@ -126,6 +139,15 @@ export default function StaffCriteria() {
           <p className="px-4 py-3 text-xs text-slate-500 border-t border-slate-100">Các tiêu chí chưa đặt điểm tối đa nên tổng đều bằng 0. Bấm "Sửa" từng tiêu chí để nhập điểm.</p>
         )}
       </div>
+      {groupModal && (
+        <Modal title="Thêm nhóm tiêu chí" onClose={() => setGroupModal(false)}>
+          <input autoFocus className="input w-full" placeholder="Tên nhóm tiêu chí" value={groupName} onChange={e => setGroupName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addGroup()} />
+          <div className="flex justify-end gap-2 pt-4">
+            <button onClick={() => setGroupModal(false)} className="btn-secondary">Hủy</button>
+            <button onClick={addGroup} className="btn-primary">Thêm</button>
+          </div>
+        </Modal>
+      )}
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
     </div>
   )

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
-import { getCategories, getCriteria, getSemesters, saveCategory, saveCriteria, type Semester } from '../../lib/api'
+import { getCategories, getCriteria, getSemesters, saveCriteria, type Semester } from '../../lib/api'
 
 export default function StaffCriteriaCreate() {
   const navigate = useNavigate()
@@ -9,8 +9,6 @@ export default function StaffCriteriaCreate() {
   const [toast, setToast] = useState('')
   const [semesters, setSemesters] = useState<Semester[]>([])
   const [categories, setCategories] = useState<string[]>([])
-  const [adding, setAdding] = useState(false)
-  const [newGroup, setNewGroup] = useState('')
   const [form, setForm] = useState({ semesterId: 0, group: '', name: '', description: '', requirement: 1, points: 0 })
 
   useEffect(() => {
@@ -26,20 +24,6 @@ export default function StaffCriteriaCreate() {
       })
     }
   }, [id])
-
-  const addGroup = async () => {
-    const name = newGroup.trim()
-    if (!name) return
-    try {
-      await saveCategory({ type: 'CRITERIA_GROUP', name })
-      setCategories(c => (c.includes(name) ? c : [...c, name]))
-      setForm(f => ({ ...f, group: name }))
-      setNewGroup('')
-      setAdding(false)
-    } catch (e: any) {
-      setToast(e?.response?.data?.message?.toString() || 'Không thêm được nhóm.')
-    }
-  }
 
   const handleSave = async () => {
     if (!form.semesterId) return setToast('Vui lòng tạo học kỳ trước.')
@@ -72,16 +56,7 @@ export default function StaffCriteriaCreate() {
             <option value="">-- Chọn nhóm --</option>
             {[...new Set([...categories, form.group].filter(Boolean))].map(c => <option key={c}>{c}</option>)}
           </select>
-          {adding ? (
-            <div className="flex gap-2 mt-2">
-              <input autoFocus className="input flex-1" placeholder="Tên nhóm tiêu chí mới" value={newGroup} onChange={e => setNewGroup(e.target.value)} onKeyDown={e => e.key === 'Enter' && addGroup()} />
-              <button type="button" onClick={addGroup} className="btn-primary">Thêm</button>
-              <button type="button" onClick={() => { setAdding(false); setNewGroup('') }} className="btn-secondary">Hủy</button>
-            </div>
-          ) : (
-            <button type="button" onClick={() => setAdding(true)} className="btn-secondary mt-2">+ Thêm nhóm mới</button>
-          )}
-          <p className="text-xs text-slate-400 mt-2">Đổi tên/xóa nhóm ở Admin → Danh mục → Nhóm tiêu chí. Hoạt động có loại trùng tên nhóm sẽ được tính vào tiêu chí.</p>
+          <p className="text-xs text-slate-400 mt-1">Thêm nhóm ở trang Quản lý tiêu chí; đổi tên/xóa nhóm ở Admin → Danh mục → Nhóm tiêu chí. Hoạt động có loại trùng tên nhóm sẽ được tính vào tiêu chí.</p>
         </div>
         <div>
           <label htmlFor="cc-name" className="block text-sm font-medium text-slate-700 mb-1.5">Tên tiêu chí</label>
