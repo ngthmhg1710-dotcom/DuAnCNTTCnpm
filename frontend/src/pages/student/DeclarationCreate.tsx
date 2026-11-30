@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Select } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
-import { createDeclaration, getActivities, type Activity, type EvidenceFile } from '../../lib/api'
+import { createDeclaration, getActivities, getCategories, type Activity, type EvidenceFile } from '../../lib/api'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) : '')
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
@@ -37,7 +37,9 @@ export default function DeclarationCreate() {
   const [ext, setExt] = useState(false)
   const [x, setX] = useState({ name: '', unit: '', type: '', startDate: '', location: '' })
   const [form, setForm] = useState({ activityId: 0, content: '', description: '' })
+  const [groups, setGroups] = useState<string[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
+  useEffect(() => { getCategories('CRITERIA_GROUP').then(l => setGroups(l.map(c => c.name))).catch(() => {}) }, [])
   useEffect(() => { getActivities().then(list => setActivities(list.filter(a => a.status !== 'Đã hủy'))).catch(() => setToast('Không tải được danh sách hoạt động.')) }, [])
   // Thông tin hoạt động lấy từ hoạt động đã chọn, sinh viên không sửa được.
   const picked = useMemo(() => activities.find(a => a.id === form.activityId), [activities, form.activityId])
@@ -98,7 +100,10 @@ export default function DeclarationCreate() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Loại hoạt động</label>
-                <input className="input" value={x.type} onChange={e => setX(v => ({ ...v, type: e.target.value }))} />
+                <select className="select w-full" value={x.type} onChange={e => setX(v => ({ ...v, type: e.target.value }))}>
+                  <option value="">-- Chọn nhóm tiêu chí --</option>
+                  {groups.map(g => <option key={g}>{g}</option>)}
+                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>
