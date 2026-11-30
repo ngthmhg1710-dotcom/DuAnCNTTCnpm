@@ -28,7 +28,6 @@ const StudentProfile = lazy(() => import('./pages/student/Profile'))
 
 // Staff pages
 const StaffDashboard = lazy(() => import('./pages/staff/Dashboard'))
-const StaffAccounts = lazy(() => import('./pages/staff/Accounts'))
 const StaffStudents = lazy(() => import('./pages/staff/Students'))
 const StaffStudentDetail = lazy(() => import('./pages/staff/StudentDetail'))
 const StaffActivities = lazy(() => import('./pages/staff/Activities'))
@@ -107,7 +106,6 @@ export default function App() {
       }>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<StaffDashboard />} />
-        <Route path="accounts" element={<StaffAccounts />} />
         <Route path="students" element={<StaffStudents />} />
         <Route path="students/:id" element={<StaffStudentDetail />} />
         <Route path="activities" element={<StaffActivities />} />
