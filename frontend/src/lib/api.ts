@@ -204,6 +204,8 @@ export const testIntegration = async (id: number) => (await api.post<{ ok: boole
 export const syncIntegration = async (id: number) => (await api.post<SyncLog>(`/integrations/${id}/sync`)).data;
 export const getSyncHistory = async () => (await api.get<SyncLog[]>('/integrations/sync-history')).data;
 
+export const remindRecommendation = (mssv: string, activityId: number) => api.post('/analytics/recommendations/remind', { mssv, activityId }).then(r => r.data);
+
 export async function getRecommendations() {
   const { data } = await api.get('/analytics/recommendations');
   return data;

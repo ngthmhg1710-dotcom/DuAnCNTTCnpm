@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getRecommendations } from '../../lib/api'
+import { Toast } from '../../components/ui/Toast'
+import { getRecommendations, remindRecommendation } from '../../lib/api'
 
 type Recommendation = {
   student: string
@@ -16,6 +17,15 @@ export default function StaffRecommendations() {
   const navigate = useNavigate()
   const [recs, setRecs] = useState<Recommendation[]>([])
   const [loading, setLoading] = useState(true)
+  const [toast, setToast] = useState('')
+  const [sent, setSent] = useState<string[]>([])
+  const remind = async (r: Recommendation) => {
+    try {
+      await remindRecommendation(r.mssv, r.activityId!)
+      setSent(s => [...s, `${r.mssv}-${r.activityId}`])
+      setToast(`Đã nhắc ${r.student}.`)
+    } catch (e: any) { setToast(e?.response?.data?.message?.toString() || 'Không gửi được nhắc nhở.') }
+  }
 
   useEffect(() => {
     getRecommendations().then(setRecs).finally(() => setLoading(false))
@@ -60,7 +70,12 @@ export default function StaffRecommendations() {
               </div>
             </div>
             {r.activityId && (
-              <button onClick={() => navigate(`/staff/activities/${r.activityId}`)} className="btn-primary text-xs shrink-0 self-start sm:self-auto">Xem hoạt động</button>
+              <div className="flex gap-2 shrink-0 self-start sm:self-auto">
+                <button onClick={() => navigate(`/staff/activities/${r.activityId}`)} className="btn-secondary text-xs">Xem hoạt động</button>
+                <button onClick={() => remind(r)} disabled={sent.includes(`${r.mssv}-${r.activityId}`)} className="btn-primary text-xs disabled:opacity-50">
+                  {sent.includes(`${r.mssv}-${r.activityId}`) ? 'Đã nhắc' : 'Nhắc sinh viên'}
+                </button>
+              </div>
             )}
           </div>
         ))}
@@ -68,6 +83,7 @@ export default function StaffRecommendations() {
           <div className="card p-8 text-center text-slate-400 text-sm">Không có đề xuất nào</div>
         )}
       </div>
+      {toast && <Toast message={toast} onClose={() => setToast('')} />}
     </div>
   )
 }

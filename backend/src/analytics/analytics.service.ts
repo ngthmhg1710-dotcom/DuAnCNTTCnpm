@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { getParticipationTier } from '../common/participation-tier';
 import { earnedPoints } from '../common/scoring';
@@ -331,6 +331,21 @@ export class AnalyticsService {
       ),
     );
     return { flagged: flagged.length, sent, skipped, emailed, emailErrors, emailEnabled: withEmail, emailConfigured: !!this.mail.provider() };
+  }
+
+  // Cán bộ nhắc một sinh viên đăng ký hoạt động được đề xuất. Chỉ nhận mssv và activityId, nội dung do server tự dựng.
+  async remindRecommendation(mssv: string, activityId: number) {
+    const student = await this.prisma.student.findUnique({ where: { mssv: String(mssv ?? '').trim().toUpperCase() }, include: { user: true } });
+    if (!student || student.user.status !== 'ACTIVE') throw new NotFoundException('Không tìm thấy sinh viên.');
+    const activity = await this.prisma.activity.findUnique({ where: { id: activityId } });
+    if (!activity || !activity.published || activity.cancelled || activity.startAt < new Date()) throw new BadRequestException('Hoạt động không còn mở để đăng ký.');
+    await this.notifications.upsertUnread(student.userId, `suggest-${activity.id}`, {
+      title: 'Gợi ý hoạt động phù hợp',
+      message: `Cán bộ gợi ý bạn đăng ký "${activity.title}" (${activity.category}) để hoàn thiện tiêu chí rèn luyện.`,
+      type: 'Nhắc nhở',
+      link: `/student/activities/${activity.id}`,
+    });
+    return { success: true };
   }
 
   async recommendations(semesterId?: number) {

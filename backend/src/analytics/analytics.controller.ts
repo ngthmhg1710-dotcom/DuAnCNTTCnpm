@@ -1,4 +1,4 @@
-import { Controller, Get, NotFoundException, Param, ParseIntPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { AnalyticsService, REPORT_TYPES, type Filters } from './analytics.service';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -28,6 +28,7 @@ export class AnalyticsController {
   @Post('reminders') async sendReminders(@Query('semesterId', semesterPipe) semesterId?: number) {
     return this.service.sendReminders(semesterId, (await this.alerts.getReminders()).email);
   }
+  @Post('recommendations/remind') remindRecommendation(@Body() b: { mssv: string; activityId: number }) { return this.service.remindRecommendation(b?.mssv, Number(b?.activityId)); }
   @Get('recommendations') recommendations(@Query('semesterId', semesterPipe) semesterId?: number) { return this.service.recommendations(semesterId); }
 
   // Báo cáo dạng bảng (xem trên web) và bản Excel của cùng dữ liệu.

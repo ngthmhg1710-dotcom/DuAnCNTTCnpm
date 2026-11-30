@@ -45,6 +45,7 @@ const RULES: Record<string, Rule> = {
   'POST /categories': { action: 'CREATE', object: 'Danh mục', detail: (req) => `${req.body?.type ?? ''}: ${req.body?.name ?? ''}` },
   'PATCH /categories/:id': { model: 'category', action: 'UPDATE', object: 'Danh mục', detail: (req) => `Đổi tên → ${req.body?.name ?? ''}` },
   'DELETE /categories/:id': { action: 'DELETE', object: 'Danh mục' },
+  'POST /analytics/recommendations/remind': { action: 'REMIND', object: 'Thông báo', detail: (req) => `Gợi ý hoạt động #${req.body?.activityId} cho ${req.body?.mssv ?? ''}` },
   'PUT /alert-settings': { setting: 'alerts', action: 'UPDATE', object: 'Cấu hình cảnh báo', detail: (req) => JSON.stringify(req.body ?? {}) },
   'POST /analytics/reminders': { action: 'REMIND', object: 'Thông báo', detail: (_r, res) => `Nhắc nhở sinh viên: gửi ${res?.sent ?? 0}, bỏ qua ${res?.skipped ?? 0} (đã nhắc trong 7 ngày), ${res?.flagged ?? 0} bị gắn cờ` },
   'POST /messages/send': { action: 'SEND', object: 'Thông báo', detail: (req, res) => `Gửi tới ${res?.students ?? 0} sinh viên của ${req.body?.activityIds?.length ?? 0} hoạt động (hệ thống ${res?.app ?? 0}, email ${res?.email ?? 0}, email lỗi ${res?.emailFailedCount ?? 0}): ${String(req.body?.subject ?? '').slice(0, 80)}` },

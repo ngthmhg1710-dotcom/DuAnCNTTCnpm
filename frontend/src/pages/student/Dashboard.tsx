@@ -37,15 +37,24 @@ export default function StudentDashboard() {
   }, [])
 
   const firstName = user?.name?.trim().split(/\s+/).pop() || 'bạn'
-  const visibleActivities = activities.filter(activity => {
-    const matchesSearch = !search ||
-      activity.title.toLowerCase().includes(search.toLowerCase()) ||
-      activity.category?.toLowerCase().includes(search.toLowerCase())
-    const isOpen = activity.status === 'Đang mở' || activity.status === 'Đang diễn ra'
-    if (tab === 'open') return matchesSearch && isOpen
-    if (tab === 'upcoming') return matchesSearch && !isOpen
-    return matchesSearch
-  }).slice(0, 3)
+  // Giai đoạn theo thời gian thật: 0 đang diễn ra, 1 sắp diễn ra, 2 đã kết thúc/hủy. Không có giờ kết thúc thì tính hết ngày bắt đầu.
+  const phase = (a: { status: string; startAt: string; endAt: string | null }) => {
+    if (a.status === 'Đã hủy') return 2
+    const now = Date.now()
+    const start = new Date(a.startAt)
+    const end = a.endAt ? +new Date(a.endAt) : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1).getTime()
+    return now >= end ? 2 : now >= +start ? 0 : 1
+  }
+  const visibleActivities = activities
+    .filter(activity => {
+      const matchesSearch = !search ||
+        activity.title.toLowerCase().includes(search.toLowerCase()) ||
+        activity.category?.toLowerCase().includes(search.toLowerCase())
+      const p = phase(activity)
+      return matchesSearch && (tab === 'open' ? p === 0 : tab === 'upcoming' ? p === 1 : true)
+    })
+    .sort((x, y) => phase(x) - phase(y) || (phase(x) === 2 ? +new Date(y.startAt) - +new Date(x.startAt) : +new Date(x.startAt) - +new Date(y.startAt)))
+    .slice(0, 3)
 
   const categories = (progress?.items ?? []).map((c, i) => [
     c.group,
