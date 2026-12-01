@@ -95,16 +95,12 @@ export default function StaffDashboard() {
 
       <section className="category-grid">
         {[
-          ['Sinh viên', data?.students ?? '—', 'Trong khoa', 'bg-blue-500'],
-          ['Hoạt động', data?.activities ?? '—', 'Trong bộ lọc', 'bg-violet-500'],
-          ['Chờ xác minh', data?.pendingVerification ?? '—', 'Cần xử lý', 'bg-amber-500'],
-          ['Cần quan tâm', data?.attentionCount ?? '—', 'Theo dõi', 'bg-red-500'],
-        ].map(([name, score, state, dot]) => (
-          <button
-            key={name}
-            className="category-item"
-            onClick={() => navigate(name === 'Cần quan tâm' ? '/staff/attention-students' : '/staff/students')}
-          >
+          ['Sinh viên', data?.students ?? '—', 'Trong khoa', 'bg-blue-500', '/staff/students'],
+          ['Hoạt động', data?.activities ?? '—', 'Trong bộ lọc', 'bg-violet-500', '/staff/activities'],
+          ['Chờ xác minh', data?.pendingVerification ?? '—', 'Cần xử lý', 'bg-amber-500', '/staff/verifications'],
+          ['Cần quan tâm', data?.attentionCount ?? '—', 'Theo dõi', 'bg-red-500', '/staff/attention-students'],
+        ].map(([name, score, state, dot, to]) => (
+          <button key={name} className="category-item" onClick={() => navigate(to as string)}>
             <span className={`category-dot ${dot}`} />
             <span className="category-copy">
               <span>{name}</span>
