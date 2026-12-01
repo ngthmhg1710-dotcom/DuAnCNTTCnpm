@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CheckCircleOutlined, FileTextOutlined, HistoryOutlined, TrophyOutlined } from '@ant-design/icons'
 import { statusBadge } from '../../components/ui/Badge'
+import { Pagination } from '../../components/ui/Pagination'
 import { getSemesters, getStudentHistory, semesterOf, type HistoryItem, type Semester } from '../../lib/api'
 import { CLICKABLE, EmptyState, StatCard } from '../../components/ui/DashboardParts'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
 
+const PER_PAGE = 15
 const monthKey = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
 const monthLabel = (key: string) => `Tháng ${Number(key.slice(5))}/${key.slice(0, 4)}`
 
@@ -18,6 +20,7 @@ export default function StudentHistory() {
   const [semesterId, setSemesterId] = useState('')
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
 
   useEffect(() => {
     getStudentHistory()
@@ -26,6 +29,9 @@ export default function StudentHistory() {
       .finally(() => setLoading(false))
     getSemesters().then(setSemesters).catch(() => {})
   }, [])
+
+  // Đổi bộ lọc thì về trang 1.
+  useEffect(() => { setPage(1) }, [semesterId, type, status])
 
   const statuses = [...new Set(items.map(i => i.status))]
   const countOf = (t: string) => items.filter(h => h.type === t).length
@@ -40,9 +46,13 @@ export default function StudentHistory() {
   const hasFilter = !!(semesterId || type || status)
   const clear = () => { setSemesterId(''); setType(''); setStatus('') }
 
-  // Gom theo tháng, mới nhất trước (dữ liệu từ server đã sắp mới nhất trước).
+  // Phân trang theo số mục, sau đó gom theo tháng (mới nhất trước; dữ liệu từ server đã sắp mới nhất trước).
+  // Tổng số mục của mỗi tháng tính trên toàn bộ kết quả lọc, để tiêu đề tháng không bị sai khi một tháng bị chia sang hai trang.
+  const monthTotals = new Map<string, number>()
+  for (const h of filtered) monthTotals.set(monthKey(h.date), (monthTotals.get(monthKey(h.date)) ?? 0) + 1)
+  const pageItems = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
   const groups: { key: string; rows: HistoryItem[] }[] = []
-  for (const h of filtered) {
+  for (const h of pageItems) {
     const key = monthKey(h.date)
     const g = groups[groups.length - 1]
     if (g && g.key === key) g.rows.push(h)
@@ -97,7 +107,7 @@ export default function StudentHistory() {
             <section key={g.key} aria-label={monthLabel(g.key)}>
               <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2 px-1">
                 {monthLabel(g.key)}
-                <span className="text-xs font-medium text-slate-500">· {g.rows.length} mục</span>
+                <span className="text-xs font-medium text-slate-500">· {monthTotals.get(g.key)} mục</span>
               </h2>
               <ul className="card divide-y divide-slate-100 overflow-hidden">
                 {g.rows.map((h, i) => {
@@ -131,6 +141,7 @@ export default function StudentHistory() {
               </ul>
             </section>
           ))}
+          {filtered.length > PER_PAGE && <div className="card"><Pagination page={page} total={filtered.length} perPage={PER_PAGE} onChange={setPage} /></div>}
           <p className="text-xs text-slate-500 px-1">Điểm rèn luyện chỉ mang tính tham khảo, mỗi mục lớn tối đa 20 điểm theo quy chế. Điểm chính thức do Khoa/Trường công bố.</p>
         </div>
       )}
