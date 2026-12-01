@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, Card, Typography, Tabs, Input, Checkbox, message, Alert, Modal } from 'antd'
-import { GoogleOutlined, UserOutlined, LockOutlined, CrownOutlined, QuestionCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { GoogleOutlined, UserOutlined, LockOutlined, SafetyCertificateOutlined, QuestionCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { loginWithCredentials, loginWithOAuth } from '../../lib/api'
 
 import bgImage from '../../assets/background.jpg'
@@ -130,7 +130,7 @@ export default function Login() {
                 key: 'admin',
                 label: (
                   <span className="flex items-center gap-2 font-semibold text-sm">
-                    <CrownOutlined className="text-purple-600 text-base" />
+                    <SafetyCertificateOutlined className="text-purple-600 text-base" />
                     Admin / Cán bộ
                   </span>
                 ),
