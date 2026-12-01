@@ -28,7 +28,7 @@ export default function StaffCriteriaCreate() {
   const handleSave = async () => {
     if (!form.semesterId) return setToast('Vui lòng tạo học kỳ trước.')
     if (!form.group.trim() || !form.name.trim()) return setToast('Vui lòng nhập nhóm và tên tiêu chí.')
-    if (form.requirement < 1) return setToast('Mức yêu cầu phải từ 1 trở lên.')
+    if (form.requirement < 1) return setToast('Số hoạt động cần tham gia phải từ 1 trở lên.')
     if (form.points < 0 || form.points > 100) return setToast('Điểm tối đa phải từ 0 đến 100.')
     try {
       await saveCriteria({ ...form, id: id ? Number(id) : undefined })
@@ -67,11 +67,11 @@ export default function StaffCriteriaCreate() {
           <textarea id="cc-desc" className="input min-h-[80px] resize-none" placeholder="Mô tả tiêu chí..." value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
         </div>
         <div>
-          <label htmlFor="cc-req" className="block text-sm font-medium text-slate-700 mb-1.5">Mức yêu cầu (số hoạt động đã tham gia)</label>
+          <label htmlFor="cc-req" className="block text-sm font-medium text-slate-700 mb-1.5">Số hoạt động cần tham gia</label>
           <input id="cc-req" type="number" min={1} className="input" value={form.requirement} onChange={e => setForm({ ...form, requirement: Number(e.target.value) })} />
         </div>
         <div>
-          <label htmlFor="cc-points" className="block text-sm font-medium text-slate-700 mb-1.5">Điểm tối đa (cách tính điểm ước tính)</label>
+          <label htmlFor="cc-points" className="block text-sm font-medium text-slate-700 mb-1.5">Điểm tối đa</label>
           <input id="cc-points" type="number" min={0} max={100} className="input" value={form.points} onChange={e => setForm({ ...form, points: Number(e.target.value) })} />
           <p className="text-xs text-slate-400 mt-1">Điểm ước tính = tổng điểm/lần của các hoạt động đã tham gia trong nhóm (chọn khi tạo hoạt động), ghi nhận tối đa bằng số này. Quy chế: 20 điểm/mục. Chỉ là điểm tham khảo.</p>
         </div>
