@@ -64,12 +64,14 @@ export default function StudentActivities() {
           <option value="">Tất cả học kỳ</option>
           {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
         </select>
-        <label className="flex items-center gap-2 text-xs text-slate-500">Từ
-          <input type="date" className="input !w-auto" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
-        </label>
-        <label className="flex items-center gap-2 text-xs text-slate-500">đến
-          <input type="date" className="input !w-auto" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
-        </label>
+        <div className="flex flex-wrap items-center gap-3 w-full">
+          <label className="flex items-center gap-2 text-xs text-slate-500">Từ
+            <input type="date" className="input !w-auto" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
+          </label>
+          <label className="flex items-center gap-2 text-xs text-slate-500">đến
+            <input type="date" className="input !w-auto" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
+          </label>
+        </div>
         {(search || filterType || filterStatus || semesterId || from || to) && (
           <button onClick={() => { setSearch(''); setFilterType(''); setFilterStatus(''); setSemesterId(''); setFrom(''); setTo('') }} className="btn-secondary text-xs">Xóa bộ lọc</button>
         )}
