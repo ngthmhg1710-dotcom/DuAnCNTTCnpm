@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CheckCircleOutlined, FileTextOutlined, HistoryOutlined, TrophyOutlined } from '@ant-design/icons'
 import { statusBadge } from '../../components/ui/Badge'
 import { getSemesters, getStudentHistory, semesterOf, type HistoryItem, type Semester } from '../../lib/api'
-import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
-import { Chip, PageHeader, StateCard } from '../../components/ui/PageParts'
+import { CLICKABLE, EmptyState, StatCard } from '../../components/ui/DashboardParts'
+import { PageHeader, StateCard } from '../../components/ui/PageParts'
+
+const monthKey = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
+const monthLabel = (key: string) => `Tháng ${Number(key.slice(5))}/${key.slice(0, 4)}`
 
 export default function StudentHistory() {
   const navigate = useNavigate()
@@ -30,13 +34,32 @@ export default function StudentHistory() {
     (!semesterId || semesterOf(semesters, h.date)?.id === Number(semesterId))
   )
   const earned = filtered.reduce((sum, h) => sum + (h.points ?? 0), 0)
+  const attended = filtered.filter(h => h.type === 'Tham gia' && h.status === 'Đã tham gia').length
+  const declared = filtered.filter(h => h.type === 'Khai báo').length
   const hasFilter = !!(semesterId || type || status)
   const clear = () => { setSemesterId(''); setType(''); setStatus('') }
 
+  // Gom theo tháng, mới nhất trước (dữ liệu từ server đã sắp mới nhất trước).
+  const groups: { key: string; rows: HistoryItem[] }[] = []
+  for (const h of filtered) {
+    const key = monthKey(h.date)
+    const g = groups[groups.length - 1]
+    if (g && g.key === key) g.rows.push(h)
+    else groups.push({ key, rows: [h] })
+  }
+
   return (
-    <div className="page-container">
+    <div className="page-container max-w-5xl">
       <PageHeader title="Lịch sử hoạt động" subtitle="Toàn bộ lịch sử đăng ký, tham gia và khai báo của bạn." />
       {error && <div role="alert" className="mb-4 rounded-lg bg-red-50 border border-red-100 text-red-700 text-sm px-4 py-3">{error}</div>}
+
+      {/* Tóm tắt */}
+      <section aria-label="Tóm tắt" className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <StatCard icon={<HistoryOutlined />} tone="bg-blue-50 text-blue-600" label="Tổng số mục" value={loading ? '…' : filtered.length} hint={hasFilter ? 'Theo bộ lọc' : 'Tất cả'} />
+        <StatCard icon={<CheckCircleOutlined />} tone="bg-emerald-50 text-emerald-600" label="Đã tham gia" value={loading ? '…' : attended} hint="Đã được điểm danh" />
+        <StatCard icon={<FileTextOutlined />} tone="bg-violet-50 text-violet-600" label="Khai báo" value={loading ? '…' : declared} hint="Đã gửi hoặc đang nháp" />
+        <StatCard icon={<TrophyOutlined />} tone="bg-amber-50 text-amber-600" label="Điểm tham khảo" value={loading ? '…' : `+${earned}`} hint="Mỗi mục tối đa 20 điểm" />
+      </section>
 
       <div className="card mb-5 p-4 flex flex-col sm:flex-row flex-wrap gap-3">
         <select className="select w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
@@ -60,35 +83,47 @@ export default function StudentHistory() {
       ) : filtered.length === 0 ? (
         <div className="card"><EmptyState text={hasFilter ? 'Không có mục nào phù hợp bộ lọc.' : 'Bạn chưa có lịch sử nào.'} actionLabel={hasFilter ? 'Xóa bộ lọc' : 'Tìm hoạt động'} onAction={hasFilter ? clear : () => navigate('/student/activities')} /></div>
       ) : (
-        <section className="card overflow-hidden">
-          <ul className="divide-y divide-slate-100">
-            {filtered.map((h, i) => (
-              <li key={`${h.type}-${h.code ?? h.activityId}-${i}`}>
-                <button
-                  onClick={() => navigate(h.type === 'Khai báo' ? `/student/declarations/${h.code}` : `/student/activities/${h.activityId}`)}
-                  className={`w-full px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-left hover:bg-slate-50 ${CLICKABLE}`}
-                >
-                  <span className="flex items-center gap-3 shrink-0 sm:w-36">
-                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${h.type === 'Tham gia' ? 'bg-emerald-500' : 'bg-violet-500'}`} aria-hidden="true" />
-                    <span className="text-sm text-slate-600 tabular-nums">{new Date(h.date).toLocaleDateString('vi-VN')}</span>
-                  </span>
-                  <span className="flex-1 min-w-0 text-sm font-medium text-slate-800">
-                    {h.event}
-                    {h.points ? <span className="ml-2 text-xs font-semibold text-emerald-700">+{h.points} điểm</span> : null}
-                  </span>
-                  <span className="flex items-center gap-2 shrink-0">
-                    <Chip tone={h.type === 'Tham gia' ? 'green' : 'violet'}>{h.type}</Chip>
-                    {statusBadge(h.status)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="px-5 py-3 border-t border-slate-100 bg-slate-50 text-sm text-slate-600">
-            {filtered.length} mục · Điểm rèn luyện từ các hoạt động đã tham gia: <strong className="text-emerald-700">+{earned}</strong>
-            <span className="text-slate-500"> (điểm tham khảo, mỗi mục tối đa 20 điểm theo quy chế)</span>
-          </div>
-        </section>
+        <div className="space-y-6">
+          {groups.map(g => (
+            <section key={g.key} aria-label={monthLabel(g.key)}>
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2 px-1">
+                {monthLabel(g.key)}
+                <span className="text-xs font-medium text-slate-500">· {g.rows.length} mục</span>
+              </h2>
+              <ul className="card divide-y divide-slate-100 overflow-hidden">
+                {g.rows.map((h, i) => {
+                  const isPart = h.type === 'Tham gia'
+                  const d = new Date(h.date)
+                  return (
+                    <li key={`${h.type}-${h.code ?? h.activityId}-${i}`}>
+                      <button
+                        onClick={() => navigate(isPart ? `/student/activities/${h.activityId}` : `/student/declarations/${h.code}`)}
+                        className={`w-full px-4 sm:px-5 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 ${CLICKABLE}`}
+                      >
+                        <span className="w-12 shrink-0 text-center leading-tight" aria-label={d.toLocaleDateString('vi-VN')}>
+                          <span className="block text-xl font-bold text-slate-800">{d.getDate()}</span>
+                          <span className="block text-[11px] font-semibold uppercase text-slate-500">Thg {d.getMonth() + 1}</span>
+                        </span>
+                        <span className={`w-10 h-10 rounded-lg flex items-center justify-center text-base shrink-0 ${isPart ? 'bg-emerald-50 text-emerald-600' : 'bg-violet-50 text-violet-600'}`} aria-hidden="true">
+                          {isPart ? <CheckCircleOutlined /> : <FileTextOutlined />}
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-sm font-semibold text-slate-800 truncate">{h.event}</span>
+                          <span className="block text-xs text-slate-500 mt-0.5">
+                            {isPart ? 'Hoạt động' : `Khai báo${h.code ? ` · ${h.code}` : ''}`}
+                            {h.points ? <span className="ml-2 font-semibold text-emerald-700">+{h.points} điểm</span> : null}
+                          </span>
+                        </span>
+                        <span className="shrink-0">{statusBadge(h.status)}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
+          <p className="text-xs text-slate-500 px-1">Điểm rèn luyện chỉ mang tính tham khảo, mỗi mục lớn tối đa 20 điểm theo quy chế. Điểm chính thức do Khoa/Trường công bố.</p>
+        </div>
       )}
     </div>
   )
