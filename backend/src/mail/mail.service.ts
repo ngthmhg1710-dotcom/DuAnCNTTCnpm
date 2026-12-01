@@ -1,12 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../prisma.service';
 import * as nodemailer from 'nodemailer';
 
 export type MailResult = { ok: boolean; error?: string };
 export type MailProvider = 'apps-script' | 'brevo' | 'smtp' | 'dry-run';
 
 // Gửi email. Chọn đường gửi theo biến môi trường (xem backend/.env.example):
-//  - APPS_SCRIPT_URL + APPS_SCRIPT_SECRET : gửi qua Google Apps Script chạy bằng tài khoản Google của bạn (vd. mail sinh viên TDTU),
-//    thư coi như gửi từ chính tài khoản đó. Chạy được trên Render miễn phí, không cần mật khẩu ứng dụng.
+//  - APPS_SCRIPT_SECRET : hàng đợi cho Google Apps Script chạy bằng tài khoản Google của bạn (vd. mail sinh viên TDTU).
+//    Backend xếp thư vào bảng MailOutbox, script tự gọi /api/mail/outbox mỗi phút để lấy và gửi. Không cần mật khẩu ứng dụng,
+//    chạy được trên Render miễn phí và khi trường khóa quyền truy cập công khai vào script.
 //  - BREVO_API_KEY + MAIL_FROM : gửi qua API HTTPS của Brevo. Chạy được trên Render gói miễn phí (gói này chặn cổng SMTP).
 //  - SMTP_USER + SMTP_PASS     : gửi qua SMTP, mặc định Gmail (smtp.gmail.com:465) với "mật khẩu ứng dụng" của tài khoản Gmail.
 //  - MAIL_DRY_RUN=true         : không gửi thật, chỉ ghi log (dùng khi thử).
@@ -15,9 +17,11 @@ export class MailService {
   private readonly log = new Logger('Mail');
   private transporter?: nodemailer.Transporter;
 
+  constructor(private prisma: PrismaService) {}
+
   provider(): MailProvider | null {
     if (process.env.MAIL_DRY_RUN === 'true') return 'dry-run';
-    if (process.env.APPS_SCRIPT_URL && process.env.APPS_SCRIPT_SECRET) return 'apps-script';
+    if (process.env.APPS_SCRIPT_SECRET) return 'apps-script';
     if (process.env.BREVO_API_KEY && this.from()) return 'brevo';
     if (process.env.SMTP_USER && process.env.SMTP_PASS) return 'smtp';
     return null;
@@ -41,16 +45,7 @@ export class MailService {
         return { ok: true };
       }
       if (provider === 'apps-script') {
-        // Web app của Apps Script trả 302 sang googleusercontent sau khi đã chạy doPost; fetch tự theo chuyển hướng để đọc kết quả.
-        const r = await fetch(process.env.APPS_SCRIPT_URL as string, {
-          method: 'POST',
-          headers: { 'content-type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ secret: process.env.APPS_SCRIPT_SECRET, to, subject, body, name: this.fromName() }),
-          redirect: 'follow',
-          signal: AbortSignal.timeout(20000),
-        });
-        const j: any = await r.json().catch(() => null);
-        if (!r.ok || !j?.ok) return { ok: false, error: `Apps Script lỗi: ${String(j?.error ?? r.status).slice(0, 160)}` };
+        await this.prisma.mailOutbox.create({ data: { to, subject, body } }); // gửi thật khi script lấy về (tối đa ~1 phút)
         return { ok: true };
       }
       if (provider === 'brevo') {

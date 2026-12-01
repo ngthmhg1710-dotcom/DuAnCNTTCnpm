@@ -230,3 +230,17 @@ model Setting {
   value     Json
   updatedAt DateTime @updatedAt
 }
+
+// Hàng đợi email cho kiểu gửi qua Google Apps Script: backend xếp thư vào đây, script của người dùng tự lấy về và gửi.
+model MailOutbox {
+  id        Int       @id @default(autoincrement())
+  to        String
+  subject   String
+  body      String
+  status    String    @default("PENDING") // PENDING | SENT | FAILED
+  error     String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([status])
+}

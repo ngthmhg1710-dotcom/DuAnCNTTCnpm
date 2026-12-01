@@ -32,41 +32,41 @@ Kiểm tra: vào trang **Gửi nhắc nhở**, dòng dưới ô "Gửi email" gh
 
 ### Cách C: Google Apps Script (gửi bằng chính tài khoản Google/mail sinh viên TDTU)
 
-Dùng khi trường không cho "mật khẩu ứng dụng", hoặc chỉ muốn thư gửi từ tài khoản `@student.tdtu.edu.vn` (thư nội bộ TDTU). Chạy được trên Render miễn phí.
+Dùng khi trường không cho "mật khẩu ứng dụng" và không cho mở script công khai (không có lựa chọn "Anyone"). Backend xếp thư vào hàng đợi, script của bạn **tự gọi ra** backend mỗi phút để lấy thư và gửi bằng tài khoản của bạn. Thư đến chậm tối đa khoảng 1 phút. Chạy được trên Render miễn phí.
 
-1. Đăng nhập tài khoản Google muốn dùng để gửi, vào `script.google.com` → **Dự án mới**.
-2. Xóa mã mẫu, dán đoạn sau (đổi `SECRET` thành một chuỗi bí mật dài do bạn tự đặt):
+1. Đăng nhập tài khoản Google muốn dùng để gửi, vào `script.google.com`, mở (hoặc tạo) một dự án.
+2. Xóa mã cũ, dán đoạn sau. Đổi `SECRET` thành một chuỗi bí mật dài do bạn tự đặt (ghi nhớ để dùng ở bước 4):
 
    ```js
+   const API = 'https://student-activity-api-w982.onrender.com/api';
    const SECRET = 'doi-thanh-chuoi-bi-mat-cua-ban';
-   function doPost(e) {
-     try {
-       const d = JSON.parse(e.postData.contents);
-       if (d.secret !== SECRET) return out({ ok: false, error: 'sai khoa' });
-       MailApp.sendEmail({ to: d.to, subject: d.subject, body: d.body, name: d.name || 'Khoa CNTT - TDTU' });
-       return out({ ok: true });
-     } catch (err) {
-       return out({ ok: false, error: String(err) });
-     }
-   }
-   function out(o) {
-     return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-   }
-   ```
-3. Bấm **Triển khai (Deploy)** → **Triển khai mới** → loại **Ứng dụng web**:
-   - Thực thi dưới tên: **Tôi**
-   - Ai có quyền truy cập: **Bất kỳ ai** (nếu tài khoản trường chỉ cho "trong tổ chức" thì cách này không dùng được)
-4. Lần đầu Google yêu cầu cấp quyền gửi email: chọn tài khoản → **Nâng cao** → **Đi tới (không an toàn)** → **Cho phép**.
-5. Copy **URL ứng dụng web** (dạng `https://script.google.com/macros/s/.../exec`).
-6. Trên Render (hoặc `backend/.env`) thêm:
-   ```
-   APPS_SCRIPT_URL=<URL ứng dụng web>
-   APPS_SCRIPT_SECRET=<đúng chuỗi SECRET ở bước 2>
-   MAIL_FROM=<địa chỉ Google dùng để gửi, chỉ để hiển thị>
-   ```
-7. Lưu và đợi server chạy lại. Ô "Gửi kèm email" ở trang Sinh viên cần quan tâm sẽ dùng được.
 
-Hạn mức gửi tùy loại tài khoản (khoảng 100 người nhận/ngày với tài khoản thường, nhiều hơn với Google Workspace). Sửa mã script xong phải **Triển khai mới** thì mới có hiệu lực.
+   function sendQueued() {
+     const headers = { 'x-mail-secret': SECRET };
+     const res = UrlFetchApp.fetch(API + '/mail/outbox', { headers: headers, muteHttpExceptions: true });
+     if (res.getResponseCode() !== 200) return;
+     const items = JSON.parse(res.getContentText());
+     if (!items.length) return;
+     const results = items.map(function (m) {
+       try {
+         MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.body, name: 'Khoa CNTT - TDTU' });
+         return { id: m.id, ok: true };
+       } catch (e) {
+         return { id: m.id, ok: false, error: String(e) };
+       }
+     });
+     UrlFetchApp.fetch(API + '/mail/outbox/ack', {
+       method: 'post', contentType: 'application/json', headers: headers,
+       payload: JSON.stringify({ results: results }), muteHttpExceptions: true,
+     });
+   }
+   ```
+3. Lưu. Chọn hàm `sendQueued` ở thanh trên rồi bấm **Chạy (Run)** một lần để cấp quyền (gửi email và gọi URL ngoài). Nếu Google cảnh báo "chưa xác minh": **Nâng cao** → **Đi tới ... (không an toàn)** → **Cho phép**. Lần chạy này có thể báo lỗi kết nối nếu chưa làm bước 4, không sao.
+4. Trên Render thêm biến `APPS_SCRIPT_SECRET` = đúng chuỗi `SECRET` ở bước 2 (và `MAIL_FROM` = email dùng để gửi, chỉ để hiển thị). Lưu và đợi server chạy lại.
+5. Trong Apps Script, bấm biểu tượng **Trình kích hoạt (đồng hồ)** → **Thêm trình kích hoạt**: hàm `sendQueued`, nguồn sự kiện **Theo thời gian**, loại **Bộ đếm phút**, **Mỗi phút**. Lưu.
+6. Ô "Gửi kèm email" ở trang Sinh viên cần quan tâm sẽ dùng được. Thư gửi đi sẽ nằm trong hàng đợi và được gửi trong vòng khoảng 1 phút.
+
+Hạn mức gửi tùy loại tài khoản (khoảng 100 người nhận/ngày với tài khoản thường, nhiều hơn với Google Workspace). Mỗi phút script lấy tối đa 20 thư. Thư lỗi được đánh dấu FAILED trong bảng `MailOutbox`, thư đã gửi là SENT. Gọi mỗi phút cũng giữ cho server Render miễn phí không ngủ.
 
 ## 2. Bật chạy tự động
 
