@@ -1,7 +1,6 @@
 import { useEffect, useState, Component, lazy, Suspense, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  CalendarOutlined,
   CheckCircleOutlined,
   EditOutlined,
   FileSearchOutlined,
@@ -12,6 +11,7 @@ import {
 } from '@ant-design/icons'
 import { getStaffDashboard, type StaffDashboardData, type StatFilters } from '../../lib/api'
 import StatFilterBar from '../../components/ui/StatFilterBar'
+import { CLICKABLE, DashboardHeader, EmptyState, StatCard, greetingByHour } from '../../components/ui/DashboardParts'
 
 // Biểu đồ nạp sau khi trang đã hiện, để không phải chờ thư viện biểu đồ mới thấy dashboard.
 const Chart = lazy(() => import('../../components/ui/Chart'))
@@ -19,24 +19,18 @@ const Chart = lazy(() => import('../../components/ui/Chart'))
 class ChartBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? <Empty text="Không hiển thị được biểu đồ." /> : this.props.children }
+  render() { return this.state.failed ? <EmptyState text="Không hiển thị được biểu đồ." /> : this.props.children }
 }
 const LazyChart = (p: { option: object; height: number }) => (
   <ChartBoundary>
-    <Suspense fallback={<Empty text="Đang tải biểu đồ..." />}><Chart {...p} /></Suspense>
+    <Suspense fallback={<EmptyState text="Đang tải biểu đồ..." />}><Chart {...p} /></Suspense>
   </ChartBoundary>
 )
-
-function Empty({ text }: { text: string }) {
-  return <div className="flex items-center justify-center min-h-[160px] text-sm text-slate-500">{text}</div>
-}
 
 // Màu theo ý nghĩa của trạng thái hoạt động (không dựa vào màu đơn thuần: biểu đồ còn có nhãn số và danh sách chữ).
 const STATUS_COLORS: Record<string, string> = {
   'Đang mở': '#2563eb', 'Đã kết thúc': '#94a3b8', 'Nháp': '#f59e0b', 'Đóng đăng ký': '#8b5cf6', 'Đã hủy': '#ef4444',
 }
-
-const clickable = 'cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
 
 export default function StaffDashboard() {
   const navigate = useNavigate()
@@ -44,8 +38,6 @@ export default function StaffDashboard() {
   const [data, setData] = useState<StaffDashboardData | null>(null)
   const [failed, setFailed] = useState(false)
   const now = new Date()
-  const hour = now.getHours()
-  const greeting = hour < 11 ? 'Chào buổi sáng' : hour < 14 ? 'Chào buổi trưa' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
 
   useEffect(() => {
     setFailed(false)
@@ -78,40 +70,18 @@ export default function StaffDashboard() {
 
   return (
     <div className="page-container student-dashboard">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Cán bộ · {data?.semester ?? '...'}</p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">{greeting}, Cán bộ.</h1>
-          <p className="text-sm text-slate-600 mt-1">Theo dõi sinh viên, hoạt động và các yêu cầu cần xử lý trong khoa.</p>
-        </div>
-        <div className="flex items-center gap-3 self-start sm:self-auto rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-          <CalendarOutlined className="text-lg text-blue-600" />
-          <div className="leading-tight">
-            <div className="text-xs text-slate-500 capitalize">{now.toLocaleDateString('vi-VN', { weekday: 'long' })}</div>
-            <div className="text-sm font-semibold text-slate-800">{now.toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
-          </div>
-        </div>
-      </header>
+      <DashboardHeader
+        eyebrow={`Cán bộ · ${data?.semester ?? '...'}`}
+        title={`${greetingByHour(now.getHours())}, Cán bộ.`}
+        subtitle="Theo dõi sinh viên, hoạt động và các yêu cầu cần xử lý trong khoa."
+      />
 
       <StatFilterBar value={filters} onChange={setFilters} />
       {failed && <div role="alert" className="mb-4 rounded-lg bg-red-50 border border-red-100 text-red-700 text-sm px-3 py-2">Không tải được số liệu. Kiểm tra kết nối rồi tải lại trang.</div>}
 
       {/* Số liệu chính */}
       <section aria-label="Số liệu chính" className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-        {kpis.map(k => (
-          <button
-            key={k.label}
-            onClick={() => navigate(k.to)}
-            className={`card p-4 text-left flex items-start gap-3 hover:shadow-md hover:border-slate-300 ${clickable}`}
-          >
-            <span className={`w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0 ${k.tone}`} aria-hidden="true">{k.icon}</span>
-            <span className="min-w-0">
-              <span className="block text-sm text-slate-600">{k.label}</span>
-              <span className="block text-2xl font-bold text-slate-800 leading-tight mt-0.5">{k.value ?? '—'}</span>
-              <span className="block text-xs text-slate-500 mt-0.5">{k.hint}</span>
-            </span>
-          </button>
-        ))}
+        {kpis.map(k => <StatCard key={k.label} icon={k.icon} tone={k.tone} label={k.label} value={k.value ?? '—'} hint={k.hint} onClick={() => navigate(k.to)} />)}
       </section>
 
       {/* Việc cần xử lý + tỷ lệ tham gia */}
@@ -122,7 +92,7 @@ export default function StaffDashboard() {
           <ul className="divide-y divide-slate-100 flex-1">
             {tasks.map(t => (
               <li key={t.title}>
-                <button onClick={() => navigate(t.to)} className={`w-full flex items-center gap-3 py-3 px-2 -mx-2 rounded-lg text-left hover:bg-slate-50 ${clickable}`}>
+                <button onClick={() => navigate(t.to)} className={`w-full flex items-center gap-3 py-3 px-2 -mx-2 rounded-lg text-left hover:bg-slate-50 ${CLICKABLE}`}>
                   <span className={`min-w-[2.5rem] h-10 px-2 rounded-lg flex items-center justify-center text-base font-bold ${t.count > 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>{data ? t.count : '—'}</span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-semibold text-slate-800">{t.title}</span>
@@ -144,7 +114,7 @@ export default function StaffDashboard() {
               <h2 className="text-base font-semibold text-slate-800">Sinh viên chưa đạt điểm rèn luyện</h2>
               <p className="text-xs text-slate-500 mt-0.5">Tỷ lệ sinh viên có điểm ước tính thấp hơn mục tiêu của học kỳ.</p>
             </div>
-            <button onClick={() => navigate('/staff/attention-students')} className={`text-sm font-semibold text-blue-700 hover:underline whitespace-nowrap rounded ${clickable}`}>
+            <button onClick={() => navigate('/staff/attention-students')} className={`text-sm font-semibold text-blue-700 hover:underline whitespace-nowrap rounded ${CLICKABLE}`}>
               Xem danh sách <RightOutlined className="text-xs" aria-hidden="true" />
             </button>
           </div>
@@ -203,7 +173,7 @@ export default function StaffDashboard() {
               }} />
               <ul className="sr-only">{data.byStatus.map(x => <li key={x.name}>{x.name}: {x.value} hoạt động</li>)}</ul>
             </>
-          ) : <Empty text="Chưa có dữ liệu." />}
+          ) : <EmptyState text="Chưa có dữ liệu." />}
         </section>
 
         <section className="card p-5 relative">
@@ -220,7 +190,7 @@ export default function StaffDashboard() {
               }} />
               <ul className="sr-only">{data.byMonth.map(x => <li key={x.name}>{x.name}: {x.value} hoạt động</li>)}</ul>
             </>
-          ) : <Empty text="Chưa có dữ liệu." />}
+          ) : <EmptyState text="Chưa có dữ liệu." />}
         </section>
       </div>
 
@@ -231,7 +201,7 @@ export default function StaffDashboard() {
             <h2 className="text-base font-semibold text-slate-800">Hoạt động theo loại</h2>
             <p className="text-xs text-slate-500 mt-0.5">Bấm vào một loại để xem danh sách hoạt động tương ứng.</p>
           </div>
-          <button onClick={() => navigate('/staff/activities')} className={`text-sm font-semibold text-blue-700 hover:underline whitespace-nowrap rounded ${clickable}`}>
+          <button onClick={() => navigate('/staff/activities')} className={`text-sm font-semibold text-blue-700 hover:underline whitespace-nowrap rounded ${CLICKABLE}`}>
             Xem tất cả <RightOutlined className="text-xs" aria-hidden="true" />
           </button>
         </div>
@@ -239,7 +209,7 @@ export default function StaffDashboard() {
           <ul className="divide-y divide-slate-100">
             {categories.map((c, i) => (
               <li key={c.category}>
-                <button onClick={() => navigate(`/staff/activities?category=${encodeURIComponent(c.category)}`)} className={`w-full flex items-center gap-4 py-3 px-2 -mx-2 rounded-lg text-left hover:bg-slate-50 ${clickable}`}>
+                <button onClick={() => navigate(`/staff/activities?category=${encodeURIComponent(c.category)}`)} className={`w-full flex items-center gap-4 py-3 px-2 -mx-2 rounded-lg text-left hover:bg-slate-50 ${CLICKABLE}`}>
                   <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 text-sm font-bold flex items-center justify-center shrink-0">{i + 1}</span>
                   <span className="flex-1 min-w-0">
                     <span className="flex items-baseline justify-between gap-3">
@@ -255,7 +225,7 @@ export default function StaffDashboard() {
               </li>
             ))}
           </ul>
-        ) : data ? <Empty text="Chưa có dữ liệu hoạt động." /> : <Empty text="Đang tải..." />}
+        ) : data ? <EmptyState text="Chưa có dữ liệu hoạt động." /> : <EmptyState text="Đang tải..." />}
       </section>
     </div>
   )
