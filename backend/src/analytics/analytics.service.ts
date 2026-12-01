@@ -126,6 +126,9 @@ export class AnalyticsService {
       pendingVerification: decls.filter((d) => d.status === 'SUBMITTED' || d.status === 'PROCESSING').length,
       needsMoreInfo: decls.filter((d) => d.status === 'NEEDS_MORE_INFO').length,
       attentionCount: flagged.length,
+      // Sinh viên có điểm rèn luyện ước tính thấp hơn mục tiêu (cờ BELOW_TARGET), tính trên số sinh viên trong bộ lọc.
+      belowTargetCount: flagged.filter((r) => r.flags.some((fl) => fl.code === 'BELOW_TARGET')).length,
+      belowTargetRate: students.length ? Math.round((flagged.filter((r) => r.flags.some((fl) => fl.code === 'BELOW_TARGET')).length / students.length) * 100) : 0,
       byCategory: countBy(actsIn, (a) => a.category).map((x) => ({ category: x.name, value: x.value })),
       byStatus: countBy(actsIn, (a) => activityStatus(a, now)),
       byMonth,

@@ -104,7 +104,7 @@ export type StatFilters = { semesterId?: number | ''; className?: string; cohort
 export type Named = { name: string; value: number };
 export type StaffDashboardData = {
   semester: string; students: number; activities: number; participations: number; attended: number; participationRate: number;
-  pendingVerification: number; needsMoreInfo: number; attentionCount: number;
+  pendingVerification: number; needsMoreInfo: number; attentionCount: number; belowTargetCount?: number; belowTargetRate?: number;
   byCategory: { category: string; value: number }[]; byStatus: Named[]; byMonth: Named[];
   byClass: { name: string; students: number; attended: number }[]; byCohort: { name: string; students: number; attended: number }[];
   bySemester: { name: string; activities: number; attended: number }[]; byDeclarationStatus: { status: string; value: number }[];

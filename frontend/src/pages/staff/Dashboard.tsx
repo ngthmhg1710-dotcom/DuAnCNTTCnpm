@@ -52,7 +52,9 @@ export default function StaffDashboard() {
     getStaffDashboard(filters).then(setData).catch(() => { setData(null); setFailed(true) })
   }, [filters])
 
-  const rate = Math.min(Math.max(data?.participationRate ?? 0, 0), 100)
+  // Tỷ lệ sinh viên có điểm rèn luyện ước tính chưa đạt mục tiêu. Backend cũ chưa trả trường này thì hiện '—'.
+  const hasBelow = typeof data?.belowTargetRate === 'number'
+  const rate = Math.min(Math.max(data?.belowTargetRate ?? 0, 0), 100)
   const pending = data?.pendingVerification ?? 0
   const needMore = data?.needsMoreInfo ?? 0
   const attention = data?.attentionCount ?? 0
@@ -139,42 +141,42 @@ export default function StaffDashboard() {
         <section className="card p-5 lg:col-span-2">
           <div className="flex items-start justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-800">Tỷ lệ tham gia hoạt động</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Số lượt đã tham gia trên tổng lượt đăng ký.</p>
+              <h2 className="text-base font-semibold text-slate-800">Sinh viên chưa đạt điểm rèn luyện</h2>
+              <p className="text-xs text-slate-500 mt-0.5">Tỷ lệ sinh viên có điểm ước tính thấp hơn mục tiêu của học kỳ.</p>
             </div>
-            <button onClick={() => navigate('/staff/analytics')} className={`text-sm font-semibold text-blue-700 hover:underline whitespace-nowrap rounded ${clickable}`}>
-              Thống kê chi tiết <RightOutlined className="text-xs" aria-hidden="true" />
+            <button onClick={() => navigate('/staff/attention-students')} className={`text-sm font-semibold text-blue-700 hover:underline whitespace-nowrap rounded ${clickable}`}>
+              Xem danh sách <RightOutlined className="text-xs" aria-hidden="true" />
             </button>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-            <div className="relative w-28 h-28 shrink-0 mx-auto sm:mx-0" role="img" aria-label={`Tỷ lệ tham gia ${data ? rate : 0}%`}>
+            <div className="relative w-28 h-28 shrink-0 mx-auto sm:mx-0" role="img" aria-label={hasBelow ? `${rate}% sinh viên chưa đạt điểm rèn luyện` : 'Chưa có số liệu'}>
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 <circle cx="50" cy="50" r="44" fill="none" stroke="#e2e8f0" strokeWidth="9" />
-                <circle cx="50" cy="50" r="44" fill="none" stroke="#2563eb" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(circumference * rate) / 100} ${circumference}`} />
+                <circle cx="50" cy="50" r="44" fill="none" stroke="#dc2626" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(circumference * rate) / 100} ${circumference}`} />
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-2xl font-bold text-slate-800">{data ? rate : '…'}</span>
-                {data && <span className="text-sm font-semibold text-slate-500 ml-0.5">%</span>}
+                <span className="text-2xl font-bold text-slate-800">{hasBelow ? rate : '…'}</span>
+                {hasBelow && <span className="text-sm font-semibold text-slate-500 ml-0.5">%</span>}
               </div>
             </div>
             <div className="flex-1 min-w-0">
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-slate-50 px-4 py-3">
-                  <div className="text-xs text-slate-500">Đã tham gia</div>
-                  <div className="text-xl font-bold text-slate-800 mt-0.5">{data?.attended ?? '—'}</div>
+                <div className="rounded-lg bg-red-50 px-4 py-3">
+                  <div className="text-xs text-red-700">Chưa đạt yêu cầu</div>
+                  <div className="text-xl font-bold text-slate-800 mt-0.5">{data?.belowTargetCount ?? '—'}</div>
                 </div>
                 <div className="rounded-lg bg-slate-50 px-4 py-3">
-                  <div className="text-xs text-slate-500">Tổng lượt đăng ký</div>
-                  <div className="text-xl font-bold text-slate-800 mt-0.5">{data?.participations ?? '—'}</div>
+                  <div className="text-xs text-slate-500">Tổng sinh viên</div>
+                  <div className="text-xl font-bold text-slate-800 mt-0.5">{data?.students ?? '—'}</div>
                 </div>
               </div>
               <div className="mt-4">
                 <div className="flex items-center justify-between text-xs text-slate-600 mb-1.5">
-                  <span>Tiến độ của khoa</span>
-                  <span className="font-semibold text-slate-800">{data ? `${rate}%` : '—'}</span>
+                  <span>Tỷ lệ chưa đạt</span>
+                  <span className="font-semibold text-slate-800">{hasBelow ? `${rate}%` : '—'}</span>
                 </div>
-                <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden" role="progressbar" aria-valuenow={rate} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ tham gia của khoa">
-                  <div className="h-full rounded-full bg-blue-600" style={{ width: `${rate}%` }} />
+                <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden" role="progressbar" aria-valuenow={rate} aria-valuemin={0} aria-valuemax={100} aria-label="Tỷ lệ sinh viên chưa đạt điểm rèn luyện">
+                  <div className="h-full rounded-full bg-red-500" style={{ width: `${rate}%` }} />
                 </div>
               </div>
             </div>
@@ -184,7 +186,7 @@ export default function StaffDashboard() {
 
       {/* Biểu đồ */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-        <section className="card p-5">
+        <section className="card p-5 relative">
           <h2 className="text-base font-semibold text-slate-800">Hoạt động theo trạng thái</h2>
           <p className="text-xs text-slate-500 mt-0.5 mb-2">Theo bộ lọc đang chọn.</p>
           {data?.byStatus.length ? (
@@ -204,7 +206,7 @@ export default function StaffDashboard() {
           ) : <Empty text="Chưa có dữ liệu." />}
         </section>
 
-        <section className="card p-5">
+        <section className="card p-5 relative">
           <h2 className="text-base font-semibold text-slate-800">Hoạt động theo tháng</h2>
           <p className="text-xs text-slate-500 mt-0.5 mb-2">Số hoạt động diễn ra mỗi tháng.</p>
           {data?.byMonth.length ? (
