@@ -24,6 +24,8 @@ const ROLE_API_MAP: Record<string, string> = {
 
 const PAGE_SIZE = 10
 
+const iconBtn = 'w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-blue-600'
+
 export default function AdminAccounts() {
   const navigate = useNavigate()
   const [accountList, setAccountList] = useState<Account[]>([])
@@ -181,7 +183,7 @@ export default function AdminAccounts() {
               <th className="text-left px-4 py-3">Trạng thái</th>
               <th className="text-left px-4 py-3">Đăng nhập cuối</th>
               <th className="text-left px-4 py-3">Ngày tạo</th>
-              <th className="px-4 py-3">Thao tác</th>
+              <th className="text-right px-4 py-3">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
@@ -197,11 +199,15 @@ export default function AdminAccounts() {
                 <td className="px-4 py-3 text-slate-500 text-xs">{a.lastLogin}</td>
                 <td className="px-4 py-3 text-slate-500 text-xs">{a.created}</td>
                 <td className="px-4 py-3">
-                  <div className="flex gap-1">
-                    <button onClick={() => navigate(`/admin/accounts/${a.id}`)} className="btn-secondary text-xs py-1 px-2">Xem</button>
-                    <button onClick={() => openEdit(a)} className="btn-secondary text-xs py-1 px-2">Sửa</button>
-                    <button onClick={() => setLockModal(a)} className={`btn-secondary text-xs py-1 px-2 ${a.status === 'Khóa' ? 'text-emerald-600' : 'text-red-500'}`}>
-                      {a.status === 'Khóa' ? 'Mở khóa' : 'Khóa'}
+                  <div className="flex justify-end gap-1">
+                    <button onClick={() => navigate(`/admin/accounts/${a.id}`)} aria-label={`Xem ${a.name}`} title="Xem" className={iconBtn}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+                    </button>
+                    <button onClick={() => openEdit(a)} aria-label={`Sửa ${a.name}`} title="Sửa" className={iconBtn}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                    </button>
+                    <button onClick={() => setLockModal(a)} aria-label={`${a.status === 'Khóa' ? 'Mở khóa' : 'Khóa'} ${a.name}`} title={a.status === 'Khóa' ? 'Mở khóa' : 'Khóa'} className={`${iconBtn} ${a.status === 'Khóa' ? '!text-emerald-600 hover:!bg-emerald-50' : 'hover:!bg-red-50 hover:text-red-600'}`}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" />{a.status === 'Khóa' ? <path d="M8 11V7a4 4 0 0 1 7.5-2" /> : <path d="M8 11V7a4 4 0 0 1 8 0v4" />}</svg>
                     </button>
                   </div>
                 </td>
