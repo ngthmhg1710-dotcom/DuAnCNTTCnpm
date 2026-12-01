@@ -13,8 +13,6 @@ async function bootstrap() {
     console.warn('[CẢNH BÁO] Chưa đặt JWT_SECRET: đang dùng tạm OAUTH_SESSION_SECRET để ký token. Hãy đặt JWT_SECRET riêng.');
   }
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  // evidence images are sent as base64 inside the JSON body
-  app.useBodyParser('json', { limit: '12mb' });
   const frontendUrl = process.env.FRONTEND_URL || 'https://student-activity-web.vercel.app';
   const allowedOrigins = [
     frontendUrl,
@@ -35,6 +33,9 @@ async function bootstrap() {
     },
     credentials: true,
   });
+  // Body parser đặt SAU cors: lỗi đọc body (JSON sai, quá lớn) vẫn kèm header CORS để trình duyệt thấy đúng lỗi.
+  // evidence images are sent as base64 inside the JSON body
+  app.useBodyParser('json', { limit: '12mb' });
   // Render terminates TLS at a proxy; needed for secure cookies
   app.set('trust proxy', 1);
   app.use(cookieParser());

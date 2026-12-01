@@ -591,7 +591,7 @@ export const getUnreadCount = () => api.get<{ count: number }>('/notifications/u
 // Báo cho chuông ở layout cập nhật lại số chưa đọc (sau khi đọc/đọc tất cả).
 export const notifyChanged = () => window.dispatchEvent(new Event('notifications-changed'));
 export const sendReminders = (semesterId?: number | '') =>
-  api.post<{ flagged: number; sent: number; skipped: number }>('/analytics/reminders', null, { params: semesterId ? { semesterId } : {} }).then(r => r.data);
+  api.post<{ flagged: number; sent: number; skipped: number }>('/analytics/reminders', {}, { params: semesterId ? { semesterId } : {} }).then(r => r.data);
 export const getSentNotifications = () => api.get<SentNotification[]>('/notifications/sent').then(r => (Array.isArray(r.data) ? r.data : []));
 export const sendNotification = (n: { title: string; message: string; className?: string; cohort?: string }) =>
   api.post<{ sent: number }>('/notifications', n).then(r => r.data);
