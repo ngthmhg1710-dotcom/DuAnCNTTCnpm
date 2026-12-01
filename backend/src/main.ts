@@ -19,6 +19,8 @@ async function bootstrap() {
   const allowedOrigins = [
     frontendUrl,
     'https://student-activity-web.vercel.app',
+    // Chính địa chỉ của API (Render đặt RENDER_EXTERNAL_URL): để "Try it out" ở /docs gọi được các endpoint POST.
+    ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL] : []),
     // localhost origins for local development
     'http://localhost:8443',
     'http://localhost:5173',
