@@ -4,7 +4,6 @@ import { Toast } from '../../components/ui/Toast'
 import { deleteCategory, getCategories, saveCategory, type Category, type CategoryType } from '../../lib/api'
 
 const TABS: { type: CategoryType; label: string; usedIn: string }[] = [
-  { type: 'ACTIVITY', label: 'Loại hoạt động', usedIn: 'hoạt động' },
   { type: 'UNIT', label: 'Đơn vị tổ chức', usedIn: 'hoạt động' },
   { type: 'CRITERIA_GROUP', label: 'Nhóm tiêu chí', usedIn: 'tiêu chí' },
   { type: 'CLASS', label: 'Lớp', usedIn: 'sinh viên' },
