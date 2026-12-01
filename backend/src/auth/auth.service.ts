@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma.service';
 
 import { checkPw, hashPw } from './password';
 import { ROLE_LOCKED_MESSAGE, roleLocked } from '../common/role-lock';
+import { clearAuthCache } from './session-auth.guard';
 
 @Injectable()
 export class AuthService {
@@ -50,6 +51,7 @@ export class AuthService {
     if (b.password) data.passwordHash = hashPw(String(b.password));
     try {
       const { passwordHash, ...safe } = await this.prisma.user.update({ where: { id }, data });
+      clearAuthCache();
       return safe;
     } catch {
       throw new BadRequestException('Email đã tồn tại');
@@ -62,6 +64,7 @@ export class AuthService {
     if (target.role === 'STUDENT') throw new BadRequestException('Tài khoản sinh viên chỉ được khóa, không xóa (để giữ lịch sử hoạt động).');
     try {
       await this.prisma.user.delete({ where: { id } });
+      clearAuthCache();
     } catch {
       throw new BadRequestException('Tài khoản đã có dữ liệu liên quan, hãy khóa thay vì xóa');
     }
@@ -203,6 +206,7 @@ export class AuthService {
   async revokeTokens(id: number, tv: number) {
     // chỉ hủy nếu token còn là phiên hiện hành (tránh token cũ đã hết hiệu lực đá phiên mới)
     await this.prisma.user.updateMany({ where: { id, tokenVersion: tv }, data: { tokenVersion: { increment: 1 } } }).catch(() => null);
+    clearAuthCache();
   }
 
   async me(id: number) {

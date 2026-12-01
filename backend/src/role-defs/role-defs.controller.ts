@@ -5,6 +5,7 @@ import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ROLE_LOCKED } from '../common/role-lock';
+import { clearAuthCache } from '../auth/session-auth.guard';
 
 const defaults = [
   { name: 'Sinh viên', desc: 'Xem và đăng ký hoạt động, khai báo, theo dõi tiêu chí' },
@@ -32,7 +33,9 @@ export class RoleDefsController {
   @Patch(':id') async update(@Param('id', ParseIntPipe) id: number, @Body() b: Body_) {
     const cur = await this.prisma.roleDef.findUnique({ where: { id } });
     if (cur?.name === 'Admin' && b.status === ROLE_LOCKED) throw new BadRequestException('Không thể khóa vai trò Admin.');
-    return this.prisma.roleDef.update({ where: { id }, data: pick(b) });
+    const updated = await this.prisma.roleDef.update({ where: { id }, data: pick(b) });
+    clearAuthCache(); // khóa/mở khóa vai trò có hiệu lực ngay
+    return updated;
   }
 
   @Delete(':id') remove(@Param('id', ParseIntPipe) id: number) {

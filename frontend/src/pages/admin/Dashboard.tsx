@@ -15,14 +15,6 @@ export default function AdminDashboard() {
   const [accounts, setAccounts] = useState<any[]>([])
   const [audit, setAudit] = useState<AuditLogItem[] | null>(null)
   const [loading, setLoading] = useState(true)
-  const [now, setNow] = useState<Date | null>(null)
-
-  useEffect(() => {
-    fetch('https://worldtimeapi.org/api/timezone/Asia/Ho_Chi_Minh')
-      .then(r => r.json())
-      .then(d => setNow(new Date(d.datetime)))
-      .catch(() => setNow(new Date()))
-  }, [])
 
   useEffect(() => {
     getAccounts().then(setAccounts).catch(() => {}).finally(() => setLoading(false))
@@ -49,8 +41,8 @@ export default function AdminDashboard() {
         <div className="dashboard-date">
           <CalendarOutlined />
           <div>
-            <span>{(now ?? new Date()).toLocaleDateString('vi-VN', { weekday: 'long' })}</span>
-            <strong>{(now ?? new Date()).toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+            <span>{new Date().toLocaleDateString('vi-VN', { weekday: 'long' })}</span>
+            <strong>{new Date().toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
           </div>
         </div>
       </header>
