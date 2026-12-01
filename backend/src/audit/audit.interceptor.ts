@@ -5,7 +5,7 @@ import { PrismaService } from '../prisma.service';
 type Rule = { model?: 'activity' | 'criteria' | 'semester' | 'category' | 'integration' | 'roleDef'; setting?: string; action: string | ((req: any) => string); object: string; detail?: (req: any, res: any) => string };
 
 const browser = (ua = '') => (/Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Khác');
-const login: Rule = { action: 'LOGIN', object: 'Tài khoản', detail: (req) => `${req.body?.username ?? req.body?.email ?? ''} · IP ${req.ip ?? '?'} · ${browser(req.headers?.['user-agent'])}` };
+const login: Rule = { action: 'LOGIN', object: 'Tài khoản', detail: (req) => `${req.body?.username ?? req.body?.email ?? req.user?.email ?? ''} · IP ${req.ip ?? '?'} · ${browser(req.headers?.['user-agent'])}` };
 const declAction: Record<string, string> = { receive: 'RECEIVE', approve: 'APPROVE', reject: 'REJECT', supplement: 'REQUEST_INFO' };
 
 const PART_LABEL: Record<string, string> = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng', CANCELLED: 'Hủy đăng ký' };
@@ -28,6 +28,7 @@ const activityDetail = (req: any) =>
 const RULES: Record<string, Rule> = {
   'POST /auth/login': login,
   'POST /auth/oauth/google-token': login,
+  'GET /auth/oauth/google/callback': login, // đăng nhập Google bằng chuyển hướng (cách web đang dùng)
   'POST /auth/users': { action: 'CREATE', object: 'Tài khoản', detail: (req) => String(req.body?.username ?? '') },
   'PATCH /auth/users/:id': { action: (req) => (req.body?.status === 'INACTIVE' ? 'LOCK' : req.body?.role ? 'CHANGE_ROLE' : 'UPDATE'), object: 'Tài khoản', detail: (req) => (req.body?.status === 'INACTIVE' ? 'Khóa tài khoản' : req.body?.role ? `Vai trò → ${req.body.role}` : '') },
   'DELETE /auth/users/:id': { action: 'DELETE', object: 'Tài khoản' },
