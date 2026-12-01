@@ -90,6 +90,7 @@ export default function App() {
         <Route path="participations" element={<StudentParticipations />} />
         <Route path="declarations" element={<StudentDeclarations />} />
         <Route path="declarations/create" element={<DeclarationCreate />} />
+        <Route path="declarations/:id/edit" element={<DeclarationCreate />} />
         <Route path="declarations/:id" element={<DeclarationDetail />} />
         <Route path="criteria" element={<StudentCriteria />} />
         <Route path="criteria/:id" element={<CriteriaDetail />} />

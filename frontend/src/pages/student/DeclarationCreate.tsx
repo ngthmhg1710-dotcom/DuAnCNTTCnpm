@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from 'antd'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { BackLink, PageHeader } from '../../components/ui/PageParts'
-import { createDeclaration, getActivities, getCategories, type Activity, type EvidenceFile } from '../../lib/api'
+import { createDeclaration, getActivities, getCategories, getDeclaration, updateDeclaration, type Activity, type EvidenceFile } from '../../lib/api'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) : '')
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
@@ -34,6 +34,8 @@ function readEvidence(file: File): Promise<EvidenceFile | null> {
 
 export default function DeclarationCreate() {
   const navigate = useNavigate()
+  const { id } = useParams() // có id (mã khai báo) = đang sửa bản nháp
+  const isEdit = !!id
   const [toast, setToast] = useState('')
   const [ext, setExt] = useState(false)
   const [x, setX] = useState({ name: '', unit: '', type: '', startDate: '', location: '' })
@@ -47,6 +49,20 @@ export default function DeclarationCreate() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [files, setFiles] = useState<EvidenceFile[]>([])
 
+  // Sửa bản nháp: nạp lại dữ liệu đã lưu. Khai báo đã gửi thì không sửa được, quay về trang chi tiết.
+  useEffect(() => {
+    if (!id) return
+    getDeclaration(id).then(d => {
+      if (d.status !== 'Nháp') { navigate(`/student/declarations/${id}`, { replace: true }); return }
+      if (d.external) {
+        setExt(true)
+        setX({ name: d.activity, unit: d.unit, type: d.type ?? '', startDate: d.startDate ?? '', location: d.location ?? '' })
+      }
+      setForm({ activityId: d.activityId ?? 0, content: d.content ?? '', description: d.description ?? '' })
+      setFiles(d.files ?? [])
+    }).catch(() => setToast('Không tải được bản nháp.'))
+  }, [id])
+
   const validate = () => {
     const e: Record<string, string> = {}
     if (ext) {
@@ -58,14 +74,17 @@ export default function DeclarationCreate() {
     return Object.keys(e).length === 0
   }
 
-  const handleSubmit = async () => {
+  // draft = true: lưu nháp (chưa gửi cho cán bộ); false: gửi khai báo.
+  const save = async (draft: boolean) => {
     if (!validate()) return
+    const body = { ...(ext ? { external: x } : { activityId: form.activityId }), content: form.content, description: form.description, files }
     try {
-      await createDeclaration({ ...(ext ? { external: x } : { activityId: form.activityId }), content: form.content, description: form.description, files })
-      setToast('Khai báo đã được gửi thành công!')
-      setTimeout(() => navigate('/student/declarations'), 1200)
+      if (isEdit) await updateDeclaration(id!, { ...body, submit: !draft })
+      else await createDeclaration({ ...body, draft })
+      setToast(draft ? 'Đã lưu nháp khai báo.' : 'Khai báo đã được gửi thành công!')
+      setTimeout(() => navigate('/student/declarations'), 1000)
     } catch (err: any) {
-      setToast(err?.message || 'Không gửi được khai báo.')
+      setToast(err?.message || (draft ? 'Không lưu được bản nháp.' : 'Không gửi được khai báo.'))
     }
   }
 
@@ -75,7 +94,7 @@ export default function DeclarationCreate() {
   return (
     <div className="page-container max-w-3xl">
       <BackLink />
-      <PageHeader title="Khai báo hoạt động mới" subtitle="Gửi thông tin và minh chứng để cán bộ xác minh, ghi nhận vào điểm rèn luyện." />
+      <PageHeader title={isEdit ? 'Chỉnh sửa bản nháp' : 'Khai báo hoạt động mới'} subtitle="Gửi thông tin và minh chứng để cán bộ xác minh, ghi nhận vào điểm rèn luyện. Có thể lưu nháp để hoàn thiện sau." />
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -170,7 +189,8 @@ export default function DeclarationCreate() {
 
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-2 sm:justify-end border-t border-slate-100">
           <button onClick={() => navigate(-1)} className="btn-secondary justify-center">Hủy</button>
-          <button onClick={handleSubmit} className="btn-primary justify-center">Gửi khai báo</button>
+          <button onClick={() => save(true)} className="btn-secondary justify-center">Lưu nháp</button>
+          <button onClick={() => save(false)} className="btn-primary justify-center">Gửi khai báo</button>
         </div>
       </div>
 

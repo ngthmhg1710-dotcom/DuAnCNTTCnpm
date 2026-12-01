@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PlusOutlined } from '@ant-design/icons'
-import { getDeclarations, type DeclarationRow } from '../../lib/api'
+import { deleteDeclaration, getDeclarations, type DeclarationRow } from '../../lib/api'
+import { Modal } from '../../components/ui/Modal'
+import { Toast } from '../../components/ui/Toast'
 import { statusBadge } from '../../components/ui/Badge'
 import IconButton from '../../components/ui/IconButton'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
@@ -11,6 +13,9 @@ export default function StudentDeclarations() {
   const navigate = useNavigate()
   const [declarations, setDeclarations] = useState<DeclarationRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [toDelete, setToDelete] = useState<DeclarationRow | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [toast, setToast] = useState('')
 
   useEffect(() => {
     setLoading(true)
@@ -19,6 +24,21 @@ export default function StudentDeclarations() {
       .catch(() => setDeclarations([]))
       .finally(() => setLoading(false))
   }, [])
+
+  const confirmDelete = async () => {
+    if (!toDelete) return
+    setBusy(true)
+    try {
+      await deleteDeclaration(toDelete.code)
+      setDeclarations(prev => prev.filter(d => d.code !== toDelete.code))
+      setToast('Đã xóa bản nháp.')
+    } catch (e: any) {
+      setToast(e?.response?.data?.message?.toString() || 'Không xóa được bản nháp.')
+    } finally {
+      setBusy(false)
+      setToDelete(null)
+    }
+  }
 
   const create = () => navigate('/student/declarations/create')
   const open = (code: string) => navigate(`/student/declarations/${code}`)
@@ -85,7 +105,17 @@ export default function StudentDeclarations() {
                       <td className="px-4 py-3 text-slate-600">{d.submittedDate}</td>
                       <td className="px-4 py-3">{statusBadge(d.status)}</td>
                       <td className="px-4 py-3 text-slate-600">{d.handler ?? '—'}</td>
-                      <td className="px-4 py-3"><div className="flex justify-end"><IconButton icon="view" label="Xem chi tiết" onClick={() => open(d.code)} /></div></td>
+                      <td className="px-4 py-3">
+                        <div className="flex justify-end gap-1">
+                          <IconButton icon="view" label="Xem chi tiết" onClick={() => open(d.code)} />
+                          {d.status === 'Nháp' && (
+                            <>
+                              <IconButton icon="edit" label="Tiếp tục chỉnh sửa" onClick={() => navigate(`/student/declarations/${d.code}/edit`)} />
+                              <IconButton icon="delete" tone="danger" label="Xóa bản nháp" onClick={() => setToDelete(d)} />
+                            </>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -94,6 +124,16 @@ export default function StudentDeclarations() {
           </div>
         </>
       )}
+      {toDelete && (
+        <Modal title="Xóa bản nháp" onClose={() => setToDelete(null)}>
+          <p className="text-slate-600 text-sm mb-4">Bạn có chắc chắn muốn xóa bản nháp <strong>{toDelete.code}</strong> ({toDelete.activity}) không? Thao tác này không thể hoàn tác.</p>
+          <div className="flex gap-3 justify-end">
+            <button onClick={() => setToDelete(null)} disabled={busy} className="btn-secondary">Giữ lại</button>
+            <button onClick={confirmDelete} disabled={busy} className="btn-danger">{busy ? 'Đang xóa...' : 'Xóa bản nháp'}</button>
+          </div>
+        </Modal>
+      )}
+      {toast && <Toast message={toast} onClose={() => setToast('')} />}
     </div>
   )
 }

@@ -77,6 +77,8 @@ const RULES: Record<string, Rule> = {
   'POST /participations': { action: 'REGISTER', object: 'Hoạt động' },
   'DELETE /participations/:activityId': { action: 'CANCEL', object: 'Hoạt động' },
   'POST /declarations': { action: 'CREATE', object: 'Minh chứng', detail: (req) => String(req.body?.external?.name ?? (req.body?.activityId ? `Hoạt động #${req.body.activityId}` : '')) },
+  'PUT /declarations/:code': { action: (req) => (req.body?.submit ? 'CREATE' : 'UPDATE'), object: 'Minh chứng', detail: (req) => (req.body?.submit ? 'Gửi khai báo từ bản nháp' : 'Lưu nháp khai báo') },
+  'DELETE /declarations/:code': { action: 'DELETE', object: 'Minh chứng', detail: () => 'Xóa bản nháp khai báo' },
   'PATCH /declarations/:code': { action: (req) => declAction[req.body?.action] ?? 'UPDATE', object: 'Minh chứng', detail: (req) => String(req.body?.note ?? '') },
 };
 

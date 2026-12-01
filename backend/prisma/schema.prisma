@@ -19,6 +19,7 @@ enum AccountStatus {
 }
 
 enum DeclarationStatus {
+  DRAFT
   SUBMITTED
   PROCESSING
   VERIFIED

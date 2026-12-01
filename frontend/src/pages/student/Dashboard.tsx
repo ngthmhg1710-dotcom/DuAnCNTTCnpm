@@ -35,7 +35,7 @@ export default function StudentDashboard() {
     getActivities().then(list => setActivities(list || [])).catch(() => setActivities([]))
     getCriteriaProgress().then(setProgress).catch(() => {})
     getStudentRegistrations().then(setMine).catch(() => setMine([]))
-    getMyDeclarationStatuses().then(l => setPendingDecl(l.filter(x => x === 'SUBMITTED' || x === 'PROCESSING' || x === 'NEEDS_MORE_INFO').length)).catch(() => {})
+    getMyDeclarationStatuses().then(l => setPendingDecl(l.filter(x => x === 'Chờ xử lý' || x === 'Cần bổ sung').length)).catch(() => {})
     getNotifications().then(l => setNotices(l.slice(0, 2))).catch(() => {})
   }, [])
 

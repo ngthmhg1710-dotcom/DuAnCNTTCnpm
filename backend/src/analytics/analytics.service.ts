@@ -39,7 +39,7 @@ export class AnalyticsService {
       this.prisma.student.count(),
       this.prisma.activity.count(),
       this.prisma.participation.count(),
-      this.prisma.declaration.count()
+      this.prisma.declaration.count({ where: { status: { not: 'DRAFT' } } })
     ]);
 
     const byCategory = await this.prisma.activity.groupBy({
@@ -50,6 +50,7 @@ export class AnalyticsService {
 
     const byDeclarationStatus = await this.prisma.declaration.groupBy({
       by: ['status'],
+      where: { status: { not: 'DRAFT' } },
       _count: { _all: true }
     });
 
@@ -93,7 +94,7 @@ export class AnalyticsService {
         where: { student: sw, activity: { published: true, cancelled: false, ...(f.category ? { category: f.category } : {}) } },
         select: { status: true, activity: { select: { startAt: true } }, student: { select: { className: true, cohort: true } } },
       }),
-      this.prisma.declaration.findMany({ where: { student: sw }, select: { status: true } }),
+      this.prisma.declaration.findMany({ where: { student: sw, status: { not: 'DRAFT' } }, select: { status: true } }),
       this.evaluate(f.semesterId, sw), // chạy song song với các truy vấn trên để dashboard nhanh hơn
     ]);
     const sem = f.semesterId ? semesters.find((x) => x.id === f.semesterId) : null;
@@ -159,7 +160,7 @@ export class AnalyticsService {
     }
 
     if (type === 'verification') {
-      const decls = await this.prisma.declaration.findMany({ where: { student: sw }, include: { student: { include: { user: true } } }, orderBy: { submittedAt: 'desc' } });
+      const decls = await this.prisma.declaration.findMany({ where: { student: sw, status: { not: 'DRAFT' } }, include: { student: { include: { user: true } } }, orderBy: { submittedAt: 'desc' } });
       return {
         title: `Báo cáo xác minh khai báo${semName}`,
         columns: ['Mã', 'MSSV', 'Họ tên', 'Hoạt động', 'Đơn vị', 'Ngày gửi', 'Trạng thái', 'Người xử lý'],

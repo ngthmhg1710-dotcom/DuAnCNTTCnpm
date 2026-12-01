@@ -65,7 +65,7 @@ export class StudentsService {
         user: true,
         _count: { select: { participations: { where: { status: 'ATTENDED' } } } },
         participations: { include: { activity: true }, orderBy: { id: 'desc' } },
-        declarations: { orderBy: { submittedAt: 'desc' } },
+        declarations: { where: { status: { not: 'DRAFT' } }, orderBy: { submittedAt: 'desc' } },
       },
     });
     if (!student) throw new NotFoundException('Không tìm thấy sinh viên.');

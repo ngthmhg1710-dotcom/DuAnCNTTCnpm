@@ -428,6 +428,8 @@ export type DeclarationRow = {
   description?: string;
   type?: string;
   files?: EvidenceFile[];
+  activityId?: number;
+  external?: boolean;
 };
 
 export type EvidenceFile = { name: string; data: string };
@@ -438,7 +440,7 @@ export async function createDeclaration(payload: {
   content?: string;
   description?: string;
   files?: EvidenceFile[];
-  isDraft?: boolean;
+  draft?: boolean; // true = lưu nháp, chưa gửi cho cán bộ
 }): Promise<DeclarationRow> {
   const user = await getCurrentUser();
   const code = `KB-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -452,6 +454,7 @@ export async function createDeclaration(payload: {
       content: payload.content,
       description: payload.description,
       files: payload.files,
+      draft: payload.draft,
     });
     if (data && data.code) createdOnServer = data;
   } catch (e: any) {
@@ -465,6 +468,25 @@ export async function createDeclaration(payload: {
 
   return newItem;
 }
+
+// Sửa bản nháp; submit = true thì gửi đi cho cán bộ.
+export async function updateDeclaration(code: string, payload: {
+  activityId?: number;
+  external?: { name: string; unit: string; type?: string; startDate: string; location?: string };
+  content?: string;
+  description?: string;
+  files?: EvidenceFile[];
+  submit?: boolean;
+}): Promise<DeclarationRow> {
+  try {
+    return (await api.put<DeclarationRow>(`/declarations/${code}`, payload)).data;
+  } catch (e: any) {
+    const msg = e?.response?.data?.message;
+    throw new Error(msg ? (Array.isArray(msg) ? msg.join(', ') : String(msg)) : 'Không lưu được khai báo. Vui lòng thử lại.');
+  }
+}
+
+export const deleteDeclaration = (code: string) => api.delete(`/declarations/${code}`).then(r => r.data);
 
 localStorage.removeItem('tdtu_declarations') // bỏ bản sao cũ còn sót trên máy
 

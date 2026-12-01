@@ -5,6 +5,15 @@ import { declarationStatusLabel } from '../common/declaration-status.util';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ReviewDeclarationDto } from './dto/review-declaration.dto';
 
+type DeclarationInput = {
+  activityId?: number;
+  external?: { name?: string; unit?: string; type?: string; startDate?: string; location?: string };
+  content?: string;
+  description?: string;
+  files?: { name: string; data: string }[];
+  draft?: boolean;
+};
+
 @Injectable()
 export class DeclarationsService {
   constructor(private prisma: PrismaService, private notifications: NotificationsService) {}
@@ -24,25 +33,26 @@ export class DeclarationsService {
     };
   }
 
-  async create(dto: { activityId?: number; external?: { name?: string; unit?: string; type?: string; startDate?: string; location?: string }; content?: string; description?: string; files?: { name: string; data: string }[] }, studentUserId: number) {
-    const student = await this.prisma.student.findUnique({ where: { userId: studentUserId } });
-    if (!student) throw new BadRequestException('Không tìm thấy thông tin sinh viên.');
-
+  // Kiểm tra và dựng dữ liệu của một khai báo (dùng chung cho tạo mới và sửa bản nháp).
+  // excludeCode: bỏ qua chính khai báo đang sửa khi kiểm tra trùng.
+  private async prepare(dto: DeclarationInput, studentId: number, excludeCode?: string) {
     // Hoạt động trong hệ thống: lấy thông tin từ hoạt động. Hoạt động ngoài Khoa (không có activityId): sinh viên tự nhập.
     const ext = dto.external;
     const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); // YYYY-MM-DD
     const str = (v: unknown) => String(v ?? '').trim();
+    // Bản nháp không tính vào kiểm tra trùng; khai báo bị từ chối thì được khai báo lại.
+    const notSelf = { status: { notIn: ['REJECTED', 'DRAFT'] as any }, ...(excludeCode ? { code: { not: excludeCode } } : {}) };
     let activityName: string, unit: string, info: Record<string, any>;
     if (dto.activityId) {
       const activityId = Number(dto.activityId);
       if (!Number.isInteger(activityId) || activityId < 1) throw new BadRequestException('Hoạt động không hợp lệ.');
       const activity = await this.prisma.activity.findUnique({ where: { id: activityId } });
       if (!activity || !activity.published || activity.cancelled) throw new BadRequestException('Hoạt động không tồn tại hoặc đã bị hủy.');
-      if (await this.prisma.participation.count({ where: { studentId: student.id, activityId, status: 'ATTENDED' } })) {
+      if (await this.prisma.participation.count({ where: { studentId, activityId, status: 'ATTENDED' } })) {
         throw new BadRequestException('Bạn đã được ghi nhận tham gia hoạt động này, không cần khai báo.');
       }
       const dup = await this.prisma.declaration.findFirst({
-        where: { studentId: student.id, status: { not: 'REJECTED' }, details: { path: ['activityId'], equals: activityId } },
+        where: { studentId, ...notSelf, details: { path: ['activityId'], equals: activityId } },
         select: { code: true },
       });
       if (dup) throw new BadRequestException(`Bạn đã khai báo hoạt động này (${dup.code}).`);
@@ -56,7 +66,7 @@ export class DeclarationsService {
       if (!ext?.startDate || isNaN(+new Date(ext.startDate))) throw new BadRequestException('Vui lòng nhập ngày tham gia hợp lệ.');
       if (new Date(ext.startDate) > new Date()) throw new BadRequestException('Ngày tham gia không được ở tương lai.');
       const dup = await this.prisma.declaration.findFirst({
-        where: { studentId: student.id, status: { not: 'REJECTED' }, activityName, details: { path: ['startDate'], equals: String(ext.startDate) } },
+        where: { studentId, ...notSelf, activityName, details: { path: ['startDate'], equals: String(ext.startDate) } },
         select: { code: true },
       });
       if (dup) throw new BadRequestException(`Bạn đã khai báo hoạt động này (${dup.code}).`);
@@ -66,29 +76,60 @@ export class DeclarationsService {
       }
       info = { external: true, type: type || 'Khác', startDate: String(ext.startDate), location: str(ext.location) || undefined };
     }
+    return {
+      activityName,
+      unit,
+      details: { ...info, content: dto.content, description: dto.description, files: Array.isArray(dto.files) ? dto.files.slice(0, 3) : [] },
+    };
+  }
+
+  private async studentOf(userId: number) {
+    const student = await this.prisma.student.findUnique({ where: { userId } });
+    if (!student) throw new BadRequestException('Không tìm thấy thông tin sinh viên.');
+    return student;
+  }
+
+  // Tạo khai báo mới. draft = true thì lưu nháp: chưa gửi cho cán bộ, chưa báo cán bộ.
+  async create(dto: DeclarationInput, studentUserId: number) {
+    const student = await this.studentOf(studentUserId);
+    const fields = await this.prepare(dto, student.id);
 
     const count = await this.prisma.declaration.count();
     const code = `KB-${new Date().getFullYear()}-${String(count + 1).padStart(3, '0')}`;
 
     const declaration = await this.prisma.declaration.create({
-      data: {
-        code,
-        studentId: student.id,
-        activityName,
-        unit,
-        status: 'SUBMITTED',
-        details: {
-          ...info,
-          content: dto.content,
-          description: dto.description,
-          files: Array.isArray(dto.files) ? dto.files.slice(0, 3) : [],
-        },
-      },
+      data: { code, studentId: student.id, ...fields, status: dto.draft ? 'DRAFT' : 'SUBMITTED' },
       include: { student: { include: { user: true } } },
     });
 
-    await this.notifyStaffPending();
+    if (!dto.draft) await this.notifyStaffPending();
     return this.present(declaration);
+  }
+
+  // Sinh viên sửa bản nháp của mình. submit = true thì gửi đi cho cán bộ.
+  async update(code: string, dto: DeclarationInput & { submit?: boolean }, studentUserId: number) {
+    const student = await this.studentOf(studentUserId);
+    const found = await this.prisma.declaration.findUnique({ where: { code } });
+    if (!found || found.studentId !== student.id) throw new NotFoundException('Không tìm thấy khai báo.');
+    if (found.status !== 'DRAFT') throw new BadRequestException('Chỉ sửa được khai báo đang ở dạng nháp.');
+    const fields = await this.prepare(dto, student.id, code);
+    const declaration = await this.prisma.declaration.update({
+      where: { code },
+      data: { ...fields, status: dto.submit ? 'SUBMITTED' : 'DRAFT', ...(dto.submit ? { submittedAt: new Date() } : {}) },
+      include: { student: { include: { user: true } } },
+    });
+    if (dto.submit) await this.notifyStaffPending();
+    return this.present(declaration);
+  }
+
+  // Sinh viên xóa bản nháp của mình. Khai báo đã gửi thì không xóa được.
+  async remove(code: string, studentUserId: number) {
+    const student = await this.studentOf(studentUserId);
+    const found = await this.prisma.declaration.findUnique({ where: { code } });
+    if (!found || found.studentId !== student.id) throw new NotFoundException('Không tìm thấy khai báo.');
+    if (found.status !== 'DRAFT') throw new BadRequestException('Chỉ xóa được khai báo đang ở dạng nháp.');
+    await this.prisma.declaration.delete({ where: { code } });
+    return { success: true };
   }
 
   // Báo cán bộ có khai báo chờ xác minh. Mỗi cán bộ chỉ có 1 thông báo chưa đọc loại này, cập nhật số lượng thay vì tạo thêm.
@@ -126,14 +167,18 @@ export class DeclarationsService {
 
   async list() {
     const declarations = await this.prisma.declaration.findMany({
+      where: { status: { not: 'DRAFT' } }, // bản nháp chỉ chủ khai báo thấy
       include: { student: { include: { user: true } } },
       orderBy: { submittedAt: 'desc' },
     });
     return declarations.map((d) => this.present(d));
   }
 
-  async detail(code: string) {
+  // Sinh viên chỉ xem được khai báo của chính mình; cán bộ/admin không thấy bản nháp.
+  async detail(code: string, viewer?: { id: number; role: string }) {
     const declaration = await this.findOrThrow(code);
+    if (viewer?.role === 'STUDENT' && declaration.student.userId !== viewer.id) throw new NotFoundException('Không tìm thấy khai báo.');
+    if (viewer?.role !== 'STUDENT' && declaration.status === 'DRAFT') throw new NotFoundException('Không tìm thấy khai báo.');
     return this.present(declaration);
   }
 

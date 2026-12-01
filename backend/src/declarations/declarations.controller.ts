@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { DeclarationsService } from './declarations.service';
 import { ReviewDeclarationDto } from './dto/review-declaration.dto';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
@@ -22,14 +22,27 @@ export class DeclarationsController {
 
   @Get(':code')
   @Roles(Role.STUDENT, Role.STAFF, Role.ADMIN)
-  detail(@Param('code') code: string) {
-    return this.service.detail(code);
+  detail(@Param('code') code: string, @Req() req: any) {
+    return this.service.detail(code, req.user);
   }
 
   @Post()
   @Roles(Role.STUDENT, Role.STAFF, Role.ADMIN)
   create(@Body() dto: any, @Req() req: any) {
     return this.service.create(dto, req.user.id);
+  }
+
+  // Sinh viên sửa/gửi bản nháp của mình.
+  @Put(':code')
+  @Roles(Role.STUDENT)
+  update(@Param('code') code: string, @Body() dto: any, @Req() req: any) {
+    return this.service.update(code, dto, req.user.id);
+  }
+
+  @Delete(':code')
+  @Roles(Role.STUDENT)
+  remove(@Param('code') code: string, @Req() req: any) {
+    return this.service.remove(code, req.user.id);
   }
 
   @Patch(':code')

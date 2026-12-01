@@ -199,6 +199,7 @@ export class IntegrationsService {
       decide: async (m, ctx) => {
         const decl = await this.prisma.declaration.findUnique({ where: { code: m.code } });
         if (!decl) return fail(`Không tìm thấy khai báo ${m.code}`);
+        if (decl.status === 'DRAFT') return fail('Khai báo chưa được sinh viên gửi');
         if ((m.status === 'REJECTED' || m.status === 'NEEDS_MORE_INFO') && !m.note) return fail('Cần ghi chú (note) khi từ chối hoặc yêu cầu bổ sung');
         return { kind: 'update', decl, m, handler: `Đối tác: ${ctx.integration}` };
       },
