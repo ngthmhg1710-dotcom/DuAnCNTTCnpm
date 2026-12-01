@@ -892,12 +892,12 @@ html { scroll-behavior: smooth; }
 }
 .staff-portal .badge,
 .admin-portal .badge {
-  width: 104px;
+  width: auto;
   height: 24px;
-  min-width: 104px;
-  max-width: 104px;
+  min-width: 104px; /* chữ ngắn vẫn đều nhau; chữ dài thì badge tự rộng ra, không tràn đè lên badge bên cạnh */
+  max-width: none;
   min-height: 24px;
-  padding: 0;
+  padding: 0 12px;
   justify-content: center;
   border-radius: 999px;
   font-size: 10.5px;
