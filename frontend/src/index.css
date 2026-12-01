@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
+/* Bộ đặt lại kiểu của Ant Design nằm trong lớp base (thấp hơn lớp utilities) để không đè lên các class Tailwind như mb-*, text-*, font-* trên <button>, <input>. */
+@import 'antd/dist/reset.css' layer(base);
 
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
