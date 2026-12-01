@@ -72,8 +72,16 @@ export default function AdminRoles() {
                     <div className="flex items-center justify-end gap-1">
                       <button onClick={() => navigate(`/admin/roles/${r.id}/permissions`)} className="btn-secondary text-xs">Người dùng</button>
                       {r.name !== 'Admin' && (
-                        <button onClick={() => setLockRole(r)} className={`btn-secondary text-xs ${r.status === 'Tạm khóa' ? 'text-emerald-600' : 'text-red-500'}`}>
-                          {r.status === 'Tạm khóa' ? 'Mở khóa' : 'Khóa'}
+                        <button
+                          onClick={() => setLockRole(r)}
+                          aria-label={`${r.status === 'Tạm khóa' ? 'Mở khóa' : 'Khóa'} ${r.name}`}
+                          title={r.status === 'Tạm khóa' ? 'Mở khóa' : 'Khóa'}
+                          className={`w-9 h-9 inline-flex items-center justify-center rounded-md transition-colors cursor-pointer ${r.status === 'Tạm khóa' ? 'text-emerald-600 hover:bg-emerald-50' : 'text-slate-500 hover:bg-red-50 hover:text-red-600'}`}
+                        >
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="4" y="11" width="16" height="10" rx="2" />
+                            {r.status === 'Tạm khóa' ? <path d="M8 11V7a4 4 0 0 1 7.5-2" /> : <path d="M8 11V7a4 4 0 0 1 8 0v4" />}
+                          </svg>
                         </button>
                       )}
                     </div>
@@ -86,11 +94,11 @@ export default function AdminRoles() {
       </div>
 
       {lockRole && (
-        <Modal title={lockRole.status === 'Tạm khóa' ? 'Mở khóa vai trò' : 'Khóa vai trò'} onClose={() => setLockRole(null)}>
+        <Modal title={lockRole.status === 'Tạm khóa' ? 'Xác nhận mở khóa vai trò' : 'Xác nhận khóa vai trò'} onClose={() => setLockRole(null)}>
           <p className="text-sm text-slate-600">
             {lockRole.status === 'Tạm khóa'
-              ? <>Mở khóa vai trò <strong>{lockRole.name}</strong>? Người dùng thuộc vai trò này sẽ đăng nhập và sử dụng được trở lại.</>
-              : <>Khóa vai trò <strong>{lockRole.name}</strong>? Tất cả người dùng thuộc vai trò này sẽ không đăng nhập và không sử dụng được hệ thống cho đến khi được mở khóa.</>}
+              ? <>Bạn có chắc chắn muốn <strong>mở khóa</strong> vai trò <strong>{lockRole.name}</strong>? Người dùng thuộc vai trò này sẽ đăng nhập và sử dụng được trở lại.</>
+              : <>Bạn có chắc chắn muốn <strong>khóa</strong> vai trò <strong>{lockRole.name}</strong>? Tất cả người dùng thuộc vai trò này sẽ không đăng nhập và không sử dụng được hệ thống cho đến khi được mở khóa.</>}
           </p>
           <div className="flex justify-end gap-2 pt-4">
             <button onClick={() => setLockRole(null)} className="btn-secondary">Hủy</button>
