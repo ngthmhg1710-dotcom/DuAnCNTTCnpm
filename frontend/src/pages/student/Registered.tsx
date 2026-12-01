@@ -1,3 +1,4 @@
+import IconButton from '../../components/ui/IconButton'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -226,9 +227,9 @@ export default function StudentRegistered() {
                       <td className="px-4 py-3 text-slate-600">{r.registeredDate}</td>
                       <td className="px-4 py-3">{statusBadge(shownStatus(r))}</td>
                       <td className="px-4 py-3 text-right">
-                        <div className="flex gap-2 justify-end">
-                          {cancelButton(r, 'btn-secondary text-xs py-1')}
-                          <button onClick={() => navigate(`/student/activities/${r.activityId}`)} className="btn-secondary text-xs py-1">Xem</button>
+                        <div className="flex gap-1 justify-end">
+                          {r.canCancel && <IconButton icon="cancel" tone="danger" label="Hủy đăng ký" onClick={() => setToCancel(r)} />}
+                          <IconButton icon="view" label="Xem" onClick={() => navigate(`/student/activities/${r.activityId}`)} />
                         </div>
                       </td>
                     </tr>

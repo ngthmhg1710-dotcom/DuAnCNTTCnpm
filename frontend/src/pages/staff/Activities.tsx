@@ -1,3 +1,4 @@
+import IconButton from '../../components/ui/IconButton'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getActivities, getSemesters, semesterOf, updateActivity, deleteActivity, type Activity, type Semester } from '../../lib/api'
@@ -76,6 +77,20 @@ export default function StaffActivities() {
     const primary = compact ? 'btn-primary text-xs flex-1 justify-center py-2' : 'btn-primary text-xs py-1 px-2'
     const red = `${sm} text-red-600 border-red-200`
     const go = (action: Action) => () => setPending({ id: a.id, action })
+    if (!compact) {
+      return (
+        <>
+          <IconButton icon="view" label="Xem" onClick={() => navigate(`/staff/activities/${a.id}`)} />
+          <IconButton icon="edit" label="Sửa" onClick={() => navigate(`/staff/activities/${a.id}/edit`)} />
+          {a.status === 'Nháp' && <IconButton icon="publish" tone="primary" label="Công bố" onClick={go('publish')} />}
+          {a.status === 'Đã hủy'
+            ? <IconButton icon="restore" label="Khôi phục" onClick={go('restore')} />
+            : a.registered > 0 || a.status !== 'Nháp'
+              ? <IconButton icon="cancel" tone="danger" label="Hủy hoạt động" onClick={go('cancel')} />
+              : <IconButton icon="delete" tone="danger" label="Xóa" onClick={go('delete')} />}
+        </>
+      )
+    }
     return (
       <>
         <button onClick={() => navigate(`/staff/activities/${a.id}`)} className={sm}>Xem</button>
@@ -165,7 +180,7 @@ export default function StaffActivities() {
                     <th className="text-left px-4 py-3">Thời gian</th>
                     <th className="text-left px-4 py-3">Đăng ký</th>
                     <th className="text-left px-4 py-3">Trạng thái</th>
-                    <th className="px-4 py-3">Thao tác</th>
+                    <th className="text-right px-4 py-3">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -188,7 +203,7 @@ export default function StaffActivities() {
                       <td className="px-4 py-3 text-slate-600 text-xs">{new Date(a.startAt).toLocaleDateString('vi-VN')}</td>
                       <td className="px-4 py-3 text-slate-600">{a.registered}/{a.capacity ?? '—'}</td>
                       <td className="px-4 py-3">{statusBadge(a.status)}</td>
-                      <td className="px-4 py-3"><div className="flex gap-1 flex-wrap">{buttons(a, false)}</div></td>
+                      <td className="px-4 py-3"><div className="flex justify-end gap-1 flex-wrap">{buttons(a, false)}</div></td>
                     </tr>
                   ))}
                   {filtered.length === 0 && (

@@ -1,3 +1,4 @@
+import IconButton from '../../components/ui/IconButton'
 import { useEffect, useState } from 'react'
 import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
@@ -54,7 +55,7 @@ export default function StaffSemesters() {
               <th className="text-left px-4 py-3">Bắt đầu</th>
               <th className="text-left px-4 py-3">Kết thúc</th>
               <th className="text-left px-4 py-3">Trạng thái</th>
-              <th className="px-4 py-3">Thao tác</th>
+              <th className="text-right px-4 py-3">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
@@ -66,15 +67,10 @@ export default function StaffSemesters() {
                 <td className="px-4 py-3 text-slate-600">{day(s.endDate)}</td>
                 <td className="px-4 py-3">{statusBadge(s.status)}</td>
                 <td className="px-4 py-3">
-                  <div className="flex gap-1">
-                    <button onClick={() => setForm({ id: s.id, name: s.name, year: s.year, sm: monthOf(s.startDate).m, sy: monthOf(s.startDate).y, em: monthOf(s.endDate).m, ey: monthOf(s.endDate).y })} className="btn-secondary text-xs py-1 px-2">Sửa</button>
-                    {!s.isCurrent && (
-                      <button onClick={() => run(() => setCurrentSemester(s.id), 'Đã đặt làm học kỳ hiện tại!')} className="btn-primary text-xs py-1 px-2">Đặt hiện tại</button>
-                    )}
-                    <button
-                      onClick={() => confirm(`Xóa học kỳ ${s.name} ${s.year}? Các tiêu chí của học kỳ này cũng bị xóa.`) && run(() => deleteSemester(s.id), 'Đã xóa học kỳ.')}
-                      className="btn-secondary text-xs py-1 px-2 text-red-500"
-                    >Xóa</button>
+                  <div className="flex justify-end gap-1">
+                    <IconButton icon="edit" label="Sửa" onClick={() => setForm({ id: s.id, name: s.name, year: s.year, sm: monthOf(s.startDate).m, sy: monthOf(s.startDate).y, em: monthOf(s.endDate).m, ey: monthOf(s.endDate).y })} />
+                    {!s.isCurrent && <IconButton icon="current" tone="primary" label="Đặt làm học kỳ hiện tại" onClick={() => run(() => setCurrentSemester(s.id), 'Đã đặt làm học kỳ hiện tại!')} />}
+                    <IconButton icon="delete" tone="danger" label="Xóa" onClick={() => confirm(`Xóa học kỳ ${s.name} ${s.year}? Các tiêu chí của học kỳ này cũng bị xóa.`) && run(() => deleteSemester(s.id), 'Đã xóa học kỳ.')} />
                   </div>
                 </td>
               </tr>
