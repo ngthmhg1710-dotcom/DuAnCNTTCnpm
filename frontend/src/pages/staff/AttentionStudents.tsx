@@ -6,6 +6,7 @@ import {
 } from '../../lib/api'
 import StatFilterBar from '../../components/ui/StatFilterBar'
 import { Toast } from '../../components/ui/Toast'
+import { Modal } from '../../components/ui/Modal'
 
 const PRIORITY_STYLE = {
   Cao: 'bg-red-50 text-red-700 border border-red-200',
@@ -52,8 +53,9 @@ export default function StaffAttentionStudents() {
     }
   }
   const [sending, setSending] = useState(false)
+  const [confirmRemind, setConfirmRemind] = useState(false)
   const remind = async () => {
-    if (!confirm('Gửi nhắc nhở tới sinh viên đang thiếu nhóm tiêu chí hoặc có nguy cơ không đạt mục tiêu?\nMỗi sinh viên chỉ được nhắc lại sau 7 ngày.')) return
+    setConfirmRemind(false)
     setSending(true)
     try {
       const r = await sendReminders(filters.semesterId)
@@ -87,7 +89,7 @@ export default function StaffAttentionStudents() {
           <p className="text-slate-500 text-sm mt-1">{data?.semester ?? '...'} · {students.length} sinh viên bị gắn cờ theo các ngưỡng cảnh báo</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={remind} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : '🔔 Gửi nhắc nhở'}</button>
+          <button onClick={() => setConfirmRemind(true)} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : '🔔 Gửi nhắc nhở'}</button>
           <button onClick={() => setShowConfig(s => !s)} className="btn-secondary">⚙️ Ngưỡng cảnh báo</button>
           <button onClick={() => downloadReport('low-participation', filters).catch(() => setToast('Không xuất được Excel.'))} className="btn-secondary">Xuất Excel</button>
         </div>
@@ -183,6 +185,15 @@ export default function StaffAttentionStudents() {
         </div>
       </div>
       <p className="text-xs text-slate-400 mt-3">Mức ưu tiên theo số cờ: 3 cờ trở lên là Cao, 2 cờ là Trung bình, 1 cờ là Thấp. Điểm ước tính tính từ hoạt động đã điểm danh trong học kỳ, chỉ để tham khảo.</p>
+      {confirmRemind && (
+        <Modal title="Gửi nhắc nhở" onClose={() => setConfirmRemind(false)}>
+          <p className="text-sm text-slate-600">Gửi nhắc nhở tới sinh viên đang thiếu nhóm tiêu chí hoặc có nguy cơ không đạt mục tiêu? Mỗi sinh viên chỉ được nhắc lại sau 7 ngày.</p>
+          <div className="flex justify-end gap-2 pt-4">
+            <button onClick={() => setConfirmRemind(false)} className="btn-secondary">Hủy</button>
+            <button onClick={remind} className="btn-primary">Gửi nhắc nhở</button>
+          </div>
+        </Modal>
+      )}
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
     </div>
   )
