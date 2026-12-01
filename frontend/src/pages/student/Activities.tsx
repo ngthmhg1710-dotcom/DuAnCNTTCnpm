@@ -141,7 +141,7 @@ export default function StudentActivities() {
               return (
                 <article key={a.id} className="card overflow-hidden flex flex-col hover:shadow-md transition-shadow">
                   {/* Ảnh bìa (giữ chỗ cố định, tải lười) hoặc dải màu thay thế */}
-                  <div className={`relative shrink-0 ${a.imageUrl ? 'h-40 bg-slate-100' : 'h-24 bg-gradient-to-br from-blue-100 to-indigo-100'}`}>
+                  <div className={`relative shrink-0 ${a.imageUrl ? 'h-40 bg-slate-100' : 'h-24 bg-gradient-to-br from-blue-200 to-indigo-200'}`}>
                     {a.imageUrl && <img src={a.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
                     <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
                       <span className="min-w-0 truncate text-xs font-semibold px-2.5 py-1 rounded-full bg-white/90 text-slate-700 shadow-sm" title={a.category}>{a.category}</span>
@@ -188,7 +188,7 @@ export default function StudentActivities() {
                       <div className="text-xs text-slate-600">{a.registered} người đăng ký · không giới hạn số lượng</div>
                     )}
 
-                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full ? 'bg-blue-100 text-blue-800 hover:bg-blue-200 border border-blue-200' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
+                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full ? 'bg-gradient-to-r from-blue-200 to-indigo-200 text-blue-900 hover:from-blue-300 hover:to-indigo-300 border border-blue-300/60' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
                       {myStatus ? 'Xem chi tiết' : open && !full ? 'Xem chi tiết & Đăng ký' : 'Xem chi tiết'}
                     </button>
                   </div>
