@@ -15,9 +15,9 @@ import { CLICKABLE, DashboardHeader, EmptyState, PanelHeading, StatCard, greetin
 
 // Màu theo vai trò (kèm số và tên bằng chữ nên không phụ thuộc vào màu đơn thuần).
 const ROLES = [
-  { name: 'Sinh viên', bar: 'bg-sky-500', dot: 'bg-sky-500', chip: 'bg-sky-50 text-sky-700' },
-  { name: 'Cán bộ', bar: 'bg-emerald-500', dot: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700' },
-  { name: 'Admin', bar: 'bg-violet-500', dot: 'bg-violet-500', chip: 'bg-violet-50 text-violet-700' },
+  { name: 'Sinh viên', hex: '#0ea5e9', dot: 'bg-sky-500', chip: 'bg-sky-50 text-sky-700' },
+  { name: 'Cán bộ', hex: '#10b981', dot: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700' },
+  { name: 'Admin', hex: '#8b5cf6', dot: 'bg-violet-500', chip: 'bg-violet-50 text-violet-700' },
 ]
 
 const SHORTCUTS = [
@@ -25,6 +25,9 @@ const SHORTCUTS = [
   { title: 'Tài khoản người dùng', hint: 'Thêm, sửa, khóa tài khoản', to: '/admin/accounts', icon: <UserOutlined /> },
   { title: 'Vai trò & phân quyền', hint: 'Kiểm tra quyền truy cập', to: '/admin/roles', icon: <SafetyCertificateOutlined /> },
 ]
+
+const RADIUS = 38
+const CIRC = 2 * Math.PI * RADIUS
 
 const initials = (name: string) => name.split(' ').map(w => w[0]).slice(-2).join('').toUpperCase()
 
@@ -48,6 +51,9 @@ export default function AdminDashboard() {
   const fmt = (n: number) => (loading ? '…' : n.toLocaleString('vi-VN'))
   const pctOf = (n: number) => (total ? Math.round((n / total) * 100) : 0)
   const latest = [...accounts].slice(-5).reverse()
+  // Biểu đồ tròn: mỗi vai trò là một cung, độ dài theo tỷ lệ tài khoản.
+  let acc = 0
+  const slices = byRole.map(r => { const len = total ? (r.count / total) * CIRC : 0; const out = { ...r, len, offset: acc }; acc += len; return out })
 
   return (
     <div className="page-container student-dashboard">
@@ -69,20 +75,31 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
         <section className="card p-5 lg:col-span-2">
           <PanelHeading title="Phân bố theo vai trò" hint="Tỷ lệ tài khoản của từng vai trò trong hệ thống." actionLabel="Xem chi tiết" onAction={() => navigate('/admin/roles')} />
-          <div className="flex h-3 rounded-full bg-slate-100 overflow-hidden mt-4 mb-5" role="img" aria-label={byRole.map(r => `${r.name} ${pctOf(r.count)}%`).join(', ')}>
-            {byRole.map(r => <div key={r.name} className={r.bar} style={{ width: `${pctOf(r.count)}%` }} />)}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-8 mt-2">
+            <div className="relative w-44 h-44 shrink-0 mx-auto sm:mx-0" role="img" aria-label={byRole.map(r => `${r.name} ${r.count} tài khoản, ${pctOf(r.count)}%`).join('; ')}>
+              <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                <circle cx="50" cy="50" r={RADIUS} fill="none" stroke="#e2e8f0" strokeWidth="14" />
+                {slices.map(r => (
+                  <circle key={r.name} cx="50" cy="50" r={RADIUS} fill="none" stroke={r.hex} strokeWidth="14"
+                    strokeDasharray={`${r.len} ${CIRC - r.len}`} strokeDashoffset={-r.offset} />
+                ))}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center leading-tight">
+                <span className="text-3xl font-bold text-slate-800">{fmt(total)}</span>
+                <span className="text-xs text-slate-500">tài khoản</span>
+              </div>
+            </div>
+            <ul className="flex-1 min-w-0 space-y-3">
+              {byRole.map(r => (
+                <li key={r.name} className="flex items-center gap-3 rounded-lg bg-slate-50 px-4 py-3">
+                  <i className={`inline-block w-3 h-3 rounded-full shrink-0 ${r.dot}`} aria-hidden="true" />
+                  <span className="flex-1 text-sm font-medium text-slate-700">{r.name}</span>
+                  <span className="text-lg font-bold text-slate-800">{fmt(r.count)}</span>
+                  <span className="w-12 text-right text-sm text-slate-500">{loading ? '' : `${pctOf(r.count)}%`}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {byRole.map(r => (
-              <li key={r.name} className="rounded-lg bg-slate-50 px-4 py-3">
-                <div className="flex items-center gap-2 text-sm text-slate-600"><i className={`inline-block w-2.5 h-2.5 rounded-full ${r.dot}`} aria-hidden="true" />{r.name}</div>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-xl font-bold text-slate-800">{fmt(r.count)}</span>
-                  <span className="text-xs text-slate-500">{loading ? '' : `${pctOf(r.count)}%`}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section className="card p-5">
