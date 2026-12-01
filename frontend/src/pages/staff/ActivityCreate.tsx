@@ -37,12 +37,12 @@ export default function StaffActivityCreate() {
   const [toast, setToast] = useState('')
   const [loading, setLoading] = useState(isEdit)
   const [form, setForm] = useState({ title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
-  // Lớp/khóa do admin nhập ở Admin → Danh mục; ở đây chỉ chọn.
+  // Lớp do admin nhập ở Admin → Danh mục. Khóa tự tính: MSSV 5xx → K(2000+xx-1996), nên liệt kê các khóa đang học quanh năm nay.
   const [classOptions, setClassOptions] = useState<string[]>([])
-  const [cohortOptions, setCohortOptions] = useState<string[]>([])
+  const thisK = new Date().getFullYear() - 1996
+  const cohortOptions = Array.from({ length: 5 }, (_, i) => `K${thisK - 4 + i}`)
   useEffect(() => {
     getCategories('CLASS').then(list => setClassOptions(list.map(c => c.name))).catch(() => {})
-    getCategories('COHORT').then(list => setCohortOptions(list.map(c => c.name))).catch(() => {})
   }, [])
   const section = DRL_SECTIONS.find(s => s.name === form.category)
   const rule = findDrlOption(form.ruleCode)
@@ -278,7 +278,7 @@ export default function StaffActivityCreate() {
             </div>
             <p className="sm:col-span-2 text-xs text-slate-400 -mt-2">
               Để trống là mở cho mọi sinh viên. Chọn lớp/khóa thì chỉ sinh viên thuộc lớp/khóa đó mới đăng ký được.
-              {!classOptions.length && !cohortOptions.length && ' Chưa có lớp/khóa nào: nhờ admin thêm ở Admin → Danh mục → Lớp / Khóa.'}
+              {!classOptions.length && ' Chưa có lớp nào: nhờ admin thêm ở Admin → Danh mục → Lớp.'}
             </p>
           </div>
           <div>

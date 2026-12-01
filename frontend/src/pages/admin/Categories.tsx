@@ -8,7 +8,6 @@ const TABS: { type: CategoryType; label: string; usedIn: string }[] = [
   { type: 'UNIT', label: 'Đơn vị tổ chức', usedIn: 'hoạt động' },
   { type: 'CRITERIA_GROUP', label: 'Nhóm tiêu chí', usedIn: 'tiêu chí' },
   { type: 'CLASS', label: 'Lớp', usedIn: 'sinh viên' },
-  { type: 'COHORT', label: 'Khóa', usedIn: 'sinh viên' },
 ]
 
 export default function AdminCategories() {
@@ -28,7 +27,7 @@ export default function AdminCategories() {
   }
   useEffect(load, [active])
 
-  const isAudience = active.type === 'CLASS' || active.type === 'COHORT' // chỉ chặn xóa khi còn hoạt động nhắm tới (backend kiểm tra)
+  const isAudience = active.type === 'CLASS' // chỉ chặn xóa khi còn hoạt động nhắm tới (backend kiểm tra)
   const message = (e: any, fallback: string) => e?.response?.data?.message?.toString() || fallback
 
   const save = async () => {
@@ -64,7 +63,7 @@ export default function AdminCategories() {
           <h1 className="text-2xl font-bold text-slate-800">Quản lý danh mục</h1>
           <p className="text-slate-500 text-sm mt-1">
             Đổi tên danh mục sẽ cập nhật luôn các {active.usedIn} đang dùng tên cũ.
-            {(active.type === 'CLASS' || active.type === 'COHORT') && ' Danh sách này dùng để chọn "đối tượng tham gia" khi tạo hoạt động.'}
+            {(active.type === 'CLASS') && ' Danh sách này dùng để chọn "đối tượng tham gia" khi tạo hoạt động.'}
           </p>
         </div>
         <button onClick={() => setForm({ name: '' })} className="btn-primary self-start sm:self-auto">+ Thêm {active.label.toLowerCase()}</button>
