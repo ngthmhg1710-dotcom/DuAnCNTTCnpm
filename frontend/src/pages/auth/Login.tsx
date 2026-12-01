@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Button, Card, Typography, Tabs, Input, Checkbox, message, Alert, Modal } from 'antd'
+import { Button, Card, Typography, Tabs, Input, message, Alert, Modal } from 'antd'
 import { GoogleOutlined, UserOutlined, LockOutlined, SafetyCertificateOutlined, QuestionCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { loginWithCredentials, loginWithOAuth } from '../../lib/api'
 
@@ -19,7 +19,6 @@ export default function Login() {
   const [adminUsername, setAdminUsername] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
   const [pwError, setPwError] = useState('')
-  const [rememberMe, setRememberMe] = useState(true)
 
   useEffect(() => {
     const errorParam = searchParams.get('error')
@@ -216,12 +215,6 @@ export default function Login() {
                   className="rounded-xl"
                 />
                 {pwError && <p className="text-xs text-red-600 mt-1.5">⚠ {pwError}</p>}
-              </div>
-
-              <div className="py-1">
-                <Checkbox checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)}>
-                  <span className="text-xs text-slate-600">Ghi nhớ đăng nhập</span>
-                </Checkbox>
               </div>
 
               <Button
