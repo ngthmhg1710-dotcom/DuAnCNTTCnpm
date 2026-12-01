@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getActivities, getSemesters, semesterOf, updateActivity, deleteActivity, type Activity, type Semester } from '../../lib/api'
 import { DRL_SECTIONS } from '../../data/drl'
 import { statusBadge } from '../../components/ui/Badge'
@@ -23,7 +23,8 @@ export default function StaffActivities() {
   const [semesters, setSemesters] = useState<Semester[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('')
+  const [params] = useSearchParams()
+  const [category, setCategory] = useState(params.get('category') ?? '') // từ link ở dashboard
   const [semesterId, setSemesterId] = useState('')
   const [status, setStatus] = useState('')
   const [from, setFrom] = useState('')

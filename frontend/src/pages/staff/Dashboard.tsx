@@ -200,7 +200,7 @@ export default function StaffDashboard() {
             <button onClick={() => navigate('/staff/activities')}>Xem tất cả <RightOutlined /></button>
           </div>
           {(data?.byCategory ?? []).slice(0, 4).map((category, index) => (
-            <button key={category.category} className="schedule-row" onClick={() => navigate('/staff/activities')}>
+            <button key={category.category} className="schedule-row" onClick={() => navigate(`/staff/activities?category=${encodeURIComponent(category.category)}`)}>
               <span className="schedule-date"><strong>{index + 1}</strong><small>NHÓM</small></span>
               <span className="schedule-copy">
                 <strong>{category.category}</strong>
