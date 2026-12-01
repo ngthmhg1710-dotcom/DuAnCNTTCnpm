@@ -54,11 +54,12 @@ export default function StaffAttentionStudents() {
   }
   const [sending, setSending] = useState(false)
   const [confirmRemind, setConfirmRemind] = useState(false)
+  const [forceRemind, setForceRemind] = useState(false)
   const remind = async () => {
     setConfirmRemind(false)
     setSending(true)
     try {
-      const r = await sendReminders(filters.semesterId)
+      const r = await sendReminders(filters.semesterId, forceRemind)
       setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}.` : 'Không có sinh viên nào cần nhắc.')
     } catch (e: any) {
       setToast(e?.response?.data?.message?.toString() || 'Không gửi được nhắc nhở.')
@@ -188,6 +189,10 @@ export default function StaffAttentionStudents() {
       {confirmRemind && (
         <Modal title="Gửi nhắc nhở" onClose={() => setConfirmRemind(false)}>
           <p className="text-sm text-slate-600">Gửi nhắc nhở tới sinh viên đang thiếu nhóm tiêu chí hoặc có nguy cơ không đạt mục tiêu? Mỗi sinh viên chỉ được nhắc lại sau 7 ngày.</p>
+          <label className="flex items-start gap-2 text-sm text-slate-700 mt-3">
+            <input type="checkbox" className="mt-1" checked={forceRemind} onChange={e => setForceRemind(e.target.checked)} />
+            <span>Gửi lại cả những sinh viên đã được nhắc trong 7 ngày gần đây <span className="text-slate-400">(dùng khi thử nghiệm)</span></span>
+          </label>
           <div className="flex justify-end gap-2 pt-4">
             <button onClick={() => setConfirmRemind(false)} className="btn-secondary">Hủy</button>
             <button onClick={remind} className="btn-primary">Gửi nhắc nhở</button>

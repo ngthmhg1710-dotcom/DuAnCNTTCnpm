@@ -293,7 +293,7 @@ export class AnalyticsService {
 
   // Nhắc nhở theo luật, do cán bộ bấm gửi. Sinh viên bị gắn cờ "thiếu nhóm tiêu chí" hoặc "nguy cơ không đạt" nhận 1 nhắc nhở;
   // mỗi sinh viên không bị nhắc lại trong 7 ngày. Cán bộ nhận 1 thông báo tổng hợp (cập nhật tại chỗ nếu chưa đọc).
-  async sendReminders(semesterId?: number, withEmail = false) {
+  async sendReminders(semesterId?: number, withEmail = false, force = false) {
     const { semester, flagged } = await this.evaluate(semesterId);
     if (!semester) throw new BadRequestException('Chưa có học kỳ để đánh giá.');
     const key = `remind-${semester.id}`;
@@ -305,7 +305,7 @@ export class AnalyticsService {
     for (const r of flagged) {
       const reasons = r.flags.filter((f) => f.code === 'MISSING_GROUP' || f.code === 'AT_RISK');
       if (!reasons.length || r.student.user.status !== 'ACTIVE') continue;
-      if (await this.notifications.receivedWithin(r.student.userId, key, 7)) { skipped++; continue; }
+      if (!force && (await this.notifications.receivedWithin(r.student.userId, key, 7))) { skipped++; continue; } // force: cán bộ chủ động gửi lại, bỏ qua giới hạn 7 ngày
       await this.notifications.upsertUnread(r.student.userId, key, {
         title: 'Nhắc nhở hoàn thành tiêu chí rèn luyện',
         message: `${reasons.map((f) => f.reason).join('. ')}. Hãy đăng ký thêm hoạt động phù hợp. Điểm hiển thị chỉ để tham khảo.`,
