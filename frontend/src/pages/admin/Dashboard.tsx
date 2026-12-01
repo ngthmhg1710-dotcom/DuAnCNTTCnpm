@@ -40,7 +40,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="page-container student-dashboard">
-      <header className="dashboard-welcome">
+      <header className="dashboard-welcome mb-5">
         <div>
           <span className="semester-label">Hệ thống · Học kỳ 1/2026–2027</span>
           <h1>Chào buổi sáng, Quản trị viên.</h1>
@@ -55,7 +55,7 @@ export default function AdminDashboard() {
         </div>
       </header>
 
-      <section className="score-panel">
+      <section className="score-panel mb-5">
         <div className="score-main">
           <div className="score-ring">
             <strong>{num(total)}</strong>
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
         </button>
       </section>
 
-      <section className="dashboard-section">
+      <section className="dashboard-section mb-5">
         <div className="section-heading">
           <div>
             <span>Quản trị</span>
