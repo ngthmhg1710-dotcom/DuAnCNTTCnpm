@@ -603,7 +603,7 @@ export const markAllNotificationsRead = () => api.patch('/notifications/read-all
 
 // ---- Gửi nhắc nhở (thông báo hệ thống + email) và nhắc tự động
 export type MessageTemplate = { id: string; name: string; subject: string; body: string };
-export type MessageStatus = { emailProvider: 'brevo' | 'smtp' | 'dry-run' | null; emailFrom: string | null };
+export type MessageStatus = { emailProvider: 'apps-script' | 'brevo' | 'smtp' | 'dry-run' | null; emailFrom: string | null };
 export type AudienceStudent = {
   studentId: number; mssv: string; name: string; className: string | null; cohort: string | null; email: string | null; active: boolean;
   activities: { id: number; title: string; status: 'REGISTERED' | 'ATTENDED' | 'ABSENT' }[];
