@@ -70,7 +70,19 @@ export default function AdminRoles() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <button onClick={() => navigate(`/admin/roles/${r.id}/permissions`)} className="btn-secondary text-xs">Người dùng</button>
+                      <button
+                        onClick={() => navigate(`/admin/roles/${r.id}/permissions`)}
+                        aria-label={`Người dùng vai trò ${r.name}`}
+                        title="Người dùng"
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer"
+                      >
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                      </button>
                       {r.name !== 'Admin' && (
                         <button
                           onClick={() => setLockRole(r)}
