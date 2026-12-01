@@ -5,6 +5,7 @@ import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 import Evidence from '../../components/ui/Evidence'
+import { BackLink } from '../../components/ui/PageParts'
 
 export default function StaffVerificationDetail() {
   const { id: code } = useParams()
@@ -29,7 +30,7 @@ export default function StaffVerificationDetail() {
 
   return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
 
       <div className="flex items-start justify-between mb-5">
         <div>

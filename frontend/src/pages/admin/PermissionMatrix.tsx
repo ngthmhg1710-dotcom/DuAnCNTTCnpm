@@ -5,6 +5,7 @@ import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 import ImportResult, { type ImportResultData } from '../../components/ui/ImportResult'
+import { BackLink } from '../../components/ui/PageParts'
 
 // ponytail: custom roles have no backend role enum yet, so only the 3 built-in roles can hold users
 const roleEnum: Record<string, string> = { 'Sinh viên': 'STUDENT', 'Cán bộ': 'STAFF', 'Admin': 'ADMIN' }
@@ -61,7 +62,7 @@ export default function AdminPermissionMatrix() {
 
   return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <h1 className="text-xl font-bold text-slate-800">Người dùng vai trò: {roleName}</h1>

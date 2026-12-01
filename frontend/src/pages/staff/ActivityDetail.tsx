@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getActivity, importAttendanceFile, type ActivityDetail as ActivityDetailType } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
+import { BackLink } from '../../components/ui/PageParts'
 
 const tabs = ['Tổng quan', 'Người đăng ký / tham gia']
 
@@ -34,7 +35,7 @@ export default function StaffActivityDetail() {
 
   return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
 
       <div className="card p-5 mb-5 flex items-start justify-between">
         <div>

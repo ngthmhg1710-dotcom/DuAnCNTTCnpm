@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { getCategories, getCriteria, getSemesters, saveCriteria, type Semester } from '../../lib/api'
+import { BackLink } from '../../components/ui/PageParts'
 
 export default function StaffCriteriaCreate() {
   const navigate = useNavigate()
@@ -41,7 +42,7 @@ export default function StaffCriteriaCreate() {
 
   return (
     <div className="page-container max-w-2xl">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
       <h1 className="text-2xl font-bold text-slate-800 mb-6">{id ? 'Sửa tiêu chí' : 'Thêm tiêu chí mới'}</h1>
       <div className="card p-6 space-y-4">
         <div>

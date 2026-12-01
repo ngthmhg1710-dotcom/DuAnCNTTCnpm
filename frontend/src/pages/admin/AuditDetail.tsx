@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getAuditLog, type AuditLogItem } from '../../lib/api'
 import { actionLabel, fmtTime } from './AuditLogs'
+import { BackLink } from '../../components/ui/PageParts'
 
 export default function AdminAuditDetail() {
   const { id } = useParams()
@@ -15,7 +16,7 @@ export default function AdminAuditDetail() {
 
   return (
     <div className="page-container max-w-3xl">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
       <h1 className="text-xl font-bold text-slate-800 mb-5">Chi tiết Audit Log #{id}</h1>
 
       {loading && <p className="text-slate-400">Đang tải...</p>}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getAccounts, getLoginHistory } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
+import { BackLink } from '../../components/ui/PageParts'
 
 export default function AdminAccountDetail() {
   const { id } = useParams()
@@ -23,7 +24,7 @@ export default function AdminAccountDetail() {
 
   return (
     <div className="page-container max-w-3xl">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
 
       <div className="card p-5 mb-5 flex gap-4">
         <div className="w-14 h-14 rounded-lg bg-purple-600 flex items-center justify-center text-white text-xl font-bold shrink-0">

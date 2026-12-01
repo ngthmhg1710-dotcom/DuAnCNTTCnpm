@@ -8,7 +8,7 @@ import { CLICKABLE, EmptyState } from './DashboardParts'
 export function BackLink({ to }: { to?: string }) {
   const navigate = useNavigate()
   return (
-    <button onClick={() => (to ? navigate(to) : navigate(-1))} className={`inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-4 rounded ${CLICKABLE}`}>
+    <button onClick={() => (to ? navigate(to) : navigate(-1))} className={`flex w-fit items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 mb-6 rounded ${CLICKABLE}`}>
       <ArrowLeftOutlined className="text-xs" aria-hidden="true" /> Quay lại
     </button>
   )

@@ -3,6 +3,7 @@ import { Select } from 'antd'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { BackLink, PageHeader } from '../../components/ui/PageParts'
+import { DRL_SECTIONS } from '../../data/drl'
 import { createDeclaration, getActivities, getCategories, getDeclaration, updateDeclaration, type Activity, type EvidenceFile } from '../../lib/api'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) : '')
@@ -40,9 +41,10 @@ export default function DeclarationCreate() {
   const [ext, setExt] = useState(false)
   const [x, setX] = useState({ name: '', unit: '', type: '', startDate: '', location: '' })
   const [form, setForm] = useState({ activityId: 0, content: '', description: '' })
-  const [groups, setGroups] = useState<string[]>([])
+  // Mặc định là các mục điểm theo quy chế (cùng tên với nhóm tiêu chí), thay bằng danh sách thật của hệ thống khi tải xong, nên ô chọn không bao giờ trống.
+  const [groups, setGroups] = useState<string[]>(() => DRL_SECTIONS.map(d => d.name))
   const [activities, setActivities] = useState<Activity[]>([])
-  useEffect(() => { getCategories('CRITERIA_GROUP').then(l => setGroups(l.map(c => c.name))).catch(() => {}) }, [])
+  useEffect(() => { getCategories('CRITERIA_GROUP').then(l => { if (l.length) setGroups(l.map(c => c.name)) }).catch(() => {}) }, [])
   useEffect(() => { getActivities().then(list => setActivities(list.filter(a => a.status !== 'Đã hủy'))).catch(() => setToast('Không tải được danh sách hoạt động.')) }, [])
   // Thông tin hoạt động lấy từ hoạt động đã chọn, sinh viên không sửa được.
   const picked = useMemo(() => activities.find(a => a.id === form.activityId), [activities, form.activityId])
@@ -120,10 +122,9 @@ export default function DeclarationCreate() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Loại hoạt động</label>
-                <select className="select w-full" value={x.type} onChange={e => setX(v => ({ ...v, type: e.target.value }))}>
-                  <option value="">-- Chọn nhóm tiêu chí --</option>
-                  {groups.map(g => <option key={g}>{g}</option>)}
-                </select>
+                <Select className="w-full" size="large" allowClear placeholder="Chọn nhóm tiêu chí" notFoundContent="Không có dữ liệu"
+                  value={x.type || undefined} onChange={(v: string | undefined) => setX(prev => ({ ...prev, type: v ?? '' }))}
+                  options={groups.map(g => ({ value: g, label: g }))} />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>

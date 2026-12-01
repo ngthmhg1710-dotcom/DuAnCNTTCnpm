@@ -6,6 +6,7 @@ import { DRL_SECTIONS, DRL_SECTION_MAX, findDrlOption } from '../../data/drl'
 import { DatePicker, Select } from 'antd'
 import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
+import { BackLink } from '../../components/ui/PageParts'
 
 dayjs.locale('vi')
 
@@ -161,7 +162,7 @@ export default function StaffActivityCreate() {
 
   return (
     <div className="page-container max-w-3xl">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
       <h1 className="text-2xl font-bold text-slate-800 mb-6">{isEdit ? 'Chỉnh sửa hoạt động' : 'Tạo hoạt động mới'}</h1>
 
       <div className="card p-6 space-y-5">

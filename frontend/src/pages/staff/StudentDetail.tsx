@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getStudent, getStudentCriteriaProgress, type StudentDetail as StudentDetailType } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
+import { BackLink } from '../../components/ui/PageParts'
 
 const tabs = ['Thông tin', 'Hoạt động', 'Khai báo', 'Cảnh báo', 'Thống kê', 'Tiêu chí']
 
@@ -43,7 +44,7 @@ export default function StaffStudentDetail() {
 
   return (
     <div className="page-container">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
 
       {/* Header */}
       <div className="card p-5 mb-5 flex items-start gap-4">
