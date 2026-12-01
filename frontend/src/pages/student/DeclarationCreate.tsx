@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Select } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
+import { BackLink, PageHeader } from '../../components/ui/PageParts'
 import { createDeclaration, getActivities, getCategories, type Activity, type EvidenceFile } from '../../lib/api'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) : '')
@@ -57,11 +58,11 @@ export default function DeclarationCreate() {
     return Object.keys(e).length === 0
   }
 
-  const handleSubmit = async (draft: boolean) => {
+  const handleSubmit = async () => {
     if (!validate()) return
     try {
-      await createDeclaration({ ...(ext ? { external: x } : { activityId: form.activityId }), content: form.content, description: form.description, files, isDraft: draft })
-      setToast(draft ? 'Đã lưu nháp.' : 'Khai báo đã được gửi thành công!')
+      await createDeclaration({ ...(ext ? { external: x } : { activityId: form.activityId }), content: form.content, description: form.description, files })
+      setToast('Khai báo đã được gửi thành công!')
       setTimeout(() => navigate('/student/declarations'), 1200)
     } catch (err: any) {
       setToast(err?.message || 'Không gửi được khai báo.')
@@ -73,8 +74,8 @@ export default function DeclarationCreate() {
 
   return (
     <div className="page-container max-w-3xl">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
-      <h1 className="text-2xl font-bold text-slate-800 mb-6">Khai báo hoạt động mới</h1>
+      <BackLink />
+      <PageHeader title="Khai báo hoạt động mới" subtitle="Gửi thông tin và minh chứng để cán bộ xác minh, ghi nhận vào điểm rèn luyện." />
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -169,8 +170,7 @@ export default function DeclarationCreate() {
 
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-2 sm:justify-end border-t border-slate-100">
           <button onClick={() => navigate(-1)} className="btn-secondary justify-center">Hủy</button>
-          <button onClick={() => handleSubmit(true)} className="btn-secondary justify-center">Lưu nháp</button>
-          <button onClick={() => handleSubmit(false)} className="btn-primary justify-center">Gửi khai báo</button>
+          <button onClick={handleSubmit} className="btn-primary justify-center">Gửi khai báo</button>
         </div>
       </div>
 

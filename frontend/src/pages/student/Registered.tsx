@@ -13,6 +13,8 @@ import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 import { cancelRegisterActivity, getSemesters, getStudentRegistrations, semesterOf, type RegisteredActivityItem, type Semester } from '../../lib/api'
 import { drlPointsLabel } from '../../data/drl'
+import { EmptyState } from '../../components/ui/DashboardParts'
+import { PageHeader, StateCard } from '../../components/ui/PageParts'
 
 const shownStatus = (r: RegisteredActivityItem) => (r.cancelled ? 'Đã hủy' : r.status)
 
@@ -67,10 +69,7 @@ export default function StudentRegistered() {
 
   return (
     <div className="page-container">
-      <div className="mb-5">
-        <h1 className="text-2xl font-bold text-slate-800">Hoạt động đã đăng ký</h1>
-        <p className="text-slate-500 text-sm mt-1">Danh sách các hoạt động bạn đã đăng ký tham gia. Chỉ hủy được khi hoạt động chưa bắt đầu.</p>
-      </div>
+      <PageHeader title="Hoạt động đã đăng ký" subtitle="Danh sách các hoạt động bạn đã đăng ký tham gia. Chỉ hủy được khi hoạt động chưa bắt đầu." />
 
       <div className="card mb-5 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -116,14 +115,12 @@ export default function StudentRegistered() {
       </div>
 
       {loading ? (
-        <div className="card p-8 text-center text-slate-400 text-sm">Đang tải...</div>
+        <StateCard text="Đang tải..." />
       ) : viewMode === 'grid' ? (
         /* Grid / Card View with Banner Images */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.length === 0 ? (
-            <div className="col-span-full card p-8 text-center text-slate-400 text-sm">
-              Chưa có hoạt động nào được đăng ký
-            </div>
+            <div className="col-span-full card"><EmptyState text="Chưa có hoạt động nào được đăng ký." actionLabel="Tìm hoạt động" onAction={() => navigate('/student/activities')} /></div>
           ) : (
             filtered.map((r) => (
               <div
@@ -213,9 +210,7 @@ export default function StudentRegistered() {
               <tbody className="divide-y divide-slate-50">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-12 text-slate-400">
-                      Chưa có hoạt động nào được đăng ký
-                    </td>
+                    <td colSpan={7}><EmptyState text="Chưa có hoạt động nào được đăng ký." actionLabel="Tìm hoạt động" onAction={() => navigate('/student/activities')} /></td>
                   </tr>
                 ) : (
                   filtered.map(r => (

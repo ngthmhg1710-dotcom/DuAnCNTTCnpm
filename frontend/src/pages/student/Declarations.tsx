@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { PlusOutlined } from '@ant-design/icons'
 import { getDeclarations, type DeclarationRow } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
+import IconButton from '../../components/ui/IconButton'
+import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
+import { PageHeader, StateCard } from '../../components/ui/PageParts'
 
 export default function StudentDeclarations() {
   const navigate = useNavigate()
@@ -15,48 +19,47 @@ export default function StudentDeclarations() {
       .catch(() => setDeclarations([]))
       .finally(() => setLoading(false))
   }, [])
+
+  const create = () => navigate('/student/declarations/create')
+  const open = (code: string) => navigate(`/student/declarations/${code}`)
+
   return (
     <div className="page-container">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">Khai báo hoạt động</h1>
-          <p className="text-slate-500 text-sm mt-1">Quản lý các khai báo hoạt động ngoài nhà trường</p>
-        </div>
-        <button onClick={() => navigate('/student/declarations/create')} className="btn-primary self-start sm:self-auto">
-          + Khai báo hoạt động
-        </button>
-      </div>
+      <PageHeader
+        title="Khai báo hoạt động"
+        subtitle="Quản lý các khai báo hoạt động ngoài nhà trường và theo dõi kết quả xác minh."
+        action={<button onClick={create} className="btn-primary"><PlusOutlined aria-hidden="true" /> Khai báo hoạt động</button>}
+      />
 
       {loading ? (
-        <div className="card p-8 text-center text-slate-400 text-sm">Đang tải...</div>
+        <StateCard text="Đang tải..." />
+      ) : declarations.length === 0 ? (
+        <div className="card"><EmptyState text="Bạn chưa có khai báo nào. Đã tham gia hoạt động mà chưa được ghi nhận? Hãy gửi khai báo kèm minh chứng." actionLabel="Khai báo hoạt động" onAction={create} /></div>
       ) : (
         <>
-          {/* Mobile Card List View */}
-          <div className="block md:hidden space-y-3">
-            {declarations.length === 0 ? (
-              <div className="card p-8 text-center text-slate-400 text-sm">Chưa có khai báo nào</div>
-            ) : declarations.map(d => (
-              <div key={d.code} className="card p-4 space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="font-mono text-xs text-blue-600 font-semibold">{d.code}</div>
-                    <div className="font-semibold text-slate-800 text-sm leading-snug mt-0.5">{d.activity}</div>
-                  </div>
-                  <div className="shrink-0">{statusBadge(d.status)}</div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
-                  <div><span className="text-slate-400">Đơn vị:</span> <span className="font-medium text-slate-700">{d.unit}</span></div>
-                  <div><span className="text-slate-400">Ngày gửi:</span> <span className="font-medium text-slate-700">{d.submittedDate}</span></div>
-                  <div className="col-span-2"><span className="text-slate-400">Người xử lý:</span> <span className="font-medium text-slate-700">{d.handler ?? '—'}</span></div>
-                </div>
-                <div className="pt-1">
-                  <button onClick={() => navigate(`/student/declarations/${d.code}`)} className="btn-secondary text-xs w-full justify-center py-2">Xem chi tiết</button>
-                </div>
-              </div>
+          {/* Điện thoại: dạng thẻ */}
+          <ul className="md:hidden space-y-3">
+            {declarations.map(d => (
+              <li key={d.code}>
+                <button onClick={() => open(d.code)} className={`card w-full p-4 text-left space-y-3 hover:shadow-md ${CLICKABLE}`}>
+                  <span className="flex items-start justify-between gap-2">
+                    <span>
+                      <span className="block font-mono text-xs text-blue-700 font-semibold">{d.code}</span>
+                      <span className="block font-semibold text-slate-800 text-sm leading-snug mt-0.5">{d.activity}</span>
+                    </span>
+                    <span className="shrink-0">{statusBadge(d.status)}</span>
+                  </span>
+                  <span className="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-3 border-t border-slate-100">
+                    <span><span className="text-slate-500">Đơn vị: </span><span className="font-medium text-slate-800">{d.unit}</span></span>
+                    <span><span className="text-slate-500">Ngày gửi: </span><span className="font-medium text-slate-800">{d.submittedDate}</span></span>
+                    <span className="col-span-2"><span className="text-slate-500">Người xử lý: </span><span className="font-medium text-slate-800">{d.handler ?? '—'}</span></span>
+                  </span>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          {/* Desktop Table View */}
+          {/* Máy tính: dạng bảng */}
           <div className="hidden md:block card overflow-hidden">
             <div className="table-responsive-wrapper">
               <table className="w-full min-w-[650px] text-sm">
@@ -68,23 +71,21 @@ export default function StudentDeclarations() {
                     <th className="text-left px-4 py-3">Ngày gửi</th>
                     <th className="text-left px-4 py-3">Trạng thái</th>
                     <th className="text-left px-4 py-3">Người xử lý</th>
-                    <th className="px-4 py-3"></th>
+                    <th className="text-right px-4 py-3">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {declarations.length === 0 ? (
-                    <tr><td colSpan={7} className="text-center py-12 text-slate-400">Chưa có khai báo nào</td></tr>
-                  ) : declarations.map(d => (
+                <tbody className="divide-y divide-slate-100">
+                  {declarations.map(d => (
                     <tr key={d.code} className="table-row">
-                      <td className="px-4 py-3 font-mono text-xs text-blue-600 font-semibold">{d.code}</td>
-                      <td className="px-4 py-3 font-medium text-slate-800">{d.activity}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-blue-700 font-semibold">{d.code}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800">
+                        <button onClick={() => open(d.code)} className={`text-left hover:text-blue-700 hover:underline rounded ${CLICKABLE}`}>{d.activity}</button>
+                      </td>
                       <td className="px-4 py-3 text-slate-600">{d.unit}</td>
                       <td className="px-4 py-3 text-slate-600">{d.submittedDate}</td>
                       <td className="px-4 py-3">{statusBadge(d.status)}</td>
                       <td className="px-4 py-3 text-slate-600">{d.handler ?? '—'}</td>
-                      <td className="px-4 py-3">
-                        <button onClick={() => navigate(`/student/declarations/${d.code}`)} className="btn-secondary text-xs py-1">Xem</button>
-                      </td>
+                      <td className="px-4 py-3"><div className="flex justify-end"><IconButton icon="view" label="Xem chi tiết" onClick={() => open(d.code)} /></div></td>
                     </tr>
                   ))}
                 </tbody>

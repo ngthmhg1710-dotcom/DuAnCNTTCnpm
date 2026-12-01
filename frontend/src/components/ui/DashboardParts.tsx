@@ -9,8 +9,13 @@ export const CLICKABLE = 'cursor-pointer transition-colors duration-150 focus-vi
 export const greetingByHour = (hour = new Date().getHours()) =>
   hour < 11 ? 'Chào buổi sáng' : hour < 14 ? 'Chào buổi trưa' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
 
-export function EmptyState({ text }: { text: string }) {
-  return <div className="flex items-center justify-center min-h-[120px] text-sm text-slate-500 text-center px-4">{text}</div>
+export function EmptyState({ text, actionLabel, onAction }: { text: string; actionLabel?: string; onAction?: () => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 min-h-[120px] py-6 text-sm text-slate-500 text-center px-4">
+      <span>{text}</span>
+      {actionLabel && onAction && <button onClick={onAction} className="btn-secondary text-sm">{actionLabel}</button>}
+    </div>
+  )
 }
 
 export function DashboardHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {

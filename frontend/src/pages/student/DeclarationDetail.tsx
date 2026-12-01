@@ -1,24 +1,33 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { CheckOutlined, CloseOutlined, ExclamationOutlined } from '@ant-design/icons'
 import Evidence from '../../components/ui/Evidence'
 import { getDeclaration, type DeclarationRow } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
+import { BackLink, DetailList, PageHeader, Section, StateCard } from '../../components/ui/PageParts'
 
-const timeline = [
-  { step: 'Sinh viên gửi', time: '10/09/2024 08:30', done: true, note: '', isRequest: false },
-  { step: 'Cán bộ tiếp nhận', time: '10/09/2024 14:00', done: true, note: 'Nguyễn Thị Thu đã tiếp nhận' },
-  { step: 'Kiểm tra', time: '11/09/2024 09:00', done: true, note: 'Đang kiểm tra thông tin' },
-  { step: 'Xác minh', time: '12/09/2024 10:30', done: true, note: '', isRequest: false },
-  { step: 'Chấp nhận', time: '12/09/2024 11:00', done: true, note: 'Đã xác minh và chấp nhận' },
-]
+type Step = { label: string; note?: string; state: 'done' | 'warn' | 'bad' | 'todo'; time?: string }
 
-const timelineNeedSupplement = [
-  { step: 'Sinh viên gửi', time: '02/10/2024 10:00', done: true, note: '', isRequest: false },
-  { step: 'Cán bộ tiếp nhận', time: '02/10/2024 16:00', done: true, note: 'Trần Minh Quang đã tiếp nhận' },
-  { step: 'Yêu cầu bổ sung', time: '03/10/2024 09:30', done: true, note: 'Cần bổ sung ảnh chứng nhận từ BTC', isRequest: true },
-  { step: 'Xác minh', time: '—', done: false, note: '', isRequest: false },
-  { step: 'Kết quả', time: '—', done: false, note: '', isRequest: false },
-]
+// Dòng thời gian suy ra từ dữ liệu thật của khai báo (ngày gửi, người xử lý, kết quả, ghi chú). Hệ thống chưa lưu giờ từng bước nên chỉ hiện ngày gửi.
+function buildSteps(d: DeclarationRow): Step[] {
+  const handled = !!d.handler && d.handler !== '—'
+  const steps: Step[] = [
+    { label: 'Sinh viên gửi khai báo', state: 'done', time: d.submittedDate },
+    { label: 'Cán bộ tiếp nhận', state: handled ? 'done' : 'todo', note: handled ? `${d.handler} đã tiếp nhận` : 'Đang chờ cán bộ tiếp nhận' },
+  ]
+  if (d.status === 'Đã xác minh') steps.push({ label: 'Đã xác minh', state: 'done', note: d.reviewNote ?? undefined })
+  else if (d.status === 'Từ chối') steps.push({ label: 'Bị từ chối', state: 'bad', note: d.reviewNote ?? undefined })
+  else if (d.status === 'Cần bổ sung') steps.push({ label: 'Yêu cầu bổ sung', state: 'warn', note: d.reviewNote ?? undefined })
+  else steps.push({ label: 'Kết quả xác minh', state: 'todo', note: 'Chưa có kết quả' })
+  return steps
+}
+
+const DOT: Record<Step['state'], string> = {
+  done: 'bg-blue-600 text-white',
+  warn: 'bg-amber-500 text-white',
+  bad: 'bg-red-600 text-white',
+  todo: 'bg-slate-200 text-slate-500',
+}
 
 export default function DeclarationDetail() {
   const { id } = useParams()
@@ -36,88 +45,79 @@ export default function DeclarationDetail() {
     }
   }, [id])
 
-  if (loading) {
+  if (loading || !decl) {
     return (
       <div className="page-container max-w-4xl">
-        <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
-        <div className="card p-8 text-center text-slate-400 text-sm">Đang tải chi tiết khai báo...</div>
+        <BackLink />
+        <StateCard text={loading ? 'Đang tải chi tiết khai báo...' : 'Không tìm thấy khai báo.'} />
       </div>
     )
   }
 
-  if (!decl) {
-    return (
-      <div className="page-container max-w-4xl">
-        <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
-        <div className="card p-8 text-center text-slate-400 text-sm">Không tìm thấy khai báo.</div>
-      </div>
-    )
-  }
-
-  const tl = decl.status === 'Cần bổ sung' ? timelineNeedSupplement : timeline
+  const steps = buildSteps(decl)
+  const needMore = decl.status === 'Cần bổ sung'
+  const rejected = decl.status === 'Từ chối'
 
   return (
     <div className="page-container max-w-4xl">
-      <button onClick={() => navigate(-1)} className="text-slate-400 text-sm hover:text-slate-600 mb-5 flex items-center gap-1">← Quay lại</button>
+      <BackLink />
+      <PageHeader
+        eyebrow={decl.code}
+        title={decl.activity}
+        action={needMore ? <button onClick={() => navigate('/student/declarations/create')} className="btn-primary">Bổ sung thông tin</button> : undefined}
+      >
+        {statusBadge(decl.status)}
+      </PageHeader>
 
-      <div className="flex items-start justify-between mb-5">
-        <div>
-          <div className="text-xs text-slate-500 font-mono mb-1">{decl.code}</div>
-          <h1 className="text-xl font-bold text-slate-800">{decl.activity}</h1>
-          <div className="mt-2">{statusBadge(decl.status)}</div>
+      {(needMore || rejected) && decl.reviewNote && (
+        <div role="alert" className={`mb-5 rounded-xl border p-4 text-sm ${rejected ? 'border-red-200 bg-red-50 text-red-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+          <strong>{rejected ? 'Lý do từ chối:' : 'Cán bộ yêu cầu bổ sung:'}</strong> {decl.reviewNote}
         </div>
-        {decl.status === 'Cần bổ sung' && (
-          <button onClick={() => navigate('/student/declarations/create')} className="btn-primary">Bổ sung thông tin</button>
-        )}
-      </div>
+      )}
 
-      <div className="grid grid-cols-3 gap-5">
-        <div className="col-span-2 space-y-4">
-          <div className="card p-5">
-            <h2 className="font-semibold text-slate-700 text-sm mb-4">Thông tin hoạt động</h2>
-            <dl className="grid grid-cols-2 gap-4 text-sm">
-              <div><dt className="text-slate-500 text-xs">Đơn vị tổ chức</dt><dd className="text-slate-800 font-medium mt-0.5">{decl.unit}</dd></div>
-              <div><dt className="text-slate-500 text-xs">Ngày gửi</dt><dd className="text-slate-800 font-medium mt-0.5">{decl.submittedDate}</dd></div>
-              <div><dt className="text-slate-500 text-xs">Người xử lý</dt><dd className="text-slate-800 font-medium mt-0.5">{decl.handler}</dd></div>
-              <div><dt className="text-slate-500 text-xs">Trạng thái</dt><dd className="mt-0.5">{statusBadge(decl.status)}</dd></div>
-            </dl>
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 space-y-5">
+          <Section title="Thông tin hoạt động">
+            <DetailList items={[
+              ['Đơn vị tổ chức', decl.unit],
+              ['Loại hoạt động', decl.type ?? '—'],
+              ['Ngày tham gia', decl.startDate ?? '—'],
+              ['Địa điểm', decl.location ?? '—'],
+              ['Ngày gửi', decl.submittedDate],
+              ['Người xử lý', decl.handler ?? '—'],
+            ]} />
+            {(decl.content || decl.description) && (
+              <div className="mt-4 pt-4 border-t border-slate-100 space-y-3 text-sm">
+                {decl.content && <div><div className="text-xs font-medium text-slate-500">Nội dung</div><p className="text-slate-800 mt-0.5 whitespace-pre-line">{decl.content}</p></div>}
+                {decl.description && <div><div className="text-xs font-medium text-slate-500">Mô tả thêm</div><p className="text-slate-800 mt-0.5 whitespace-pre-line">{decl.description}</p></div>}
+              </div>
+            )}
+          </Section>
 
-          <div className="card p-5">
-            <h2 className="font-semibold text-slate-700 text-sm mb-4">Minh chứng</h2>
-            <div className="space-y-2">
-              <Evidence files={decl.files} />
-              {decl.status === 'Cần bổ sung' && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-800">
-                  ⚠️ <strong>Cán bộ yêu cầu bổ sung:</strong> {decl.reviewNote}
+          <Section title="Minh chứng">
+            <Evidence files={decl.files} />
+          </Section>
+        </div>
+
+        <Section title="Tiến trình xử lý" className="self-start">
+          <ol>
+            {steps.map((t, i) => (
+              <li key={t.label} className="flex gap-3">
+                <div className="flex flex-col items-center">
+                  <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 ${DOT[t.state]}`} aria-hidden="true">
+                    {t.state === 'done' ? <CheckOutlined /> : t.state === 'warn' ? <ExclamationOutlined /> : t.state === 'bad' ? <CloseOutlined /> : i + 1}
+                  </span>
+                  {i < steps.length - 1 && <span className="w-px flex-1 bg-slate-200 my-1 min-h-[20px]" />}
                 </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div className="card p-5">
-            <h2 className="font-semibold text-slate-700 text-sm mb-4">Timeline xử lý</h2>
-            <div className="space-y-0">
-              {tl.map((t, i) => (
-                <div key={i} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 ${t.done ? (t.isRequest ? 'bg-amber-500 text-white' : 'bg-blue-600 text-white') : 'bg-slate-200 text-slate-400'}`}>
-                      {t.done ? (t.isRequest ? '!' : '✓') : i + 1}
-                    </div>
-                    {i < tl.length - 1 && <div className="w-px flex-1 bg-slate-200 my-1" style={{ minHeight: 20 }} />}
-                  </div>
-                  <div className="pb-4">
-                    <div className={`text-sm font-medium ${t.done ? 'text-slate-800' : 'text-slate-400'}`}>{t.step}</div>
-                    {t.time !== '—' && <div className="text-xs text-slate-400">{t.time}</div>}
-                    {t.note && <div className="text-xs text-slate-500 mt-0.5 italic">{t.note}</div>}
-                  </div>
+                <div className="pb-4 min-w-0">
+                  <div className={`text-sm font-semibold ${t.state === 'todo' ? 'text-slate-500' : 'text-slate-800'}`}>{t.label}</div>
+                  {t.time && <div className="text-xs text-slate-500">{t.time}</div>}
+                  {t.note && <div className="text-sm text-slate-600 mt-0.5">{t.note}</div>}
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
       </div>
     </div>
   )
