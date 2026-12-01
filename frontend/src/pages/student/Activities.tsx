@@ -1,20 +1,46 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarOutlined, EnvironmentOutlined, SearchOutlined, TeamOutlined } from '@ant-design/icons'
-import { getActivities, getSemesters, semesterOf, type Activity, type Semester } from '../../lib/api'
+import { CalendarOutlined, CheckCircleOutlined, EnvironmentOutlined, SearchOutlined } from '@ant-design/icons'
+import { getActivities, getSemesters, getStudentRegistrations, semesterOf, type Activity, type Semester } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 import { Pagination } from '../../components/ui/Pagination'
 import { DRL_SECTIONS, drlPointsLabel } from '../../data/drl'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
-import { PageHeader, StateCard } from '../../components/ui/PageParts'
+import { Chip, PageHeader } from '../../components/ui/PageParts'
 
 const PER_PAGE = 9
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
 
+// Giai đoạn theo thời gian thật: 0 đang diễn ra, 1 sắp diễn ra, 2 đã kết thúc/hủy. Không có giờ kết thúc thì tính hết ngày bắt đầu.
+const phase = (a: Activity) => {
+  if (a.status === 'Đã hủy') return 2
+  const now = Date.now()
+  const start = new Date(a.startAt)
+  const end = a.endAt ? +new Date(a.endAt) : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1).getTime()
+  return now >= end ? 2 : now >= +start ? 0 : 1
+}
+
+// Khung xương giữ nguyên kích thước thẻ thật nên trang không bị nhảy khi dữ liệu về.
+function SkeletonCard() {
+  return (
+    <div className="card overflow-hidden" aria-hidden="true">
+      <div className="h-24 bg-slate-200 animate-pulse motion-reduce:animate-none" />
+      <div className="p-4 space-y-3">
+        <div className="h-5 w-4/5 rounded bg-slate-200 animate-pulse motion-reduce:animate-none" />
+        <div className="h-4 w-2/5 rounded bg-slate-100 animate-pulse motion-reduce:animate-none" />
+        <div className="h-10 rounded-lg bg-slate-100 animate-pulse motion-reduce:animate-none" />
+        <div className="h-16 rounded bg-slate-100 animate-pulse motion-reduce:animate-none" />
+        <div className="h-11 rounded-lg bg-slate-200 animate-pulse motion-reduce:animate-none" />
+      </div>
+    </div>
+  )
+}
+
 export default function StudentActivities() {
   const navigate = useNavigate()
   const [activities, setActivities] = useState<Activity[]>([])
+  const [mine, setMine] = useState<Map<number, string>>(new Map()) // activityId -> trạng thái của tôi
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterType, setFilterType] = useState('')
@@ -30,6 +56,10 @@ export default function StudentActivities() {
       setSemesters(list)
       setSemesterId(String((list.find(s => s.isCurrent) ?? list[0])?.id ?? '')) // mặc định học kỳ hiện tại
     }).catch(() => {})
+    // Để đánh dấu hoạt động bạn đã đăng ký ngay trên thẻ.
+    getStudentRegistrations()
+      .then(rows => setMine(new Map(rows.filter(r => !r.cancelled).map(r => [r.activityId, r.status]))))
+      .catch(() => {})
     setLoading(true)
     getActivities()
       .then(data => setActivities(data || []))
@@ -40,21 +70,24 @@ export default function StudentActivities() {
   // Đổi bộ lọc thì về trang 1.
   useEffect(() => { setPage(1) }, [search, filterType, filterStatus, semesterId, from, to])
 
-  const filtered = activities.filter(a =>
-    a.title.toLowerCase().includes(search.toLowerCase()) &&
-    (!filterType || a.category === filterType) &&
-    (!filterStatus || a.status === filterStatus) &&
-    (!semesterId || semesterOf(semesters, a.startAt)?.id === Number(semesterId)) &&
-    (!from || a.startAt.slice(0, 10) >= from) &&
-    (!to || a.startAt.slice(0, 10) <= to)
-  )
+  const filtered = activities
+    .filter(a =>
+      a.title.toLowerCase().includes(search.toLowerCase()) &&
+      (!filterType || a.category === filterType) &&
+      (!filterStatus || a.status === filterStatus) &&
+      (!semesterId || semesterOf(semesters, a.startAt)?.id === Number(semesterId)) &&
+      (!from || a.startAt.slice(0, 10) >= from) &&
+      (!to || a.startAt.slice(0, 10) <= to)
+    )
+    // Đang diễn ra và sắp diễn ra (gần nhất trước) lên đầu, đã kết thúc (mới nhất trước) xuống cuối.
+    .sort((x, y) => phase(x) - phase(y) || (phase(x) === 2 ? +new Date(y.startAt) - +new Date(x.startAt) : +new Date(x.startAt) - +new Date(y.startAt)))
   const shown = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
   const hasFilter = !!(search || filterType || filterStatus || semesterId || from || to)
   const clearFilters = () => { setSearch(''); setFilterType(''); setFilterStatus(''); setSemesterId(''); setFrom(''); setTo('') }
 
   return (
     <div className="page-container">
-      <PageHeader title="Danh sách hoạt động" subtitle={`${filtered.length} hoạt động${hasFilter ? ' phù hợp bộ lọc' : ''}`} />
+      <PageHeader title="Danh sách hoạt động" subtitle={loading ? 'Đang tải danh sách...' : `${filtered.length} hoạt động${hasFilter ? ' phù hợp bộ lọc' : ''}`} />
 
       {/* Bộ lọc */}
       <div className="card mb-5 p-4 space-y-3">
@@ -89,7 +122,10 @@ export default function StudentActivities() {
       </div>
 
       {loading ? (
-        <StateCard text="Đang tải..." />
+        <div role="status" aria-busy="true" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <span className="sr-only">Đang tải danh sách hoạt động</span>
+          {Array.from({ length: 6 }, (_, i) => <SkeletonCard key={i} />)}
+        </div>
       ) : filtered.length === 0 ? (
         <div className="card"><EmptyState text={hasFilter ? 'Không có hoạt động nào phù hợp bộ lọc.' : 'Chưa có hoạt động nào.'} actionLabel={hasFilter ? 'Xóa bộ lọc' : undefined} onAction={hasFilter ? clearFilters : undefined} /></div>
       ) : (
@@ -97,23 +133,31 @@ export default function StudentActivities() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-4">
             {shown.map(a => {
               const drl = drlPointsLabel(a.points, a.category, a.ruleCode)
+              const myStatus = mine.get(a.id)
+              const open = a.status === 'Đang mở'
+              const left = a.capacity ? a.capacity - a.registered : null
+              const pct = a.capacity ? Math.min(Math.round((a.registered / a.capacity) * 100), 100) : 0
+              const full = left !== null && left <= 0
               return (
                 <article key={a.id} className="card overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                  {/* Ảnh bìa hoặc dải màu thay thế */}
+                  {/* Ảnh bìa (giữ chỗ cố định, tải lười) hoặc dải màu thay thế */}
                   <div className={`relative shrink-0 ${a.imageUrl ? 'h-40 bg-slate-100' : 'h-24 bg-gradient-to-br from-blue-700 to-blue-500'}`}>
                     {a.imageUrl && <img src={a.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
                     <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-900/80 text-white">{a.category}</span>
-                      <span className="bg-white/95 rounded-full">{statusBadge(a.status)}</span>
+                      <span className="min-w-0 truncate text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-900/80 text-white" title={a.category}>{a.category}</span>
+                      <span className="shrink-0 bg-white/95 rounded-full">{statusBadge(a.status)}</span>
                     </div>
                   </div>
 
                   <div className="p-4 flex-1 flex flex-col gap-3">
                     <div>
+                      {myStatus && (
+                        <div className="mb-2"><Chip tone="green"><CheckCircleOutlined className="mr-1" aria-hidden="true" />{myStatus === 'Đã tham gia' ? 'Bạn đã tham gia' : 'Bạn đã đăng ký'}</Chip></div>
+                      )}
                       <h3 className="text-base font-bold leading-snug line-clamp-2">
-                        <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`text-left text-slate-800 hover:text-blue-700 ${CLICKABLE}`}>{a.title}</button>
+                        <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`text-left text-slate-800 hover:text-blue-700 ${CLICKABLE}`} title={a.title}>{a.title}</button>
                       </h3>
-                      {a.unit && <p className="text-xs text-slate-500 mt-1">{a.unit}</p>}
+                      {a.unit && <p className="text-xs text-slate-500 mt-1 truncate" title={a.unit}>{a.unit}</p>}
                     </div>
 
                     {drl ? (
@@ -126,12 +170,26 @@ export default function StudentActivities() {
 
                     <ul className="space-y-1.5 text-xs text-slate-600 pt-3 border-t border-slate-100 mt-auto">
                       <li className="flex gap-2"><CalendarOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span>{fmtTime(a.startAt)}{a.endAt ? ` → ${fmtTime(a.endAt)}` : ''}</span></li>
-                      <li className="flex gap-2"><EnvironmentOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span className="truncate">{a.location ?? 'Chưa xác định'}</span></li>
-                      <li className="flex gap-2"><TeamOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span>{a.registered}/{a.capacity ?? '—'} người</span></li>
+                      <li className="flex gap-2"><EnvironmentOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span className="truncate" title={a.location ?? undefined}>{a.location ?? 'Chưa xác định'}</span></li>
                     </ul>
 
-                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className="btn-secondary text-sm w-full justify-center font-semibold">
-                      Xem chi tiết & Đăng ký
+                    {/* Số chỗ: thanh tiến độ kèm chữ, không chỉ dựa vào màu */}
+                    {a.capacity ? (
+                      <div>
+                        <div className="flex items-center justify-between text-xs mb-1.5">
+                          <span className="text-slate-600">{a.registered}/{a.capacity} người</span>
+                          <span className={`font-semibold ${full ? 'text-red-700' : left! <= 5 ? 'text-amber-700' : 'text-emerald-700'}`}>{full ? 'Đã đủ chỗ' : `Còn ${left} chỗ`}</span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Đã đăng ký ${a.registered} trên ${a.capacity} chỗ`}>
+                          <div className={`h-full rounded-full ${full ? 'bg-red-500' : left! <= 5 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-xs text-slate-600">{a.registered} người đăng ký · không giới hạn số lượng</div>
+                    )}
+
+                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full ? 'btn-primary' : 'btn-secondary'} text-sm w-full justify-center font-semibold`}>
+                      {myStatus ? 'Xem chi tiết' : open && !full ? 'Xem chi tiết & Đăng ký' : 'Xem chi tiết'}
                     </button>
                   </div>
                 </article>
