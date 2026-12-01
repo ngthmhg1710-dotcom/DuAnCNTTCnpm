@@ -6,12 +6,10 @@ import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 
-type Action = 'publish' | 'close' | 'reopen' | 'cancel' | 'restore' | 'delete'
+type Action = 'publish' | 'cancel' | 'restore' | 'delete'
 
 const ACTIONS: Record<Action, { title: string; confirm: string; done: string; danger?: boolean; text: (t: string) => string }> = {
   publish: { title: 'Xác nhận công bố hoạt động', confirm: 'Xác nhận công bố', done: 'Đã công bố hoạt động!', text: t => `Công bố hoạt động "${t}" cho sinh viên đăng ký?` },
-  close: { title: 'Đóng đăng ký', confirm: 'Đóng đăng ký', done: 'Đã đóng đăng ký.', text: t => `Đóng đăng ký "${t}"? Sinh viên đã đăng ký vẫn giữ nguyên, nhưng không ai đăng ký thêm được.` },
-  reopen: { title: 'Mở lại đăng ký', confirm: 'Mở lại', done: 'Đã mở lại đăng ký.', text: t => `Mở lại đăng ký cho "${t}"?` },
   cancel: { title: 'Hủy hoạt động', confirm: 'Xác nhận hủy', done: 'Đã hủy hoạt động.', danger: true, text: t => `Hủy hoạt động "${t}"? Lịch sử đăng ký được giữ lại nhưng hoạt động sẽ không được tính điểm rèn luyện.` },
   restore: { title: 'Khôi phục hoạt động', confirm: 'Khôi phục', done: 'Đã khôi phục hoạt động.', text: t => `Khôi phục hoạt động "${t}"?` },
   delete: { title: 'Xác nhận xóa hoạt động', confirm: 'Xác nhận xóa', done: 'Đã xóa hoạt động!', danger: true, text: t => `Xóa vĩnh viễn "${t}"? Chỉ xóa được khi chưa có sinh viên đăng ký.` },
@@ -60,7 +58,7 @@ export default function StaffActivities() {
     try {
       if (action === 'delete') await deleteActivity(id)
       else await updateActivity(id, {
-        publish: { published: true }, close: { closed: true }, reopen: { closed: false }, cancel: { cancelled: true }, restore: { cancelled: false },
+        publish: { published: true }, cancel: { cancelled: true }, restore: { cancelled: false },
       }[action])
       setToast(ACTIONS[action].done)
       load()
@@ -82,8 +80,6 @@ export default function StaffActivities() {
         <button onClick={() => navigate(`/staff/activities/${a.id}`)} className={sm}>Xem</button>
         <button onClick={() => navigate(`/staff/activities/${a.id}/edit`)} className={sm}>Sửa</button>
         {a.status === 'Nháp' && <button onClick={go('publish')} className={primary}>Công bố</button>}
-        {a.status === 'Đang mở' && <button onClick={go('close')} className={sm}>Đóng ĐK</button>}
-        {a.status === 'Đóng đăng ký' && <button onClick={go('reopen')} className={sm}>Mở ĐK</button>}
         {a.status === 'Đã hủy'
           ? <button onClick={go('restore')} className={sm}>Khôi phục</button>
           : a.registered > 0 || a.status !== 'Nháp'
