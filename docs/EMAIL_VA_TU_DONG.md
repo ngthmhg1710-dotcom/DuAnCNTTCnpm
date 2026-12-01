@@ -30,6 +30,44 @@ Thư gửi qua Brevo có thể vào hộp thư rác nhiều hơn so với gửi 
 Kiểm tra: vào trang **Gửi nhắc nhở**, dòng dưới ô "Gửi email" ghi đã cấu hình hay chưa.
 `MAIL_DRY_RUN=true` để thử mà không gửi thật.
 
+### Cách C: Google Apps Script (gửi bằng chính tài khoản Google/mail sinh viên TDTU)
+
+Dùng khi trường không cho "mật khẩu ứng dụng", hoặc chỉ muốn thư gửi từ tài khoản `@student.tdtu.edu.vn` (thư nội bộ TDTU). Chạy được trên Render miễn phí.
+
+1. Đăng nhập tài khoản Google muốn dùng để gửi, vào `script.google.com` → **Dự án mới**.
+2. Xóa mã mẫu, dán đoạn sau (đổi `SECRET` thành một chuỗi bí mật dài do bạn tự đặt):
+
+   ```js
+   const SECRET = 'doi-thanh-chuoi-bi-mat-cua-ban';
+   function doPost(e) {
+     try {
+       const d = JSON.parse(e.postData.contents);
+       if (d.secret !== SECRET) return out({ ok: false, error: 'sai khoa' });
+       MailApp.sendEmail({ to: d.to, subject: d.subject, body: d.body, name: d.name || 'Khoa CNTT - TDTU' });
+       return out({ ok: true });
+     } catch (err) {
+       return out({ ok: false, error: String(err) });
+     }
+   }
+   function out(o) {
+     return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+   }
+   ```
+3. Bấm **Triển khai (Deploy)** → **Triển khai mới** → loại **Ứng dụng web**:
+   - Thực thi dưới tên: **Tôi**
+   - Ai có quyền truy cập: **Bất kỳ ai** (nếu tài khoản trường chỉ cho "trong tổ chức" thì cách này không dùng được)
+4. Lần đầu Google yêu cầu cấp quyền gửi email: chọn tài khoản → **Nâng cao** → **Đi tới (không an toàn)** → **Cho phép**.
+5. Copy **URL ứng dụng web** (dạng `https://script.google.com/macros/s/.../exec`).
+6. Trên Render (hoặc `backend/.env`) thêm:
+   ```
+   APPS_SCRIPT_URL=<URL ứng dụng web>
+   APPS_SCRIPT_SECRET=<đúng chuỗi SECRET ở bước 2>
+   MAIL_FROM=<địa chỉ Google dùng để gửi, chỉ để hiển thị>
+   ```
+7. Lưu và đợi server chạy lại. Ô "Gửi kèm email" ở trang Sinh viên cần quan tâm sẽ dùng được.
+
+Hạn mức gửi tùy loại tài khoản (khoảng 100 người nhận/ngày với tài khoản thường, nhiều hơn với Google Workspace). Sửa mã script xong phải **Triển khai mới** thì mới có hiệu lực.
+
 ## 2. Bật chạy tự động
 
 Render gói miễn phí tự ngủ khi lâu không có người dùng nên không tự hẹn giờ được. Hệ thống dùng GitHub Actions gọi API mỗi giờ (file `.github/workflows/auto-reminders.yml`).
