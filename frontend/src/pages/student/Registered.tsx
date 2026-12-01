@@ -220,7 +220,7 @@ export default function StudentRegistered() {
                 ) : (
                   filtered.map(r => (
                     <tr key={r.id} className="table-row">
-                      <td className="px-4 py-3 font-medium text-slate-800 whitespace-normal">{r.activity}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800 whitespace-normal"><button onClick={() => navigate(`/student/activities/${r.activityId}`)} className="text-left hover:text-blue-600 hover:underline">{r.activity}</button></td>
                       <td className="px-4 py-3 text-slate-600 text-xs whitespace-normal">{r.time}</td>
                       <td className="px-4 py-3 text-slate-600 text-xs">{r.location}</td>
                       <td className="px-4 py-3 text-slate-600 text-xs">{semesterLabel(r)}</td>

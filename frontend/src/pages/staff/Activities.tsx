@@ -151,7 +151,7 @@ export default function StaffActivities() {
             {filtered.map(a => (
               <div key={a.id} className="card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="font-semibold text-slate-800 text-sm leading-snug">{a.title}</div>
+                  <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-sm leading-snug text-left hover:text-blue-600 hover:underline">{a.title}</button>
                   <div className="shrink-0">{statusBadge(a.status)}</div>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs text-slate-500">
@@ -195,7 +195,7 @@ export default function StaffActivities() {
                               🖼️
                             </div>
                           )}
-                          <span className="font-semibold text-slate-800">{a.title}</span>
+                          <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-left hover:text-blue-600 hover:underline">{a.title}</button>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-slate-600 text-xs">{a.category}</td>
