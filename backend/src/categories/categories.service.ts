@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 
-// CLASS/COHORT: danh sách lớp/khóa do admin nhập, dùng để chọn "đối tượng tham gia" của hoạt động.
+// CLASS/COHORT: danh sách lớp/khóa (lần đầu lấy từ sinh viên, sau đó admin thêm/xóa), dùng để chọn "đối tượng tham gia" của hoạt động.
 export const CATEGORY_TYPES = ['ACTIVITY', 'UNIT', 'CRITERIA_GROUP', 'CLASS', 'COHORT'] as const;
 export type CategoryType = (typeof CATEGORY_TYPES)[number];
 
@@ -85,10 +85,13 @@ export class CategoriesService {
 
   // Lần đầu mở một loại danh mục: lấy các giá trị đang có trong dữ liệu làm danh mục ban đầu.
   private async importExisting(type: CategoryType) {
-    if (type === 'CLASS' || type === 'COHORT') return; // do admin tự nhập, không lấy từ dữ liệu sinh viên
     if (await this.prisma.category.count({ where: { type } })) return;
     const names =
-      type === 'ACTIVITY'
+      type === 'CLASS'
+        ? (await this.prisma.student.findMany({ select: { className: true }, distinct: ['className'] })).map((r) => r.className)
+        : type === 'COHORT'
+          ? (await this.prisma.student.findMany({ select: { cohort: true }, distinct: ['cohort'] })).map((r) => r.cohort)
+          : type === 'ACTIVITY'
         ? (await this.prisma.activity.findMany({ select: { category: true }, distinct: ['category'] })).map((r) => r.category)
         : type === 'UNIT'
           ? (await this.prisma.activity.findMany({ select: { unit: true }, distinct: ['unit'] })).map((r) => r.unit)
