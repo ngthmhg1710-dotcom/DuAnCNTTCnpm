@@ -59,7 +59,7 @@ export default function StudentDashboard() {
   const categories = (progress?.items ?? []).map((c, i) => [
     c.group,
     `${c.earned ?? 0}/${c.points ?? 0}`,
-    `Đã tham gia ${c.current}/${c.required} lần`,
+    `Đã tham gia ${c.current}/${c.required} hoạt động`,
     DOTS[i % DOTS.length],
     c.id,
   ] as const)
@@ -152,8 +152,8 @@ export default function StudentDashboard() {
           <div className="section-heading compact"><div><h2>Nhóm hoạt động còn thiếu</h2></div><button onClick={() => navigate('/student/activities')}>Tìm hoạt động <RightOutlined /></button></div>
           {progress.items.filter(c => c.missing > 0).map(c => (
             <button key={c.id} className="schedule-row" onClick={() => navigate(`/student/criteria/${c.id}/suggestions`)}>
-              <span className="schedule-date"><strong>{c.missing}</strong><small>LẦN</small></span>
-              <span className="schedule-copy"><strong>{c.group}</strong><small>{c.name} · đã tham gia {c.current}/{c.required} lần</small></span>
+              <span className="schedule-date"><strong>{c.missing}</strong><small>HĐ</small></span>
+              <span className="schedule-copy"><strong>{c.group}</strong><small>{c.name} · đã tham gia {c.current}/{c.required} hoạt động</small></span>
               <span className="schedule-offset">Xem gợi ý</span>
             </button>
           ))}

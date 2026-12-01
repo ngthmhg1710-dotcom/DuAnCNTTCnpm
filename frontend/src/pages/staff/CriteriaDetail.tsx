@@ -53,7 +53,7 @@ export default function StaffCriteriaDetail() {
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="stat-card">
             <dt className="text-xs text-slate-500">Số hoạt động cần tham gia</dt>
-            <dd className="text-lg font-bold text-slate-800 mt-1">{criteria.requirement} lần</dd>
+            <dd className="text-lg font-bold text-slate-800 mt-1">{criteria.requirement} hoạt động</dd>
           </div>
           <div className="stat-card">
             <dt className="text-xs text-slate-500">Hoạt động liên quan</dt>

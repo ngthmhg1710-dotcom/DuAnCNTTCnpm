@@ -54,7 +54,7 @@ export default function StaffCriteria() {
               <tr key={c.id} className="table-row">
                 <td className="px-4 py-3 text-slate-700 font-medium">{c.group}</td>
                 <td className="px-4 py-3 text-slate-700">{c.name}</td>
-                <td className="px-4 py-3 text-slate-600">{c.requirement} lần</td>
+                <td className="px-4 py-3 text-slate-600">{c.requirement} hoạt động</td>
                 <td className="px-4 py-3 text-slate-600">{c.points ?? 0}</td>
                 <td className="px-4 py-3 text-slate-600">{c.activities}</td>
                 <td className="px-4 py-3 text-slate-600 text-xs">{c.semester}</td>
