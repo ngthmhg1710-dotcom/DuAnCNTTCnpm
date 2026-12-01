@@ -28,6 +28,7 @@ export default function StudentHistory() {
   }, [])
 
   const statuses = [...new Set(items.map(i => i.status))]
+  const countOf = (t: string) => items.filter(h => h.type === t).length
   const filtered = items.filter(h =>
     (!type || h.type === type) &&
     (!status || h.status === status) &&
@@ -66,11 +67,14 @@ export default function StudentHistory() {
           <option value="">Tất cả học kỳ</option>
           {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
         </select>
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo loại" value={type} onChange={e => setType(e.target.value)}>
-          <option value="">Tất cả loại</option>
-          <option>Tham gia</option>
-          <option>Khai báo</option>
-        </select>
+        <div className="inline-flex self-start rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Lọc theo loại">
+          {([['', 'Tất cả', items.length], ['Tham gia', 'Tham gia', countOf('Tham gia')], ['Khai báo', 'Khai báo', countOf('Khai báo')]] as const).map(([val, label, n]) => (
+            <button key={label} role="tab" aria-selected={type === val} onClick={() => setType(val)}
+              className={`px-3.5 py-2 rounded-md text-sm font-semibold ${CLICKABLE} ${type === val ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>
+              {label} <span className="font-medium text-slate-500">({n})</span>
+            </button>
+          ))}
+        </div>
         <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
           <option value="">Tất cả trạng thái</option>
           {statuses.map(s => <option key={s}>{s}</option>)}
@@ -98,23 +102,23 @@ export default function StudentHistory() {
                     <li key={`${h.type}-${h.code ?? h.activityId}-${i}`}>
                       <button
                         onClick={() => navigate(isPart ? `/student/activities/${h.activityId}` : `/student/declarations/${h.code}`)}
-                        className={`w-full px-4 sm:px-5 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 ${CLICKABLE}`}
+                        className={`w-full px-4 sm:px-5 py-3.5 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 text-left hover:bg-slate-50 ${CLICKABLE}`}
                       >
                         <span className="w-12 shrink-0 text-center leading-tight" aria-label={d.toLocaleDateString('vi-VN')}>
                           <span className="block text-xl font-bold text-slate-800">{d.getDate()}</span>
-                          <span className="block text-[11px] font-semibold uppercase text-slate-500">Thg {d.getMonth() + 1}</span>
+                          <span className="block text-xs font-semibold uppercase text-slate-500">Thg {d.getMonth() + 1}</span>
                         </span>
-                        <span className={`w-10 h-10 rounded-lg flex items-center justify-center text-base shrink-0 ${isPart ? 'bg-emerald-50 text-emerald-600' : 'bg-violet-50 text-violet-600'}`} aria-hidden="true">
+                        <span className={`hidden sm:flex w-10 h-10 rounded-lg items-center justify-center text-base shrink-0 ${isPart ? 'bg-emerald-50 text-emerald-600' : 'bg-violet-50 text-violet-600'}`} aria-hidden="true">
                           {isPart ? <CheckCircleOutlined /> : <FileTextOutlined />}
                         </span>
-                        <span className="flex-1 min-w-0">
-                          <span className="block text-sm font-semibold text-slate-800 truncate">{h.event}</span>
+                        <span className="flex-1 basis-0 min-w-[10rem]">
+                          <span className="block text-sm font-semibold text-slate-800 line-clamp-2 break-words" title={h.event}>{h.event}</span>
                           <span className="block text-xs text-slate-500 mt-0.5">
                             {isPart ? 'Hoạt động' : `Khai báo${h.code ? ` · ${h.code}` : ''}`}
                             {h.points ? <span className="ml-2 font-semibold text-emerald-700">+{h.points} điểm</span> : null}
                           </span>
                         </span>
-                        <span className="shrink-0">{statusBadge(h.status)}</span>
+                        <span className="shrink-0 ml-16 sm:ml-0">{statusBadge(h.status)}</span>
                       </button>
                     </li>
                   )
