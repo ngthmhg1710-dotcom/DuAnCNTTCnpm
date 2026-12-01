@@ -141,11 +141,12 @@ export class CriteriaService {
           where: {
             category: item.group,
             published: true,
+            cancelled: false,
             startAt: { gte: new Date() },
             participations: { none: { studentId: student!.id } },
           },
           orderBy: { startAt: 'asc' },
-          take: 4,
+          take: 10,
         })
       : [];
     return { ...item, recommended: recommended.map((a) => ({ id: a.id, name: a.title, unit: a.unit, time: a.startAt })) };

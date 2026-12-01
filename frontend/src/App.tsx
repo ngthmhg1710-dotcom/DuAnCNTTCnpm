@@ -22,6 +22,7 @@ const DeclarationCreate = lazy(() => import('./pages/student/DeclarationCreate')
 const DeclarationDetail = lazy(() => import('./pages/student/DeclarationDetail'))
 const StudentCriteria = lazy(() => import('./pages/student/Criteria'))
 const CriteriaDetail = lazy(() => import('./pages/student/CriteriaDetail'))
+const CriteriaSuggestions = lazy(() => import('./pages/student/CriteriaSuggestions'))
 const StudentHistory = lazy(() => import('./pages/student/History'))
 const StudentNotifications = lazy(() => import('./pages/student/Notifications'))
 const StudentProfile = lazy(() => import('./pages/student/Profile'))
@@ -92,6 +93,7 @@ export default function App() {
         <Route path="declarations/:id" element={<DeclarationDetail />} />
         <Route path="criteria" element={<StudentCriteria />} />
         <Route path="criteria/:id" element={<CriteriaDetail />} />
+        <Route path="criteria/:id/suggestions" element={<CriteriaSuggestions />} />
         <Route path="history" element={<StudentHistory />} />
         <Route path="notifications" element={<StudentNotifications />} />
         <Route path="profile" element={<StudentProfile />} />
