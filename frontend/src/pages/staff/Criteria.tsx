@@ -41,7 +41,7 @@ export default function StaffCriteria() {
             <tr className="table-header">
               <th className="text-left px-4 py-3">Nhóm</th>
               <th className="text-left px-4 py-3">Tiêu chí</th>
-              <th className="text-left px-4 py-3">Mức yêu cầu</th>
+              <th className="text-left px-4 py-3">Số hoạt động cần tham gia</th>
               <th className="text-left px-4 py-3">Điểm tối đa</th>
               <th className="text-left px-4 py-3">Hoạt động LQ</th>
               <th className="text-left px-4 py-3">Học kỳ</th>
