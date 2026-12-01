@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, InternalServerErrorException, Logger, NotFoundException, Param, ParseIntPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { AnalyticsService, REPORT_TYPES, type Filters } from './analytics.service';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -26,7 +26,14 @@ export class AnalyticsController {
     return this.service.attentionStudents(semesterId, { ...(c ? { className: c } : {}), ...(k ? { cohort: k } : {}) }, opt(flag));
   }
   @Post('reminders') async sendReminders(@Query('semesterId', semesterPipe) semesterId?: number) {
-    return this.service.sendReminders(semesterId, (await this.alerts.getReminders()).email);
+    try {
+      return await this.service.sendReminders(semesterId, (await this.alerts.getReminders()).email);
+    } catch (e: any) {
+      if (e?.getStatus) throw e; // lỗi nghiệp vụ (400...) giữ nguyên
+      new Logger('Reminders').error(e?.stack ?? String(e));
+      // ponytail: tạm trả lý do lỗi hệ thống cho cán bộ/admin để dễ tìm nguyên nhân; bỏ khi đã ổn định
+      throw new InternalServerErrorException(`Lỗi khi gửi nhắc nhở: ${String(e?.message ?? e).trim().split(String.fromCharCode(10)).pop()?.slice(0, 300)}`);
+    }
   }
   @Post('recommendations/remind') remindRecommendation(@Body() b: { mssv: string; activityId: number }) { return this.service.remindRecommendation(b?.mssv, Number(b?.activityId)); }
   @Get('recommendations') recommendations(@Query('semesterId', semesterPipe) semesterId?: number) { return this.service.recommendations(semesterId); }
