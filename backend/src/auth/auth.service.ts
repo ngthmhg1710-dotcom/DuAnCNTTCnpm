@@ -7,8 +7,12 @@ import { checkPw, hashPw } from './password';
 @Injectable()
 export class AuthService {
   async getAllUsers() {
-    const users = await this.prisma.user.findMany({ orderBy: { id: 'asc' } });
-    return users.map(({ passwordHash, tokenVersion, ...u }) => u);
+    const [users, last] = await Promise.all([
+      this.prisma.user.findMany({ orderBy: { id: 'asc' } }),
+      this.prisma.auditLog.groupBy({ by: ['userId'], where: { action: 'LOGIN', status: 'SUCCESS', userId: { not: null } }, _max: { createdAt: true } }),
+    ]);
+    const lastLogin = new Map(last.map((l) => [l.userId, l._max.createdAt]));
+    return users.map(({ passwordHash, tokenVersion, ...u }) => ({ ...u, lastLogin: lastLogin.get(u.id) ?? null }));
   }
 
   // STAFF may only manage STUDENT accounts; ADMIN manages all.

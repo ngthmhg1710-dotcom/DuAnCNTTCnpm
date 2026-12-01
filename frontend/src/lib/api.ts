@@ -77,10 +77,13 @@ export async function getAccounts() {
     email: u.email,
     role: u.role === 'ADMIN' || u.role === 'Admin' ? 'Admin' : u.role === 'STAFF' || u.role === 'Cán bộ' ? 'Cán bộ' : 'Sinh viên',
     status: u.status === 'INACTIVE' ? 'Khóa' : 'Hoạt động',
-    lastLogin: u.lastLogin ? new Date(u.lastLogin).toLocaleString('vi-VN') : 'Vừa xong',
+    lastLogin: u.lastLogin ? new Date(u.lastLogin).toLocaleString('vi-VN') : 'Chưa đăng nhập',
     created: u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : 'Mới tạo',
   }));
 }
+
+export const getLoginHistory = (userId: number | string) =>
+  api.get<{ id: number; time: string; detail: string | null }[]>(`/audit-logs/logins/${userId}`).then(r => (Array.isArray(r.data) ? r.data : []));
 
 export async function logout() {
   currentUser = null;

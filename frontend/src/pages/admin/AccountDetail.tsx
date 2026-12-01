@@ -1,18 +1,20 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getAccounts } from '../../lib/api'
+import { getAccounts, getLoginHistory } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 
 export default function AdminAccountDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [account, setAccount] = useState<any>(null)
+  const [logins, setLogins] = useState<{ id: number; time: string; detail: string | null }[] | null>(null)
 
   useEffect(() => {
     getAccounts().then(list => {
       const found = list.find((x: any) => String(x.id) === String(id)) || list[0]
       setAccount(found)
     })
+    getLoginHistory(id!).then(setLogins).catch(() => setLogins([]))
   }, [id])
 
   if (!account) return <div className="p-8 text-center text-slate-500">Đang tải thông tin tài khoản...</div>
@@ -49,12 +51,17 @@ export default function AdminAccountDetail() {
         <div className="card p-5">
           <h2 className="font-semibold text-sm text-slate-700 mb-4">Lịch sử đăng nhập</h2>
           <div className="space-y-2 text-sm">
-            {[['18/08/2026 09:32', '192.168.1.101', 'Chrome'], ['17/08/2026 14:15', '192.168.1.101', 'Chrome'], ['16/08/2026 09:00', '10.0.0.55', 'Safari']].map(([t, ip, br]) => (
-              <div key={t as string} className="bg-slate-50 rounded-lg px-3 py-2 text-xs">
-                <div className="text-slate-700 font-medium">{t}</div>
-                <div className="text-slate-500">{ip} · {br}</div>
-              </div>
-            ))}
+            {logins === null && <div className="text-xs text-slate-400">Đang tải...</div>}
+            {logins?.length === 0 && <div className="text-xs text-slate-400">Chưa có lịch sử đăng nhập.</div>}
+            {logins?.map(l => {
+              const [, ...info] = (l.detail ?? '').split(' · ') // "tên đăng nhập · IP x · trình duyệt" (bản ghi cũ chỉ có tên đăng nhập)
+              return (
+                <div key={l.id} className="bg-slate-50 rounded-lg px-3 py-2 text-xs">
+                  <div className="text-slate-700 font-medium">{new Date(l.time).toLocaleString('vi-VN')}</div>
+                  {info.length > 0 && <div className="text-slate-500">{info.join(' · ').replace('IP ', '')}</div>}
+                </div>
+              )
+            })}
           </div>
         </div>
       </div>

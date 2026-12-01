@@ -4,7 +4,8 @@ import { PrismaService } from '../prisma.service';
 
 type Rule = { model?: 'activity' | 'criteria' | 'semester' | 'category' | 'integration' | 'roleDef'; setting?: string; action: string | ((req: any) => string); object: string; detail?: (req: any, res: any) => string };
 
-const login: Rule = { action: 'LOGIN', object: 'Tài khoản', detail: (req) => String(req.body?.username ?? req.body?.email ?? '') };
+const browser = (ua = '') => (/Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Khác');
+const login: Rule = { action: 'LOGIN', object: 'Tài khoản', detail: (req) => `${req.body?.username ?? req.body?.email ?? ''} · IP ${req.ip ?? '?'} · ${browser(req.headers?.['user-agent'])}` };
 const declAction: Record<string, string> = { receive: 'RECEIVE', approve: 'APPROVE', reject: 'REJECT', supplement: 'REQUEST_INFO' };
 
 const PART_LABEL: Record<string, string> = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng', CANCELLED: 'Hủy đăng ký' };

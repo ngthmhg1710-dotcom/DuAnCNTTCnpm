@@ -53,6 +53,13 @@ export class AuditController {
     return { total, page, size, items: logs.map(present), objects: objects.map((o) => o.object), actions: actions.map((a) => a.action) };
   }
 
+  // Lịch sử đăng nhập thành công của một tài khoản (từ audit log), mới nhất trước.
+  @Get('logins/:userId')
+  async logins(@Param('userId', ParseIntPipe) userId: number) {
+    const rows = await this.prisma.auditLog.findMany({ where: { userId, action: 'LOGIN', status: 'SUCCESS' }, orderBy: { id: 'desc' }, take: 10, select: { id: true, createdAt: true, detail: true } });
+    return rows.map((r) => ({ id: r.id, time: r.createdAt, detail: r.detail }));
+  }
+
   @Get(':id')
   async one(@Param('id', ParseIntPipe) id: number) {
     const l = await this.prisma.auditLog.findUnique({ where: { id }, include: { user: true } });
