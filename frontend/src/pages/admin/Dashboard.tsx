@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarOutlined, RightOutlined, SettingOutlined, TeamOutlined } from '@ant-design/icons'
-import { getAccounts, getAnalyticsOverview } from '../../lib/api'
+import { getAccounts, getAuditLogs, type AuditLogItem } from '../../lib/api'
+import { actionLabel, fmtTime } from './AuditLogs'
 
 const ROLES = [
   { name: 'Sinh viên', dot: 'bg-sky-500' },
@@ -12,7 +13,7 @@ const ROLES = [
 export default function AdminDashboard() {
   const navigate = useNavigate()
   const [accounts, setAccounts] = useState<any[]>([])
-  const [overview, setOverview] = useState<any>(null)
+  const [audit, setAudit] = useState<AuditLogItem[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [now, setNow] = useState<Date | null>(null)
 
@@ -24,11 +25,8 @@ export default function AdminDashboard() {
   }, [])
 
   useEffect(() => {
-    Promise.allSettled([getAccounts(), getAnalyticsOverview()]).then(([a, o]) => {
-      if (a.status === 'fulfilled') setAccounts(a.value)
-      if (o.status === 'fulfilled') setOverview(o.value)
-      setLoading(false)
-    })
+    getAccounts().then(setAccounts).catch(() => {}).finally(() => setLoading(false))
+    getAuditLogs().then(r => setAudit(r.items.slice(0, 4))).catch(() => setAudit([]))
   }, [])
 
   const total = accounts.length
@@ -105,7 +103,6 @@ export default function AdminDashboard() {
             <h2>Hoạt động quản trị nổi bật</h2>
             <p>Theo dõi các khu vực đang cần quản lý.</p>
           </div>
-          <button onClick={() => navigate('/admin/audit-logs')}>Xem tất cả <RightOutlined /></button>
         </div>
 
         <div className="featured-grid">
@@ -159,20 +156,20 @@ export default function AdminDashboard() {
 
         <section className="dashboard-panel">
           <div className="section-heading compact">
-            <div><h2>Trạng thái khai báo</h2></div>
-            <button onClick={() => navigate('/admin/audit-logs')}>Kiểm tra <RightOutlined /></button>
+            <div><h2>Audit log</h2></div>
+            <button onClick={() => navigate('/admin/audit-logs')}>Xem nhật ký <RightOutlined /></button>
           </div>
-          {(overview?.byDeclarationStatus ?? []).slice(0, 4).map((item: any, index: number) => (
-            <button className="notice-row" key={`${item.status}-${index}`} onClick={() => navigate('/admin/audit-logs')}>
+          {audit?.map(item => (
+            <button className="notice-row" key={item.id} onClick={() => navigate(`/admin/audit-logs/${item.id}`)}>
               <span className="notice-icon"><SettingOutlined /></span>
               <span>
-                <strong>{item.status}</strong>
-                <small>{item.value} yêu cầu</small>
+                <strong>{item.user} · {actionLabel[item.action] ?? item.action} {item.object}{item.status === 'Thất bại' ? ' (thất bại)' : ''}</strong>
+                <small>{fmtTime(item.time)}</small>
               </span>
             </button>
           ))}
-          {!(overview?.byDeclarationStatus?.length) && (
-            <div className="dashboard-empty compact-empty">Chưa có dữ liệu khai báo.</div>
+          {audit?.length === 0 && (
+            <div className="dashboard-empty compact-empty">Chưa có nhật ký hệ thống.</div>
           )}
         </section>
       </div>

@@ -9,6 +9,8 @@ const TABS: { type: CategoryType; label: string; usedIn: string }[] = [
   { type: 'CLASS', label: 'Lớp', usedIn: 'sinh viên' },
 ]
 
+const iconBtn = 'w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-blue-600'
+
 export default function AdminCategories() {
   const [active, setActive] = useState(TABS[0])
   const [items, setItems] = useState<Category[]>([])
@@ -82,7 +84,7 @@ export default function AdminCategories() {
             <tr className="table-header">
               <th className="text-left px-4 py-3">Tên danh mục</th>
               <th className="text-left px-4 py-3">Đang dùng</th>
-              <th className="px-4 py-3">Thao tác</th>
+              <th className="text-right px-4 py-3">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
@@ -92,10 +94,14 @@ export default function AdminCategories() {
                 <td className="px-4 py-3 font-medium text-slate-800">{c.name}</td>
                 <td className="px-4 py-3 text-slate-600">{c.usage} {active.usedIn}</td>
                 <td className="px-4 py-3">
-                  <div className="flex gap-1">
-                    <button onClick={() => setForm({ id: c.id, name: c.name })} className="btn-secondary text-xs py-1 px-2">Sửa</button>
-                    <button onClick={() => remove(c)} disabled={c.usage > 0 && !isAudience} title={c.usage > 0 && !isAudience ? 'Đang được dùng, không xóa được' : undefined}
-                      className="btn-secondary text-xs py-1 px-2 text-red-500 disabled:opacity-40 disabled:cursor-not-allowed">Xóa</button>
+                  <div className="flex justify-end gap-1">
+                    <button onClick={() => setForm({ id: c.id, name: c.name })} aria-label={`Sửa ${c.name}`} title="Sửa" className={iconBtn}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                    </button>
+                    <button onClick={() => remove(c)} disabled={c.usage > 0 && !isAudience} aria-label={`Xóa ${c.name}`} title={c.usage > 0 && !isAudience ? 'Đang được dùng, không xóa được' : 'Xóa'}
+                      className={`${iconBtn} hover:!bg-red-50 hover:text-red-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:!bg-transparent disabled:hover:text-slate-500`}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></svg>
+                    </button>
                   </div>
                 </td>
               </tr>
