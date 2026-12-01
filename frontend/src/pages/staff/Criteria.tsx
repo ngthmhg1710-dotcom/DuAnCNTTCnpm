@@ -4,6 +4,8 @@ import { statusBadge } from '../../components/ui/Badge'
 import { Toast } from '../../components/ui/Toast'
 import { deleteCriteria, getCriteria, getCriteriaSummary, getSemesters, type CriteriaRow, type CriteriaSummary, type Semester } from '../../lib/api'
 
+const iconBtn = 'w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-blue-600'
+
 export default function StaffCriteria() {
   const navigate = useNavigate()
   const [items, setItems] = useState<CriteriaRow[]>([])
@@ -46,7 +48,7 @@ export default function StaffCriteria() {
               <th className="text-left px-4 py-3">Hoạt động LQ</th>
               <th className="text-left px-4 py-3">Học kỳ</th>
               <th className="text-left px-4 py-3">Trạng thái</th>
-              <th className="px-4 py-3"></th>
+              <th className="text-right px-4 py-3">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
@@ -60,10 +62,16 @@ export default function StaffCriteria() {
                 <td className="px-4 py-3 text-slate-600 text-xs">{c.semester}</td>
                 <td className="px-4 py-3">{statusBadge(c.status)}</td>
                 <td className="px-4 py-3">
-                  <div className="flex gap-1">
-                    <button onClick={() => navigate(`/staff/criteria/${c.id}`)} className="btn-secondary text-xs py-1 px-2">Xem chi tiết</button>
-                    <button onClick={() => navigate(`/staff/criteria/${c.id}/edit`)} className="btn-secondary text-xs py-1 px-2">Sửa</button>
-                    <button onClick={() => remove(c)} className="btn-secondary text-xs py-1 px-2 text-red-500">Xóa</button>
+                  <div className="flex justify-end gap-1">
+                    <button onClick={() => navigate(`/staff/criteria/${c.id}`)} aria-label={`Xem chi tiết ${c.name}`} title="Xem chi tiết" className={iconBtn}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+                    </button>
+                    <button onClick={() => navigate(`/staff/criteria/${c.id}/edit`)} aria-label={`Sửa ${c.name}`} title="Sửa" className={iconBtn}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                    </button>
+                    <button onClick={() => remove(c)} aria-label={`Xóa ${c.name}`} title="Xóa" className={`${iconBtn} hover:!bg-red-50 hover:text-red-600`}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></svg>
+                    </button>
                   </div>
                 </td>
               </tr>
