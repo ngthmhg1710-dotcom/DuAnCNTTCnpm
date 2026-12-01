@@ -3,6 +3,7 @@ import { BadRequestException, ForbiddenException, Injectable, UnauthorizedExcept
 import { PrismaService } from '../prisma.service';
 
 import { checkPw, hashPw } from './password';
+import { ROLE_LOCKED_MESSAGE, roleLocked } from '../common/role-lock';
 
 @Injectable()
 export class AuthService {
@@ -98,6 +99,7 @@ export class AuthService {
     if (user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Tài khoản đang bị khóa hoặc không hoạt động.');
     }
+    if (await roleLocked(this.prisma, user.role)) throw new UnauthorizedException(ROLE_LOCKED_MESSAGE);
 
     await this.ensureStudent(user);
     return { id: user.id, username: user.username, name: user.name, email: user.email, role: user.role };
@@ -118,6 +120,7 @@ export class AuthService {
     if (user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Tài khoản đang bị khóa hoặc không hoạt động.');
     }
+    if (await roleLocked(this.prisma, user.role)) throw new UnauthorizedException(ROLE_LOCKED_MESSAGE);
 
     await this.ensureStudent(user);
     return { id: user.id, username: user.username, name: user.name, email: user.email, role: user.role };
@@ -158,6 +161,7 @@ export class AuthService {
     if (user.status && user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Tài khoản đang bị khóa hoặc không hoạt động.');
     }
+    if (await roleLocked(this.prisma, user.role)) throw new UnauthorizedException(ROLE_LOCKED_MESSAGE);
 
     if (user.oauthProvider !== input.provider || user.oauthSubject !== input.subject) {
       try {
@@ -191,6 +195,7 @@ export class AuthService {
   async activeUser(id: number, tv: number) {
     const u = await this.prisma.user.findUnique({ where: { id } });
     if (!u || u.status !== 'ACTIVE' || u.tokenVersion !== tv) return null;
+    if (await roleLocked(this.prisma, u.role)) return null;
     return { id: u.id, username: u.username, name: u.name, email: u.email, role: u.role };
   }
 

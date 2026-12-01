@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { ACCESS, readToken } from './tokens';
+import { ROLE_LOCKED_MESSAGE, roleLocked } from '../common/role-lock';
 
 @Injectable()
 export class SessionAuthGuard implements CanActivate {
@@ -17,6 +18,7 @@ export class SessionAuthGuard implements CanActivate {
     const row = await this.prisma.user.findUnique({ where: { id: user.id }, select: { status: true, tokenVersion: true } });
     if (!row || row.status !== 'ACTIVE') throw new UnauthorizedException('Tài khoản đã bị khóa hoặc không còn tồn tại.');
     if (row.tokenVersion !== payload.tv) throw new UnauthorizedException('Phiên đăng nhập đã bị hủy.');
+    if (await roleLocked(this.prisma, user.role)) throw new UnauthorizedException(ROLE_LOCKED_MESSAGE);
     request.user = user;
     return true;
   }

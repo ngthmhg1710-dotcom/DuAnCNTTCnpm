@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getAccounts, getRoles } from '../../lib/api'
+import { getAccounts, getRoles, saveRole } from '../../lib/api'
+import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 
 interface Role { id: number; name: string; desc: string; status: 'Hoạt động' | 'Tạm khóa' }
@@ -12,6 +13,7 @@ export default function AdminRoles() {
   const [accounts, setAccounts] = useState<any[]>([])
   const [roles, setRoles] = useState<Role[]>([])
   const [toast, setToast] = useState('')
+  const [lockRole, setLockRole] = useState<Role | null>(null)
   useEffect(() => {
     getAccounts().then(setAccounts)
     load()
@@ -19,6 +21,18 @@ export default function AdminRoles() {
   const load = () => getRoles().then(setRoles).catch(() => setToast('Không tải được vai trò!'))
   const countUsers = (name: string) => accounts.filter(a => a.role === name).length
 
+  const toggleLock = async () => {
+    if (!lockRole) return
+    const unlocking = lockRole.status === 'Tạm khóa'
+    try {
+      await saveRole({ ...lockRole, status: unlocking ? 'Hoạt động' : 'Tạm khóa' })
+      setToast(unlocking ? `Đã mở khóa vai trò ${lockRole.name}.` : `Đã khóa vai trò ${lockRole.name}.`)
+      setLockRole(null)
+      load()
+    } catch (e: any) {
+      setToast(e?.response?.data?.message || 'Thao tác thất bại!')
+    }
+  }
   return (
     <div className="page-container">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -57,6 +71,11 @@ export default function AdminRoles() {
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
                       <button onClick={() => navigate(`/admin/roles/${r.id}/permissions`)} className="btn-secondary text-xs">Người dùng</button>
+                      {r.name !== 'Admin' && (
+                        <button onClick={() => setLockRole(r)} className={`btn-secondary text-xs ${r.status === 'Tạm khóa' ? 'text-emerald-600' : 'text-red-500'}`}>
+                          {r.status === 'Tạm khóa' ? 'Mở khóa' : 'Khóa'}
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -66,6 +85,19 @@ export default function AdminRoles() {
         </div>
       </div>
 
+      {lockRole && (
+        <Modal title={lockRole.status === 'Tạm khóa' ? 'Mở khóa vai trò' : 'Khóa vai trò'} onClose={() => setLockRole(null)}>
+          <p className="text-sm text-slate-600">
+            {lockRole.status === 'Tạm khóa'
+              ? <>Mở khóa vai trò <strong>{lockRole.name}</strong>? Người dùng thuộc vai trò này sẽ đăng nhập và sử dụng được trở lại.</>
+              : <>Khóa vai trò <strong>{lockRole.name}</strong>? Tất cả người dùng thuộc vai trò này sẽ không đăng nhập và không sử dụng được hệ thống cho đến khi được mở khóa.</>}
+          </p>
+          <div className="flex justify-end gap-2 pt-4">
+            <button onClick={() => setLockRole(null)} className="btn-secondary">Hủy</button>
+            <button onClick={toggleLock} className={lockRole.status === 'Tạm khóa' ? 'btn-primary' : 'btn-danger'}>{lockRole.status === 'Tạm khóa' ? 'Mở khóa' : 'Xác nhận khóa'}</button>
+          </div>
+        </Modal>
+      )}
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
     </div>
   )

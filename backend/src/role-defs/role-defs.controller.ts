@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { ROLE_LOCKED } from '../common/role-lock';
 
 const defaults = [
   { name: 'Sinh viên', desc: 'Xem và đăng ký hoạt động, khai báo, theo dõi tiêu chí' },
@@ -28,7 +29,9 @@ export class RoleDefsController {
     return this.prisma.roleDef.create({ data: { ...pick(b), name: b.name!.trim() } });
   }
 
-  @Patch(':id') update(@Param('id', ParseIntPipe) id: number, @Body() b: Body_) {
+  @Patch(':id') async update(@Param('id', ParseIntPipe) id: number, @Body() b: Body_) {
+    const cur = await this.prisma.roleDef.findUnique({ where: { id } });
+    if (cur?.name === 'Admin' && b.status === ROLE_LOCKED) throw new BadRequestException('Không thể khóa vai trò Admin.');
     return this.prisma.roleDef.update({ where: { id }, data: pick(b) });
   }
 
