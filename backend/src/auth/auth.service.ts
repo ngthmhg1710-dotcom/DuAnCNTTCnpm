@@ -109,8 +109,25 @@ export class AuthService {
     return { id: user.id, username: user.username, name: user.name, email: user.email, role: user.role };
   }
 
+  // Tên tạm do hệ thống tự điền khi admin thêm tài khoản chỉ bằng email (rỗng, trùng username/email hoặc phần trước @).
+  // Lần đăng nhập Google đầu tiên thì thay bằng tên thật trong hồ sơ Google; tên admin đã tự nhập thì giữ nguyên.
+  private isPlaceholderName(u: { name?: string | null; username: string; email: string }) {
+    const n = (u.name ?? '').trim().toLowerCase();
+    return !n || n === u.username.toLowerCase() || n === u.email.toLowerCase() || n === u.email.split('@')[0].toLowerCase();
+  }
+
+  private async fillGoogleName(user: any, googleName?: string | null) {
+    const real = (googleName ?? '').trim();
+    if (!real || real.toLowerCase() === user.email.toLowerCase() || !this.isPlaceholderName(user)) return user;
+    try {
+      return await this.prisma.user.update({ where: { id: user.id }, data: { name: real } });
+    } catch {
+      return user;
+    }
+  }
+
   // Chỉ gọi với email đã được Google xác thực (ID token hoặc OAuth callback).
-  async loginWithGoogle(email: string) {
+  async loginWithGoogle(email: string, googleName?: string | null) {
     const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanEmail.endsWith('@tdtu.edu.vn') && !cleanEmail.endsWith('@student.tdtu.edu.vn')) {
@@ -118,14 +135,15 @@ export class AuthService {
     }
 
     // Chỉ cho vào tài khoản đã có trong DB (import hoặc admin tạo), không tự tạo tài khoản mới.
-    const user = await this.prisma.user.findUnique({ where: { email: cleanEmail } });
-    if (!user) throw new UnauthorizedException('Email chưa có trong hệ thống. Vui lòng liên hệ quản trị viên.');
+    const found = await this.prisma.user.findUnique({ where: { email: cleanEmail } });
+    if (!found) throw new UnauthorizedException('Email chưa có trong hệ thống. Vui lòng liên hệ quản trị viên.');
 
-    if (user.status !== 'ACTIVE') {
+    if (found.status !== 'ACTIVE') {
       throw new UnauthorizedException('Tài khoản đang bị khóa hoặc không hoạt động.');
     }
-    if (await roleLocked(this.prisma, user.role)) throw new UnauthorizedException(ROLE_LOCKED_MESSAGE);
+    if (await roleLocked(this.prisma, found.role)) throw new UnauthorizedException(ROLE_LOCKED_MESSAGE);
 
+    const user = await this.fillGoogleName(found, googleName);
     await this.ensureStudent(user);
     return { id: user.id, username: user.username, name: user.name, email: user.email, role: user.role };
   }
@@ -144,7 +162,7 @@ export class AuthService {
         throw new UnauthorizedException('Email Google chưa được xác thực.');
       }
 
-      return this.loginWithGoogle(payload.email);
+      return this.loginWithGoogle(payload.email, payload.name);
     } catch (error: any) {
       throw new UnauthorizedException(error.message || 'Xác thực Google OAuth 2.0 thất bại.');
     }
@@ -159,7 +177,7 @@ export class AuthService {
     }
 
     if (!user) {
-      return this.loginWithGoogle(input.email);
+      return this.loginWithGoogle(input.email, input.name);
     }
 
     if (user.status && user.status !== 'ACTIVE') {
@@ -178,6 +196,7 @@ export class AuthService {
       }
     }
 
+    user = await this.fillGoogleName(user, input.name);
     await this.ensureStudent(user);
     return {
       id: user.id,
