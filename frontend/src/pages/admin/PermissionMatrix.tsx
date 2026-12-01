@@ -9,6 +9,7 @@ import ImportResult, { type ImportResultData } from '../../components/ui/ImportR
 // ponytail: custom roles have no backend role enum yet, so only the 3 built-in roles can hold users
 const roleEnum: Record<string, string> = { 'Sinh viên': 'STUDENT', 'Cán bộ': 'STAFF', 'Admin': 'ADMIN' }
 const empty = { id: 0, username: '', name: '', email: '', password: '', status: 'ACTIVE' }
+const iconBtn = 'w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-blue-600'
 const lab = 'block text-sm font-medium text-slate-700 mb-1'
 
 export default function AdminPermissionMatrix() {
@@ -19,6 +20,7 @@ export default function AdminPermissionMatrix() {
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<typeof empty | null>(null)
   const [toast, setToast] = useState('')
+  const [lockAcc, setLockAcc] = useState<any | null>(null)
   const [imported, setImported] = useState<ImportResultData | null>(null)
 
   const load = () => getAccounts().then(setList)
@@ -39,6 +41,16 @@ export default function AdminPermissionMatrix() {
       await saveAccount({ ...editing, id: editing.id || undefined, role, password: editing.password || undefined })
       setToast(editing.id ? 'Đã cập nhật tài khoản!' : 'Đã thêm tài khoản!')
       setEditing(null)
+      load()
+    } catch (e) { err(e) }
+  }
+  const toggleLock = async () => {
+    if (!lockAcc) return
+    const unlocking = lockAcc.status === 'Khóa'
+    try {
+      await saveAccount({ id: lockAcc.id, name: lockAcc.name, email: lockAcc.email, status: unlocking ? 'ACTIVE' : 'INACTIVE' })
+      setToast(unlocking ? 'Đã mở khóa tài khoản!' : 'Đã khóa tài khoản!')
+      setLockAcc(null)
       load()
     } catch (e) { err(e) }
   }
@@ -94,9 +106,24 @@ export default function AdminPermissionMatrix() {
                   <td className="px-4 py-3 font-medium text-slate-800">{a.name}</td>
                   <td className="px-4 py-3 text-slate-600">{a.email}</td>
                   <td className="px-4 py-3">{statusBadge(a.status)}</td>
-                  <td className="px-4 py-3"><div className="flex justify-end gap-2">
-                    <button onClick={() => setEditing({ ...empty, ...a, password: '', status: a.status === 'Khóa' ? 'INACTIVE' : 'ACTIVE' })} className="btn-secondary text-xs py-1 px-3">Sửa</button>
-                    <button onClick={() => remove(a)} className="btn-secondary text-xs py-1 px-3 text-red-500">Xóa</button>
+                  <td className="px-4 py-3"><div className="flex justify-end gap-1">
+                    <button onClick={() => setEditing({ ...empty, ...a, password: '', status: a.status === 'Khóa' ? 'INACTIVE' : 'ACTIVE' })} aria-label={`Sửa ${a.name}`} title="Sửa" className={iconBtn}>
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                    </button>
+                    {role === 'STUDENT'
+                      ? (
+                        <button onClick={() => setLockAcc(a)} aria-label={`${a.status === 'Khóa' ? 'Mở khóa' : 'Khóa'} ${a.name}`} title={a.status === 'Khóa' ? 'Mở khóa' : 'Khóa'} className={`${iconBtn} ${a.status === 'Khóa' ? '!text-emerald-600 hover:!bg-emerald-50' : 'hover:!bg-red-50 hover:text-red-600'}`}>
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="4" y="11" width="16" height="10" rx="2" />
+                            {a.status === 'Khóa' ? <path d="M8 11V7a4 4 0 0 1 7.5-2" /> : <path d="M8 11V7a4 4 0 0 1 8 0v4" />}
+                          </svg>
+                        </button>
+                      )
+                      : (
+                        <button onClick={() => remove(a)} aria-label={`Xóa ${a.name}`} title="Xóa" className={`${iconBtn} hover:!bg-red-50 hover:text-red-600`}>
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></svg>
+                        </button>
+                      )}
                   </div></td>
                 </tr>
               ))}
@@ -142,6 +169,19 @@ export default function AdminPermissionMatrix() {
         </Modal>
       )}
       {imported && <ImportResult result={imported} onClose={() => setImported(null)} />}
+      {lockAcc && (
+        <Modal title={lockAcc.status === 'Khóa' ? 'Xác nhận mở khóa tài khoản' : 'Xác nhận khóa tài khoản'} onClose={() => setLockAcc(null)}>
+          <p className="text-sm text-slate-600">
+            {lockAcc.status === 'Khóa'
+              ? <>Bạn có chắc chắn muốn <strong>mở khóa</strong> tài khoản <strong>{lockAcc.username}</strong>?</>
+              : <>Bạn có chắc chắn muốn <strong>khóa</strong> tài khoản <strong>{lockAcc.username}</strong>? Người dùng sẽ không thể đăng nhập cho đến khi được mở khóa.</>}
+          </p>
+          <div className="flex justify-end gap-2 pt-4">
+            <button onClick={() => setLockAcc(null)} className="btn-secondary">Hủy</button>
+            <button onClick={toggleLock} className={lockAcc.status === 'Khóa' ? 'btn-primary' : 'btn-danger'}>{lockAcc.status === 'Khóa' ? 'Mở khóa' : 'Xác nhận khóa'}</button>
+          </div>
+        </Modal>
+      )}
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
     </div>
   )

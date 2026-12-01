@@ -58,7 +58,8 @@ export class AuthService {
 
   async deleteUser(actor: any, id: number) {
     if (actor.id === id) throw new BadRequestException('Không thể tự xóa tài khoản của mình');
-    await this.editable(actor, id);
+    const target = await this.editable(actor, id);
+    if (target.role === 'STUDENT') throw new BadRequestException('Tài khoản sinh viên chỉ được khóa, không xóa (để giữ lịch sử hoạt động).');
     try {
       await this.prisma.user.delete({ where: { id } });
     } catch {
