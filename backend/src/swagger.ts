@@ -101,7 +101,7 @@ const SUMMARY: Record<string, string> = {
   'GET /api/alert-settings/reminders': '[CB, AD] Xem cài đặt nhắc nhở tự động',
   'PUT /api/alert-settings/reminders': '[CB, AD] Bật/tắt nhắc nhở tự động và gửi kèm email',
   'GET /api/alert-settings': '[CB, AD] Xem ngưỡng cảnh báo sinh viên',
-  'PUT /api/alert-settings': '[CB, AD] Đổi ngưỡng cảnh báo (lowBelow, mediumBelow, targetPoints, manyPending, riskAfterPct)',
+  'PUT /api/alert-settings': '[CB, AD] Đổi ngưỡng cảnh báo (lowBelow, mediumBelow, targetPoints, manyPending)',
   'GET /api/semesters': 'Danh sách học kỳ',
   'POST /api/semesters': '[CB, AD] Thêm học kỳ',
   'PATCH /api/semesters/{id}': '[CB, AD] Sửa học kỳ',

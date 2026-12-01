@@ -19,7 +19,6 @@ const FIELDS: { key: keyof AlertConfig; label: string; hint: string; min: number
   { key: 'mediumBelow', label: 'Mức Cao: từ', hint: 'số hoạt động (dưới mức này là Trung bình)', min: 1, max: 50 },
   { key: 'targetPoints', label: 'Điểm mục tiêu', hint: 'điểm ước tính tối thiểu (0-100)', min: 0, max: 100 },
   { key: 'manyPending', label: 'Nhiều khai báo chờ: từ', hint: 'số khai báo đang chờ xử lý', min: 1, max: 100 },
-  { key: 'riskAfterPct', label: 'Xét nguy cơ khi học kỳ đã qua', hint: '% thời gian học kỳ (0-100)', min: 0, max: 100 },
 ]
 
 export default function StaffAttentionStudents() {

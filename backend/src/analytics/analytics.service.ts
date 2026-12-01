@@ -17,7 +17,6 @@ export const FLAG_LABEL = {
   MISSING_GROUP: 'Chưa hoàn thành nhóm tiêu chí',
   BELOW_TARGET: 'Chưa đạt mức mục tiêu',
   MANY_PENDING: 'Nhiều khai báo chờ xử lý',
-  AT_RISK: 'Nguy cơ không đạt mục tiêu',
 } as const;
 
 const PART_LABEL: Record<string, string> = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng' };
@@ -227,8 +226,6 @@ export class AnalyticsService {
     const criteria = semester ? await this.prisma.criteria.findMany({ where: { semesterId: semester.id }, orderBy: { id: 'asc' } }) : [];
     const maxTotal = Math.min(criteria.reduce((n, c) => n + c.points, 0), 100);
     const target = Math.min(cfg.targetPoints, maxTotal); // không đòi cao hơn tổng điểm đã cấu hình
-    const now = Date.now();
-    const elapsed = semester ? Math.min(Math.max((now - semester.startDate.getTime()) / (semester.endDate.getTime() - semester.startDate.getTime()), 0), 1) : 1;
     const inSemester = { cancelled: false, ...(semester ? { startAt: { gte: semester.startDate, lte: semester.endDate } } : {}) };
     const students = await this.prisma.student.findMany({
       where: studentWhere,
@@ -257,9 +254,6 @@ export class AnalyticsService {
       if (missing.length) add('MISSING_GROUP', `Còn thiếu nhóm ${missing.map((m) => `"${m.group}" (${m.current}/${m.required})`).join(', ')}`);
       if (target > 0 && score < target) add('BELOW_TARGET', `Điểm ước tính ${score}, thấp hơn mục tiêu ${target}`);
       if (pending >= cfg.manyPending) add('MANY_PENDING', `Có ${pending} khai báo đang chờ xử lý (từ ${cfg.manyPending} trở lên)`);
-      if (target > 0 && elapsed < 1 && elapsed * 100 >= cfg.riskAfterPct && score < target * elapsed) {
-        add('AT_RISK', `Đã qua ${Math.round(elapsed * 100)}% học kỳ nhưng mới đạt ${score} điểm, so với tiến độ cần có ${Math.ceil(target * elapsed)}/${target}`);
-      }
       return { student: s, count, pending, missing, score, flags, priority: flags.length >= 3 ? 'Cao' : flags.length === 2 ? 'Trung bình' : 'Thấp' };
     });
     return { semester, cfg, maxTotal, target, flagged: rows.filter((r) => r.flags.length) };
@@ -303,7 +297,7 @@ export class AnalyticsService {
     const emailErrors: string[] = [];
     const canEmail = withEmail && !!this.mail.provider();
     for (const r of flagged) {
-      const reasons = r.flags.filter((f) => f.code === 'MISSING_GROUP' || f.code === 'AT_RISK');
+      const reasons = r.flags.filter((f) => f.code === 'MISSING_GROUP');
       if (!reasons.length || r.student.user.status !== 'ACTIVE') continue;
       if (!force && (await this.notifications.receivedWithin(r.student.userId, key, 7))) { skipped++; continue; } // force: cán bộ chủ động gửi lại, bỏ qua giới hạn 7 ngày
       await this.notifications.upsertUnread(r.student.userId, key, {

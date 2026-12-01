@@ -127,7 +127,7 @@ export const getReport = async (type: ReportType, filters: StatFilters = {}) =>
 export const downloadReport = (type: ReportType, filters: StatFilters = {}) =>
   downloadFile(`/analytics/reports/${type}/export`, `bao-cao-${type}.xlsx`, cleanParams(filters));
 
-export type AlertConfig = { lowBelow: number; mediumBelow: number; targetPoints: number; manyPending: number; riskAfterPct: number };
+export type AlertConfig = { lowBelow: number; mediumBelow: number; targetPoints: number; manyPending: number };
 export type AttentionFlag = { code: string; label: string; reason: string };
 export type AttentionStudent = {
   id: number; mssv: string; name: string; className: string | null; cohort: string | null;
