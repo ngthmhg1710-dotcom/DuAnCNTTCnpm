@@ -20,6 +20,7 @@ export default function StudentHistory() {
   const [semesterId, setSemesterId] = useState('')
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
+  const [month, setMonth] = useState('')
   const [page, setPage] = useState(1)
 
   useEffect(() => {
@@ -31,20 +32,24 @@ export default function StudentHistory() {
   }, [])
 
   // Đổi bộ lọc thì về trang 1.
-  useEffect(() => { setPage(1) }, [semesterId, type, status])
+  useEffect(() => { setPage(1) }, [semesterId, type, status, month])
 
   const statuses = [...new Set(items.map(i => i.status))]
+  // Các tháng có dữ liệu (theo học kỳ đang chọn), mới nhất trước; đổi học kỳ mà tháng đang chọn không còn thì bỏ lọc tháng.
+  const monthOptions = [...new Set(items.filter(h => !semesterId || semesterOf(semesters, h.date)?.id === Number(semesterId)).map(h => monthKey(h.date)))].sort().reverse()
+  useEffect(() => { if (month && !monthOptions.includes(month)) setMonth('') }, [semesterId, items, semesters])
   const countOf = (t: string) => items.filter(h => h.type === t).length
   const filtered = items.filter(h =>
     (!type || h.type === type) &&
     (!status || h.status === status) &&
+    (!month || monthKey(h.date) === month) &&
     (!semesterId || semesterOf(semesters, h.date)?.id === Number(semesterId))
   )
   const earned = filtered.reduce((sum, h) => sum + (h.points ?? 0), 0)
   const attended = filtered.filter(h => h.type === 'Tham gia' && h.status === 'Đã tham gia').length
   const declared = filtered.filter(h => h.type === 'Khai báo').length
-  const hasFilter = !!(semesterId || type || status)
-  const clear = () => { setSemesterId(''); setType(''); setStatus('') }
+  const hasFilter = !!(semesterId || type || status || month)
+  const clear = () => { setSemesterId(''); setType(''); setStatus(''); setMonth('') }
 
   // Phân trang theo số mục, sau đó gom theo tháng (mới nhất trước; dữ liệu từ server đã sắp mới nhất trước).
   // Tổng số mục của mỗi tháng tính trên toàn bộ kết quả lọc, để tiêu đề tháng không bị sai khi một tháng bị chia sang hai trang.
@@ -88,6 +93,10 @@ export default function StudentHistory() {
           <select className="select w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
             <option value="">Tất cả học kỳ</option>
             {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
+          </select>
+          <select className="select w-full sm:w-auto" aria-label="Lọc theo tháng" value={month} onChange={e => setMonth(e.target.value)}>
+            <option value="">Tất cả tháng</option>
+            {monthOptions.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
           </select>
           <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
             <option value="">Tất cả trạng thái</option>
