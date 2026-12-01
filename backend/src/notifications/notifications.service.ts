@@ -11,7 +11,7 @@ export class NotificationsService {
 
   async mine(userId: number) {
     const rows = await this.prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 100 });
-    return rows.map((n) => ({ id: n.id, title: n.title, message: n.message, type: n.type, link: n.link, read: n.isRead, time: fmt(n.createdAt) }));
+    return rows.map((n) => ({ id: n.id, title: n.title, message: n.message, type: n.type, link: n.link, read: n.isRead, time: fmt(n.createdAt), createdAt: n.createdAt }));
   }
 
   async unreadCount(userId: number) {

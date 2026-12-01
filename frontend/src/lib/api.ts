@@ -608,7 +608,7 @@ export const getStudentCriteriaProgress = (studentId: number | string) =>
 export const getCriteriaProgressDetail =(id: number | string) =>
   api.get<CriteriaProgressDetail>(`/criteria/progress/${id}`).then(r => r.data);
 
-export type NotificationItem = { id: number; title: string; message: string; type: string; link: string | null; read: boolean; time: string };
+export type NotificationItem = { id: number; title: string; message: string; type: string; link: string | null; read: boolean; time: string; createdAt?: string };
 export type SentNotification = { id: string; title: string; message: string; type: string; recipients: number; time: string };
 
 export const getNotifications = () => api.get<NotificationItem[]>('/notifications').then(r => (Array.isArray(r.data) ? r.data : []));
