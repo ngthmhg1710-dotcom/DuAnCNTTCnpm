@@ -62,24 +62,29 @@ export default function StudentHistory() {
         <StatCard icon={<TrophyOutlined />} tone="bg-amber-50 text-amber-600" label="Điểm tham khảo" value={loading ? '…' : `+${earned}`} hint="Mỗi mục tối đa 20 điểm" />
       </section>
 
-      <div className="card mb-5 p-4 flex flex-col sm:flex-row flex-wrap gap-3">
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
-          <option value="">Tất cả học kỳ</option>
-          {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
-        </select>
-        <div className="inline-flex self-start rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Lọc theo loại">
+      <div className="card mb-5 p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+        {/* Nhóm 1: lọc nhanh theo loại */}
+        <div className="inline-flex items-center h-11 self-start rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Lọc theo loại">
           {([['', 'Tất cả', items.length], ['Tham gia', 'Tham gia', countOf('Tham gia')], ['Khai báo', 'Khai báo', countOf('Khai báo')]] as const).map(([val, label, n]) => (
             <button key={label} role="tab" aria-selected={type === val} onClick={() => setType(val)}
-              className={`px-3.5 py-2 rounded-md text-sm font-semibold ${CLICKABLE} ${type === val ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>
+              className={`h-full px-4 rounded-md text-sm font-semibold ${CLICKABLE} ${type === val ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>
               {label} <span className="font-medium text-slate-500">({n})</span>
             </button>
           ))}
         </div>
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
-          <option value="">Tất cả trạng thái</option>
-          {statuses.map(s => <option key={s}>{s}</option>)}
-        </select>
-        {hasFilter && <button onClick={clear} className="btn-secondary text-sm">Xóa bộ lọc</button>}
+
+        {/* Nhóm 2: các bộ lọc chi tiết, căn phải */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 lg:ml-auto">
+          <select className="select w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
+            <option value="">Tất cả học kỳ</option>
+            {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
+          </select>
+          <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">Tất cả trạng thái</option>
+            {statuses.map(s => <option key={s}>{s}</option>)}
+          </select>
+          {hasFilter && <button onClick={clear} className="btn-secondary text-sm">Xóa bộ lọc</button>}
+        </div>
       </div>
 
       {loading ? (
