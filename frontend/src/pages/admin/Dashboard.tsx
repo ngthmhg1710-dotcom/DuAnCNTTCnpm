@@ -37,7 +37,6 @@ export default function AdminDashboard() {
     ...r,
     count: accounts.filter(a => a.role === r.name).length,
   }))
-  const summary = overview?.summary
   const num = (value?: number) => loading ? '…' : (value ?? 0).toLocaleString('vi-VN')
   const lockedLabel = loading ? '…' : locked.toLocaleString('vi-VN')
 
@@ -97,24 +96,6 @@ export default function AdminDashboard() {
         <button className="score-detail" onClick={() => navigate('/admin/accounts')}>
           Xem chi tiết <RightOutlined />
         </button>
-      </section>
-
-      <section className="category-grid">
-        {[
-          ['Hoạt động', num(summary?.activities), 'Trong hệ thống', 'bg-blue-500'],
-          ['Lượt tham gia', num(summary?.participations), 'Đã ghi nhận', 'bg-emerald-500'],
-          ['Khai báo', num(summary?.declarations), 'Tổng yêu cầu', 'bg-violet-500'],
-          ['Tài khoản khóa', lockedLabel, 'Cần kiểm tra', 'bg-amber-500'],
-        ].map(([name, score, state, dot]) => (
-          <button key={name} className="category-item" onClick={() => navigate('/admin/accounts')}>
-            <span className={`category-dot ${dot}`} />
-            <span className="category-copy">
-              <span>{name}</span>
-              <strong>{score}</strong>
-              <small>{state}</small>
-            </span>
-          </button>
-        ))}
       </section>
 
       <section className="dashboard-section">
