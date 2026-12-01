@@ -100,7 +100,7 @@ export default function StudentNotifications() {
                 {g.rows.map(n => {
                   const kind = KIND[n.type] ?? FALLBACK
                   return (
-                    <li key={n.id} className={`flex flex-col sm:flex-row sm:items-start ${!n.read ? 'bg-blue-50/50 border-l-4 border-blue-600' : 'border-l-4 border-transparent'}`}>
+                    <li key={n.id} className={`flex flex-col sm:flex-row sm:items-start ${!n.read ? 'bg-blue-50/50' : ''}`}>
                       <button onClick={() => open(n)} className={`flex-1 min-w-0 px-4 sm:px-5 py-4 flex gap-4 items-start text-left hover:bg-slate-50 ${CLICKABLE}`}>
                         <span className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0 ${kind.tone}`} aria-hidden="true">{kind.icon}</span>
                         <span className="flex-1 min-w-0">
