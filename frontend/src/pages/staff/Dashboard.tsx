@@ -44,7 +44,7 @@ export default function StaffDashboard() {
 
   return (
     <div className="page-container student-dashboard">
-      <header className="dashboard-welcome">
+      <header className="dashboard-welcome mb-5">
         <div>
           <span className="semester-label">Cán bộ · {data?.semester ?? '...'}</span>
           <h1>{greeting}, Cán bộ.</h1>
@@ -62,7 +62,7 @@ export default function StaffDashboard() {
       <StatFilterBar value={filters} onChange={setFilters} />
       {failed && <div className="mb-4 rounded-lg bg-red-50 border border-red-100 text-red-700 text-sm px-3 py-2">Không tải được số liệu. Kiểm tra kết nối rồi tải lại trang.</div>}
 
-      <section className="score-panel">
+      <section className="score-panel mb-5">
         <div className="score-main">
           <div className="score-ring">
             {data ? (
@@ -93,7 +93,7 @@ export default function StaffDashboard() {
         </button>
       </section>
 
-      <section className="category-grid">
+      <section className="category-grid mb-5">
         {[
           ['Sinh viên', data?.students ?? '—', 'Trong khoa', 'bg-blue-500', '/staff/students'],
           ['Hoạt động', data?.activities ?? '—', 'Trong bộ lọc', 'bg-violet-500', '/staff/activities'],
@@ -111,7 +111,7 @@ export default function StaffDashboard() {
         ))}
       </section>
 
-      <section className="declaration-banner">
+      <section className="declaration-banner mb-5">
         <div className="declaration-icon"><FileTextOutlined /></div>
         <div className="declaration-copy">
           <h2>Có khai báo sinh viên cần xác minh?</h2>
@@ -122,7 +122,7 @@ export default function StaffDashboard() {
         </button>
       </section>
 
-      <section className="dashboard-section">
+      <section className="dashboard-section mb-5">
         <div className="section-heading">
           <div>
             <span>Công việc</span>
@@ -175,7 +175,7 @@ export default function StaffDashboard() {
         </div>
       </section>
 
-      <section className="dashboard-section">
+      <section className="dashboard-section mb-5">
         <div className="section-heading"><div><span>Biểu đồ</span><h2>Hoạt động theo bộ lọc</h2></div><button onClick={() => navigate('/staff/analytics')}>Thống kê chi tiết <RightOutlined /></button></div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="dashboard-panel">
