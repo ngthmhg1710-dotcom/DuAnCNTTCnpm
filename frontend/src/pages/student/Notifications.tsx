@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons'
 import { getNotifications, markAllNotificationsRead, markNotificationRead, type NotificationItem } from '../../lib/api'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
+import { Pagination } from '../../components/ui/Pagination'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
 
 // Biểu tượng và màu theo loại thông báo (mỗi thông báo còn có tiêu đề bằng chữ nên không phụ thuộc vào màu).
@@ -16,6 +17,7 @@ const KIND: Record<string, { icon: ReactNode; tone: string }> = {
   'Bổ sung': { icon: <ExclamationCircleOutlined />, tone: 'bg-amber-50 text-amber-600' },
   'Nhắc nhở': { icon: <BellOutlined />, tone: 'bg-blue-50 text-blue-600' },
 }
+const PER_PAGE = 15
 const FALLBACK = { icon: <NotificationOutlined />, tone: 'bg-violet-50 text-violet-600' }
 
 export default function StudentNotifications() {
@@ -23,9 +25,15 @@ export default function StudentNotifications() {
   const [items, setItems] = useState<NotificationItem[]>([])
   const [loading, setLoading] = useState(true)
   const [onlyUnread, setOnlyUnread] = useState(false)
+  const [page, setPage] = useState(1)
   useEffect(() => { getNotifications().then(setItems).catch(() => {}).finally(() => setLoading(false)) }, [])
   const unread = items.filter(n => !n.read).length
   const shown = onlyUnread ? items.filter(n => !n.read) : items
+  // Đổi tab thì về trang 1; nếu đánh dấu đã đọc làm trang hiện tại hết mục thì lùi về trang cuối còn dữ liệu.
+  useEffect(() => { setPage(1) }, [onlyUnread])
+  const lastPage = Math.max(1, Math.ceil(shown.length / PER_PAGE))
+  const current = Math.min(page, lastPage)
+  const pageRows = shown.slice((current - 1) * PER_PAGE, current * PER_PAGE)
 
   const markRead = (id: number) => { markNotificationRead(id).catch(() => {}); setItems(prev => prev.map(n => n.id === id ? { ...n, read: true } : n)) }
   // Bấm vào thông báo: đánh dấu đã đọc và chuyển tới trang liên quan (nếu có).
@@ -55,7 +63,7 @@ export default function StudentNotifications() {
         <div className="card"><EmptyState text={onlyUnread ? 'Không có thông báo chưa đọc.' : 'Chưa có thông báo nào.'} /></div>
       ) : (
         <ul className="card divide-y divide-slate-100 overflow-hidden">
-          {shown.map(n => {
+          {pageRows.map(n => {
             const kind = KIND[n.type] ?? FALLBACK
             return (
               <li key={n.id} className={`relative ${!n.read ? 'bg-blue-50/40' : ''}`}>
@@ -81,6 +89,7 @@ export default function StudentNotifications() {
           })}
         </ul>
       )}
+      {shown.length > PER_PAGE && <div className="card mt-4"><Pagination page={current} total={shown.length} perPage={PER_PAGE} onChange={setPage} /></div>}
     </div>
   )
 }
