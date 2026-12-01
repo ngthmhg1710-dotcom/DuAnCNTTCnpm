@@ -52,7 +52,7 @@ export default function Login() {
     <div
       className="min-h-screen bg-cover bg-center bg-no-repeat flex flex-col items-center justify-center p-4 relative overflow-hidden"
       style={{
-        backgroundImage: `url(${bgImage})`
+        backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.5)), url(${bgImage})`
       }}
     >
       <div className="w-full max-w-md relative z-10 animate-fade-in-up">
