@@ -59,8 +59,12 @@ export default function AdminAuditLogs() {
           <option value="">Tất cả hành động</option>
           {actions.map(k => <option key={k} value={k}>{actionLabel[k] ?? k}</option>)}
         </select>
-        <input type="date" aria-label="Từ ngày" className="select w-full sm:w-auto" value={f.from} onChange={set('from')} />
-        <input type="date" aria-label="Đến ngày" className="select w-full sm:w-auto" value={f.to} onChange={set('to')} />
+        <label className="flex items-center gap-2 text-sm font-medium text-slate-600">Từ
+          <input type="date" className="select w-full sm:w-auto" value={f.from} max={f.to || undefined} onChange={set('from')} />
+        </label>
+        <label className="flex items-center gap-2 text-sm font-medium text-slate-600">Đến
+          <input type="date" className="select w-full sm:w-auto" value={f.to} min={f.from || undefined} onChange={set('to')} />
+        </label>
       </div>
 
       <div className="card overflow-hidden">
