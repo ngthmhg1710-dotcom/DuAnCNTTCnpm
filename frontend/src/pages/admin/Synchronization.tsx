@@ -107,7 +107,7 @@ export default function AdminSynchronization() {
                 <tr key={s.id} className="table-row cursor-pointer hover:bg-slate-50" onClick={() => open(s)} tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(s)}>
                   <td className="px-4 py-3 font-medium text-slate-800">{s.integration}</td>
                   <td className="px-4 py-3 text-slate-600 text-xs">{DATA_TYPE_LABEL[s.dataType ?? ''] ?? '—'}</td>
-                  <td className="px-4 py-3 text-xs"><span className={`badge border ${s.source === 'Đẩy' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>{s.source === 'Đẩy' ? 'Đối tác đẩy' : 'Hệ thống kéo'}</span></td>
+                  <td className="px-4 py-3 text-xs"><span className={`badge border ${s.source === 'Đẩy' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>{s.source === 'Đẩy' ? 'Hệ thống bên ngoài đẩy' : 'Hệ thống kéo'}</span></td>
                   <td className="px-4 py-3 text-slate-600 text-xs">{new Date(s.startedAt).toLocaleString('vi-VN')}</td>
                   <td className="px-4 py-3 text-slate-600">{s.records.toLocaleString()}</td>
                   <td className="px-4 py-3 text-green-600 font-medium">{s.success.toLocaleString()}</td>

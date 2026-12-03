@@ -1,4 +1,4 @@
-// Quy tắc tham gia dùng chung cho đăng ký, điểm danh, import và đồng bộ đối tác, để các nơi không lệch nhau.
+// Quy tắc tham gia dùng chung cho đăng ký, điểm danh, import và đồng bộ hệ thống bên ngoài, để các nơi không lệch nhau.
 
 // Lý do chưa điểm danh được một hoạt động (đã hủy hoặc chưa bắt đầu); null nếu điểm danh được.
 export function attendanceBlocked(a: { startAt: Date; cancelled: boolean }) {

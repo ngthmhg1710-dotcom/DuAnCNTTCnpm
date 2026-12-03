@@ -179,7 +179,7 @@ export type SyncLog = {
   status: string;
   error: string | null;
   dataType?: string;
-  source?: string; // Kéo: hệ thống gọi đối tác | Đẩy: đối tác gọi vào
+  source?: string; // Kéo: hệ thống gọi hệ thống bên ngoài | Đẩy: hệ thống bên ngoài gọi vào
   openErrors?: number; // số bản ghi lỗi chưa xử lý
 };
 export type SyncError = {
@@ -197,7 +197,7 @@ export const DATA_TYPE_LABEL: Record<string, string> = {
   PARTICIPATIONS: 'Tham gia',
   DECLARATIONS: 'Khai báo',
 };
-// Đường dẫn đối tác dùng để ĐẨY dữ liệu vào (POST, header x-api-key) theo từng loại dữ liệu.
+// Đường dẫn hệ thống bên ngoài dùng để ĐẨY dữ liệu vào (POST, header x-api-key) theo từng loại dữ liệu.
 export const INGEST_PATH: Record<string, string> = { STUDENTS: 'students', ACTIVITIES: 'activities', PARTICIPATIONS: 'participations', DECLARATIONS: 'declarations' };
 export const getSyncErrors = async (logId: number) => (await api.get<SyncError[]>(`/integrations/sync-history/${logId}/errors`)).data;
 export const retrySyncError = async (errorId: number) => (await api.post<{ resolved: boolean; reason: string | null; message: string }>(`/integrations/errors/${errorId}/retry`)).data;

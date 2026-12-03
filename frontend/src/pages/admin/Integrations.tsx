@@ -55,7 +55,7 @@ export default function AdminIntegrations() {
               <div><dt className="text-slate-400">Đồng bộ cuối</dt><dd className="text-slate-700 font-medium">{intg.lastSyncAt ? new Date(intg.lastSyncAt).toLocaleString('vi-VN') : 'Chưa đồng bộ'}</dd></div>
             </dl>
             <div className="text-xs mb-4 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2">
-              <div className="text-slate-400">Đối tác đẩy dữ liệu tới (POST, header <code>x-api-key</code>):</div>
+              <div className="text-slate-400">Hệ thống bên ngoài đẩy dữ liệu tới (POST, header <code>x-api-key</code>):</div>
               <div className="font-mono text-slate-700 break-all select-all">{`${API_BASE}/partner/ingest/${INGEST_PATH[intg.dataType] ?? 'students'}`}</div>
             </div>
             <div className="flex gap-2 flex-wrap">

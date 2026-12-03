@@ -57,8 +57,8 @@ const RULES: Record<string, Rule> = {
   'POST /integrations': { action: 'CREATE', object: 'Tích hợp', detail: (req) => String(req.body?.name ?? '') },
   'PATCH /integrations/:id': { model: 'integration', action: 'UPDATE', object: 'Tích hợp' },
   'DELETE /integrations/:id': { action: 'DELETE', object: 'Tích hợp' },
-  // Đối tác đẩy dữ liệu (không đăng nhập nên không có người thực hiện): ghi cả thành công lẫn bị từ chối.
-  'POST /partner/ingest/:dataType': { action: 'PUSH', object: 'Tích hợp', detail: (req, res) => `Đối tác đẩy ${req.params?.dataType}: ${res ? `${res.success}/${res.records} bản ghi thành công, ${res.failed} lỗi` : 'bị từ chối'}` },
+  // Hệ thống bên ngoài đẩy dữ liệu (không đăng nhập nên không có người thực hiện): ghi cả thành công lẫn bị từ chối.
+  'POST /partner/ingest/:dataType': { action: 'PUSH', object: 'Tích hợp', detail: (req, res) => `Hệ thống bên ngoài đẩy ${req.params?.dataType}: ${res ? `${res.success}/${res.records} bản ghi thành công, ${res.failed} lỗi` : 'bị từ chối'}` },
   'POST /integrations/errors/:id/retry': { action: 'RETRY', object: 'Tích hợp', detail: (_r, res) => `Thử lại bản ghi lỗi: ${res?.message ?? ''}` },
   'POST /integrations/sync-history/:id/retry': { action: 'RETRY', object: 'Tích hợp', detail: (_r, res) => `Thử lại lần đồng bộ: xử lý ${res?.resolved ?? 0}/${res?.total ?? 0}, còn lỗi ${res?.stillFailing ?? 0}` },
   'POST /integrations/:id/test': { action: 'TEST', object: 'Tích hợp', detail: (_r, res) => `Kiểm tra kết nối: ${res?.ok === false ? 'không thành công' : 'đã gửi'}` },

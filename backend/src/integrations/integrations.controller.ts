@@ -25,7 +25,7 @@ export class IntegrationsController {
   @Post(':id/sync') sync(@Param('id', ParseIntPipe) id: number) { return this.service.sync(id); }
 }
 
-// Đối tác ĐẨY dữ liệu vào hệ thống (không đăng nhập, chỉ cần API key của kết nối tương ứng).
+// Hệ thống bên ngoài ĐẨY dữ liệu vào hệ thống (không đăng nhập, chỉ cần API key của kết nối tương ứng).
 // Body: { "data": [ ... ] } cùng định dạng dòng như khi hệ thống kéo; qua cùng luồng Validation → Mapping → Business Logic → DB.
 @ApiTags('Partner (đẩy dữ liệu)')
 @ApiSecurity('x-api-key')
@@ -36,7 +36,7 @@ export class PartnerIngestController {
   @Post('ingest/:dataType')
   @HttpCode(200)
   @ApiParam({ name: 'dataType', enum: ['students', 'activities', 'participations', 'declarations'] })
-  @ApiOperation({ summary: 'Đối tác đẩy dữ liệu vào hệ thống (header x-api-key). 401 thiếu/sai key, 403 key không được cấp cho loại này, 400 body sai, 422 mọi bản ghi đều bị từ chối' })
+  @ApiOperation({ summary: 'Hệ thống bên ngoài đẩy dữ liệu vào hệ thống (header x-api-key). 401 thiếu/sai key, 403 key không được cấp cho loại này, 400 body sai, 422 mọi bản ghi đều bị từ chối' })
   ingest(
     @Param('dataType') dataType: string,
     @Body() body: any,
@@ -47,7 +47,7 @@ export class PartnerIngestController {
   }
 }
 
-// Đối tác giả lập để thử đồng bộ (không cần đăng nhập, chỉ cần API key).
+// Hệ thống bên ngoài giả lập để thử đồng bộ (không cần đăng nhập, chỉ cần API key).
 // Hai endpoint participations/declarations cố ý có vài dòng sai để thử luồng ghi nhận lỗi và thử lại.
 @ApiTags('Mock partner')
 @ApiSecurity('x-api-key')
@@ -61,7 +61,7 @@ export class MockPartnerController {
   }
 
   @Get('activities')
-  @ApiOperation({ summary: 'Mock: danh sách hoạt động của đối tác (cần header x-api-key)' })
+  @ApiOperation({ summary: 'Mock: danh sách hoạt động của hệ thống bên ngoài (cần header x-api-key)' })
   activities(@Headers('x-api-key') apiKey?: string, @Headers('authorization') auth?: string) {
     this.check(apiKey, auth);
     const at = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
@@ -78,7 +78,7 @@ export class MockPartnerController {
   }
 
   @Get('students')
-  @ApiOperation({ summary: 'Mock: danh sách sinh viên của đối tác (cần header x-api-key)' })
+  @ApiOperation({ summary: 'Mock: danh sách sinh viên của hệ thống bên ngoài (cần header x-api-key)' })
   students(@Headers('x-api-key') apiKey?: string, @Headers('authorization') auth?: string) {
     this.check(apiKey, auth);
     return {
@@ -91,7 +91,7 @@ export class MockPartnerController {
   }
 
   @Get('participations')
-  @ApiOperation({ summary: 'Mock: trạng thái tham gia từ đối tác, có 2 dòng sai cố ý (cần header x-api-key)' })
+  @ApiOperation({ summary: 'Mock: trạng thái tham gia từ hệ thống bên ngoài, có 2 dòng sai cố ý (cần header x-api-key)' })
   participations(@Headers('x-api-key') apiKey?: string, @Headers('authorization') auth?: string) {
     this.check(apiKey, auth);
     return {
@@ -110,14 +110,14 @@ export class MockPartnerController {
   }
 
   @Get('declarations')
-  @ApiOperation({ summary: 'Mock: trạng thái khai báo từ đối tác, có 3 dòng sai cố ý (cần header x-api-key)' })
+  @ApiOperation({ summary: 'Mock: trạng thái khai báo từ hệ thống bên ngoài, có 3 dòng sai cố ý (cần header x-api-key)' })
   declarations(@Headers('x-api-key') apiKey?: string, @Headers('authorization') auth?: string) {
     this.check(apiKey, auth);
     return {
       source: 'mock-partner',
       data: [
-        { code: 'KB-2026-003', status: 'PROCESSING', note: 'Đối tác đã tiếp nhận' },
-        { code: 'KB-2026-004', status: 'PROCESSING', note: 'Đối tác đã tiếp nhận' },
+        { code: 'KB-2026-003', status: 'PROCESSING', note: 'Hệ thống bên ngoài đã tiếp nhận' },
+        { code: 'KB-2026-004', status: 'PROCESSING', note: 'Hệ thống bên ngoài đã tiếp nhận' },
         { code: 'KB-KHONG-CO', status: 'VERIFIED' }, // lỗi cố ý: không tìm thấy khai báo
         { code: 'KB-2026-005', status: 'REJECTED' }, // lỗi cố ý: từ chối nhưng thiếu ghi chú
         { code: 'KB-2026-006', status: 'XYZ' }, // lỗi cố ý: sai định dạng trạng thái

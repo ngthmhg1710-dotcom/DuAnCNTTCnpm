@@ -13,7 +13,7 @@ const PATH: Record<DataType, string> = { STUDENTS: 'students', ACTIVITIES: 'acti
 
 const PARTICIPATION_STATUSES = ['REGISTERED', 'ATTENDED', 'ABSENT'];
 const DECLARATION_STATUSES = ['PROCESSING', 'VERIFIED', 'NEEDS_MORE_INFO', 'REJECTED'];
-const MAX_PUSH_ROWS = 1000; // ponytail: chưa giới hạn tần suất gọi (rate limit); thêm khi mở cho đối tác thật
+const MAX_PUSH_ROWS = 1000; // ponytail: chưa giới hạn tần suất gọi (rate limit); thêm khi mở cho hệ thống bên ngoài thật
 const MAX_STORED_ERRORS = 500; // ponytail: chỉ lưu 500 dòng lỗi đầu mỗi lần đồng bộ; số lỗi thật vẫn nằm ở SyncLog.failed
 
 // Lỗi của một dòng dữ liệu (sai định dạng, không khớp, vi phạm quy tắc): ghi lại lý do, không làm hỏng cả lần đồng bộ.
@@ -81,7 +81,7 @@ export class IntegrationsService {
       headers,
       signal: AbortSignal.timeout(10000),
     });
-    if (res.status === 401 || res.status === 403) throw new Error(`Đối tác từ chối xác thực (HTTP ${res.status}), kiểm tra lại API key`);
+    if (res.status === 401 || res.status === 403) throw new Error(`Hệ thống bên ngoài từ chối xác thực (HTTP ${res.status}), kiểm tra lại API key`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     let body: any;
     try { body = await res.json(); } catch { throw new Error('Phản hồi không phải JSON hợp lệ'); }
@@ -127,7 +127,7 @@ export class IntegrationsService {
     },
 
     // Hoạt động: khớp theo externalId. Tạo mới ở trạng thái NHÁP để cán bộ gắn mục quy chế/điểm trước khi công bố;
-    // cập nhật chỉ đụng phần đối tác sở hữu (tên, thời gian, địa điểm...), không ghi đè phần cán bộ đã chỉnh (loại, điểm, ảnh, trạng thái).
+    // cập nhật chỉ đụng phần do hệ thống bên ngoài sở hữu (tên, thời gian, địa điểm...), không ghi đè phần cán bộ đã chỉnh (loại, điểm, ảnh, trạng thái).
     ACTIVITIES: {
       key: (r) => text(r.externalId),
       validate: (r) => {
@@ -159,7 +159,7 @@ export class IntegrationsService {
       key: (r) => `${text(r.mssv).toUpperCase()}@${text(r.activityExternalId ?? r.externalId)}`,
       validate: (r) => {
         if (!text(r.mssv)) fail('Thiếu MSSV');
-        if (!text(r.activityExternalId ?? r.externalId)) fail('Thiếu activityExternalId (mã hoạt động của đối tác)');
+        if (!text(r.activityExternalId ?? r.externalId)) fail('Thiếu activityExternalId (mã hoạt động của hệ thống bên ngoài)');
         if (r.status != null && !PARTICIPATION_STATUSES.includes(text(r.status))) fail(`Trạng thái "${text(r.status)}" không hợp lệ (${PARTICIPATION_STATUSES.join(' | ')})`);
       },
       map: (r) => ({ mssv: text(r.mssv).toUpperCase(), externalId: text(r.activityExternalId ?? r.externalId), status: text(r.status) || 'REGISTERED' }),
@@ -201,7 +201,7 @@ export class IntegrationsService {
         if (!decl) return fail(`Không tìm thấy khai báo ${m.code}`);
         if (decl.status === 'DRAFT') return fail('Khai báo chưa được sinh viên gửi');
         if ((m.status === 'REJECTED' || m.status === 'NEEDS_MORE_INFO') && !m.note) return fail('Cần ghi chú (note) khi từ chối hoặc yêu cầu bổ sung');
-        return { kind: 'update', decl, m, handler: `Đối tác: ${ctx.integration}` };
+        return { kind: 'update', decl, m, handler: `Hệ thống bên ngoài: ${ctx.integration}` };
       },
       write: async (op) => {
         if (op.decl.status === op.m.status) return; // gửi lại cùng trạng thái: không đổi gì
@@ -234,7 +234,7 @@ export class IntegrationsService {
     return error ? 'Thất bại' : failed ? 'Một phần' : 'Thành công';
   }
 
-  // Kéo: hệ thống gọi đối tác lấy dữ liệu.
+  // Kéo: hệ thống gọi hệ thống bên ngoài lấy dữ liệu.
   async sync(id: number) {
     const i = await this.get(id);
     if (!i.isActive) throw new BadRequestException('Kết nối đang tắt.');
@@ -242,7 +242,7 @@ export class IntegrationsService {
     return { ...log, integration: i.name };
   }
 
-  // Đẩy: đối tác gọi POST /partner/ingest/:dataType kèm x-api-key. Khóa được đối chiếu với các kết nối đã cấu hình.
+  // Đẩy: hệ thống bên ngoài gọi POST /partner/ingest/:dataType kèm x-api-key. Khóa được đối chiếu với các kết nối đã cấu hình.
   // 401 = thiếu/sai khóa; 403 = khóa đúng nhưng không được cấp cho loại dữ liệu này hoặc kết nối đang tắt.
   async ingest(slug: string, apiKey: string | undefined, body: any) {
     const type = (Object.keys(PATH) as DataType[]).find((t) => PATH[t] === slug);
@@ -269,7 +269,7 @@ export class IntegrationsService {
       failed: log.failed,
       errors: rowErrors.slice(0, 50).map(({ rowIndex, key, reason }) => ({ row: rowIndex, key, reason })),
     };
-    // Toàn bộ bản ghi đều bị từ chối: trả 422 để đối tác biết ngay là chưa có gì được ghi.
+    // Toàn bộ bản ghi đều bị từ chối: trả 422 để hệ thống bên ngoài biết ngay là chưa có gì được ghi.
     if (log.success === 0 && log.failed > 0) throw new UnprocessableEntityException(result);
     return result;
   }
@@ -311,7 +311,7 @@ export class IntegrationsService {
         users.map((u) =>
           this.notifications.upsertUnread(u.id, `sync-${integrationId}`, {
             title: status === 'Thất bại' ? `Đồng bộ "${name}" thất bại` : `Đồng bộ "${name}" có bản ghi lỗi`,
-            message: `${detail} ${source === 'Đẩy' ? 'Dữ liệu do đối tác gửi tới. ' : ''}${u.role === 'ADMIN' ? `Xem chi tiết ở mục Đồng bộ dữ liệu (lần #${logId}).` : `Vui lòng báo quản trị viên kiểm tra mục Đồng bộ dữ liệu (lần #${logId}).`}`,
+            message: `${detail} ${source === 'Đẩy' ? 'Dữ liệu do hệ thống bên ngoài gửi tới. ' : ''}${u.role === 'ADMIN' ? `Xem chi tiết ở mục Đồng bộ dữ liệu (lần #${logId}).` : `Vui lòng báo quản trị viên kiểm tra mục Đồng bộ dữ liệu (lần #${logId}).`}`,
             type: 'Đồng bộ',
             link: u.role === 'ADMIN' ? '/admin/synchronization' : null, // cán bộ không vào được trang admin
           }),

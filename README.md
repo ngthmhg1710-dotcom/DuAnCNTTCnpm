@@ -17,7 +17,7 @@ Bản đang chạy: web `https://student-activity-web.vercel.app`, API `https://
 |---|---|
 | Sinh viên (`STUDENT`) | Xem và đăng ký hoạt động, khai báo hoạt động ngoài Khoa, theo dõi tiêu chí và điểm |
 | Cán bộ (`STAFF`) | Tạo hoạt động, điểm danh, xác minh khai báo, cấu hình tiêu chí, xem thống kê và báo cáo |
-| Quản trị (`ADMIN`) | Cấp tài khoản và quyền, học kỳ, danh mục, tích hợp và đồng bộ dữ liệu đối tác, Audit Log |
+| Quản trị (`ADMIN`) | Cấp tài khoản và quyền, học kỳ, danh mục, tích hợp và đồng bộ dữ liệu từ hệ thống bên ngoài, Audit Log |
 
 ## Hướng dẫn sử dụng
 
@@ -61,8 +61,8 @@ Menu: Tổng quan, Sinh viên, Hoạt động, Tham gia, Xác minh, Tiêu chí, 
 Menu: Tài khoản, Vai trò & Quyền, Học kỳ, Danh mục, Tích hợp API, Đồng bộ, Thông báo, Audit Log.
 - **Tài khoản:** thêm người dùng theo email Google và gán vai trò; khóa hoặc mở khóa tài khoản.
 - **Học kỳ, Danh mục:** đặt học kỳ hiện tại và các danh mục dùng khi tạo hoạt động, tiêu chí.
-- **Tích hợp API → Thêm kết nối:** nhập Tên, Base URL, loại dữ liệu (sinh viên, hoạt động, tham gia, khai báo), kiểu xác thực và API key. Bấm **Test** để thử, **Đồng bộ** để kéo dữ liệu. Đối tác cũng có thể tự đẩy dữ liệu bằng `POST /api/partner/ingest/<loại>` kèm header `x-api-key`.
-- **Đồng bộ:** xem lịch sử, các dòng lỗi và bấm **Thử lại**. Hoạt động lấy từ đối tác vào ở trạng thái nháp; cán bộ gắn mục quy chế và điểm rồi mới công bố, và phải đồng bộ hoạt động trước khi đồng bộ dữ liệu tham gia.
+- **Tích hợp API → Thêm kết nối:** nhập Tên, Base URL, loại dữ liệu (sinh viên, hoạt động, tham gia, khai báo), kiểu xác thực và API key. Bấm **Test** để thử, **Đồng bộ** để kéo dữ liệu. Hệ thống bên ngoài cũng có thể tự đẩy dữ liệu bằng `POST /api/partner/ingest/<loại>` kèm header `x-api-key`.
+- **Đồng bộ:** xem lịch sử, các dòng lỗi và bấm **Thử lại**. Hoạt động lấy từ hệ thống bên ngoài vào ở trạng thái nháp; cán bộ gắn mục quy chế và điểm rồi mới công bố, và phải đồng bộ hoạt động trước khi đồng bộ dữ liệu tham gia.
 - **Audit Log:** nhật ký thao tác, lọc theo người dùng, đối tượng, hành động, thời gian.
 
 ### Câu hỏi thường gặp
@@ -138,6 +138,171 @@ Role được lấy từ user nội bộ sau OAuth và không phụ thuộc role
 ```bash
 curl -H "x-api-key: mock-partner-key" http://localhost:3000/api/mock/partner/students
 ```
+
+### Hướng dẫn cho hệ thống bên ngoài tích hợp API
+
+Khi hệ thống lấy dữ liệu từ hệ thống bên ngoài, quản trị tạo kết nối trong **Tích hợp API** với Base URL, loại dữ liệu và API key/Bearer token. Mỗi endpoint của hệ thống bên ngoài bắt buộc trả JSON có mảng `data`.
+
+Các endpoint hệ thống sẽ gọi:
+
+```text
+GET <Base URL>/students
+GET <Base URL>/activities
+GET <Base URL>/participations
+GET <Base URL>/declarations
+```
+
+Header xác thực:
+
+```text
+x-api-key: <API_KEY>
+```
+
+Hoặc:
+
+```text
+Authorization: Bearer <API_KEY>
+```
+
+**Định dạng sinh viên (`STUDENTS`)**
+
+```json
+{
+  "data": [
+    {
+      "mssv": "52300095",
+      "name": "Nguyễn Duy Minh Đăng",
+      "email": "52300095@student.tdtu.edu.vn",
+      "className": "23050301",
+      "major": "Khoa học máy tính"
+    }
+  ]
+}
+```
+
+- `mssv`: bắt buộc, gồm 3–30 ký tự chữ/số hoặc `.`, `_`, `-`
+- `name`: bắt buộc khi MSSV chưa có trong hệ thống
+- `email`, `className`, `major`: tùy chọn
+- MSSV đã tồn tại sẽ được cập nhật lớp và ngành
+
+**Định dạng hoạt động (`ACTIVITIES`)**
+
+```json
+{
+  "data": [
+    {
+      "externalId": "DOAN-001",
+      "title": "Hiến máu nhân đạo",
+      "category": "Cộng đồng tình nguyện",
+      "unit": "Đoàn trường",
+      "location": "Hội trường A",
+      "description": "Nội dung hoạt động",
+      "startAt": "2026-12-15T08:00:00.000Z",
+      "endAt": "2026-12-15T11:00:00.000Z",
+      "capacity": 100
+    }
+  ]
+}
+```
+
+- `externalId`: bắt buộc và là mã duy nhất ở hệ thống bên ngoài
+- `title`, `startAt`: bắt buộc
+- `endAt`: tùy chọn nhưng phải sau `startAt`
+- `capacity`: tùy chọn, phải là số nguyên lớn hơn 0
+- Hoạt động mới được tạo ở trạng thái nháp để cán bộ gắn quy chế/điểm và công bố
+
+**Định dạng tham gia (`PARTICIPATIONS`)**
+
+```json
+{
+  "data": [
+    {
+      "mssv": "52300095",
+      "activityExternalId": "DOAN-001",
+      "status": "ATTENDED"
+    }
+  ]
+}
+```
+
+- `mssv`: bắt buộc
+- `activityExternalId`: bắt buộc; có thể dùng tên thay thế `externalId`
+- `status`: `REGISTERED`, `ATTENDED` hoặc `ABSENT`
+
+**Định dạng khai báo (`DECLARATIONS`)**
+
+```json
+{
+  "data": [
+    {
+      "code": "KB-2026-003",
+      "status": "VERIFIED",
+      "note": "Đã xác minh"
+    }
+  ]
+}
+```
+
+- `code`: bắt buộc, là mã khai báo do sinh viên tạo
+- `status`: `PROCESSING`, `VERIFIED`, `NEEDS_MORE_INFO` hoặc `REJECTED`
+- `note`: bắt buộc khi `status` là `NEEDS_MORE_INFO` hoặc `REJECTED`
+
+#### Hệ thống bên ngoài chủ động đẩy dữ liệu
+
+Hệ thống bên ngoài có thể gửi dữ liệu bằng HTTP POST. Trước tiên, quản trị tạo kết nối tương ứng trong **Tích hợp API** và cấp API key cho hệ thống bên ngoài.
+
+```text
+POST <Web API>/api/partner/ingest/students
+POST <Web API>/api/partner/ingest/activities
+POST <Web API>/api/partner/ingest/participations
+POST <Web API>/api/partner/ingest/declarations
+```
+
+Header:
+
+```text
+x-api-key: <API_KEY_DUOC_CAP>
+Content-Type: application/json
+```
+
+Body áp dụng chung các định dạng trên:
+
+```json
+{
+  "data": [
+    {
+      "mssv": "52300095",
+      "name": "Nguyễn Duy Minh Đăng",
+      "className": "23050301",
+      "major": "Khoa học máy tính"
+    }
+  ]
+}
+```
+
+Ví dụ gửi bằng `curl`:
+
+```bash
+curl -X POST \
+  "https://student-activity-api-w982.onrender.com/api/partner/ingest/activities" \
+  -H "x-api-key: API_KEY_DUOC_CAP" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "data": [
+      {
+        "externalId": "DOAN-001",
+        "title": "Hiến máu nhân đạo",
+        "category": "Cộng đồng tình nguyện",
+        "unit": "Đoàn trường",
+        "startAt": "2026-12-15T08:00:00.000Z",
+        "endAt": "2026-12-15T11:00:00.000Z",
+        "capacity": 100
+      }
+    ]
+  }'
+```
+
+Mỗi lần đẩy tối đa 1000 bản ghi. Hệ thống lưu kết quả thành công/thất bại trong **Đồng bộ dữ liệu**; bản ghi lỗi có thể xem chi tiết và thử lại. API key sai hoặc thiếu trả HTTP `401`, API key không được cấp cho loại dữ liệu tương ứng trả HTTP `403`.
 
 ## Kiến trúc
 OAuth 2.0 / OpenID Connect xử lý danh tính; session cookie HttpOnly duy trì phiên ứng dụng. `SessionAuthGuard` xác thực phiên và `RolesGuard` kiểm soát RBAC. Analytics không tách microservice: aggregation nằm trong `AnalyticsService`.
