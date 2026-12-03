@@ -120,9 +120,9 @@ export default function AdminAccounts() {
         <p className="text-slate-500 text-sm mt-1">{filteredAccounts.length} tài khoản trong hệ thống</p>
       </div>
 
-      <div className="card mb-5 p-4 flex flex-col sm:flex-row gap-3 flex-wrap">
+      <div className="card mb-5 p-4 flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
         <input
-          className="input w-full sm:w-auto sm:max-w-xs"
+          className="input w-full sm:w-auto sm:max-w-[16rem]"
           placeholder="Tìm kiếm tài khoản..."
           value={searchTerm}
           onChange={e => { setSearchTerm(e.target.value); setPage(1) }}

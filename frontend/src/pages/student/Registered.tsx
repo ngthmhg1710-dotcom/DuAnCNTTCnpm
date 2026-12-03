@@ -75,7 +75,7 @@ export default function StudentRegistered() {
 
       <div className="card mb-5 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <input className="input w-full sm:w-auto sm:max-w-xs" type="search" placeholder="Tìm theo tên hoạt động..." aria-label="Tìm hoạt động" value={search} onChange={e => setSearch(e.target.value)} />
+          <div className="w-full sm:w-72"><input className="input" type="search" placeholder="Tìm theo tên hoạt động..." aria-label="Tìm hoạt động" value={search} onChange={e => setSearch(e.target.value)} /></div>
           <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
             <option value="">Tất cả trạng thái</option>
             {['Đã đăng ký', 'Đã tham gia', 'Vắng', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}

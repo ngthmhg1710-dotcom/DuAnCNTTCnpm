@@ -68,7 +68,7 @@ export default function StaffParticipations() {
         <p className="text-slate-500 text-sm mt-1">Điểm danh: đổi trạng thái sang Đã tham gia hoặc Vắng sau khi hoạt động diễn ra. Mọi thay đổi đều được ghi vào Audit Log.</p>
       </div>
 
-      <div className="card mb-5 p-4 flex flex-col sm:flex-row flex-wrap gap-3">
+      <div className="card mb-5 p-4 flex flex-col sm:flex-row sm:items-center flex-wrap gap-3">
         <select className="select w-full sm:w-auto sm:min-w-[260px]" aria-label="Chọn hoạt động" value={activityId} onChange={e => pickActivity(e.target.value)}>
           <option value="">Tất cả hoạt động</option>
           {activities.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
@@ -77,7 +77,7 @@ export default function StaffParticipations() {
           <option value="">Tất cả trạng thái</option>
           {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <input className="input w-full sm:w-auto sm:max-w-xs" placeholder="Tìm theo tên, MSSV..." value={search} onChange={e => setSearch(e.target.value)} />
+        <input className="input w-full sm:w-auto sm:max-w-[16rem]" placeholder="Tìm theo tên, MSSV..." value={search} onChange={e => setSearch(e.target.value)} />
         {(activityId || status || search) && (
           <button onClick={() => { pickActivity(''); setStatus(''); setSearch('') }} className="btn-secondary text-xs">Xóa bộ lọc</button>
         )}

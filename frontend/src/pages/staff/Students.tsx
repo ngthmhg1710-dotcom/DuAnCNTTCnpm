@@ -61,8 +61,8 @@ export default function StaffStudents() {
         </div>
       </div>
 
-      <div className="card mb-5 p-4 flex flex-col sm:flex-row flex-wrap gap-3">
-        <input className="input w-full sm:w-auto sm:max-w-xs" placeholder="Tìm theo tên, MSSV..." value={search} onChange={filter(setSearch)} />
+      <div className="card mb-5 p-4 flex flex-col sm:flex-row sm:items-center flex-wrap gap-3">
+        <input className="input w-full sm:w-auto sm:max-w-[16rem]" placeholder="Tìm theo tên, MSSV..." value={search} onChange={filter(setSearch)} />
         <select className="select w-full sm:w-auto" aria-label="Lọc theo lớp" value={className} onChange={filter(setClassName)}>
           <option value="">Tất cả lớp</option>
           {options('className').map(v => <option key={v}>{v}</option>)}

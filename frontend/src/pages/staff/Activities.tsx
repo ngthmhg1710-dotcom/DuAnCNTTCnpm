@@ -118,7 +118,7 @@ export default function StaffActivities() {
       </div>
 
       <div className="card mb-5 p-4 flex flex-col sm:flex-row gap-3 flex-wrap items-stretch sm:items-center">
-        <input className="input w-full sm:w-auto sm:max-w-xs" placeholder="Tìm theo tên..." value={search} onChange={e => setSearch(e.target.value)} />
+        <input className="input w-full sm:w-auto sm:max-w-[16rem]" placeholder="Tìm theo tên..." value={search} onChange={e => setSearch(e.target.value)} />
         <select className="select w-full sm:w-auto" aria-label="Lọc theo mục" value={category} onChange={e => setCategory(e.target.value)}>
           <option value="">Tất cả loại</option>
           {categories.map(c => <option key={c}>{c}</option>)}

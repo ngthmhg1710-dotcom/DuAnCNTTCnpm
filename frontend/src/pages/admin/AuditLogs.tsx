@@ -46,8 +46,8 @@ export default function AdminAuditLogs() {
         {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
       </div>
 
-      <div className="card mb-5 p-4 flex flex-col sm:flex-row flex-wrap gap-3">
-        <input className="input w-full sm:w-auto sm:max-w-xs" placeholder="Tìm theo người dùng, chi tiết, mã đối tượng..." value={f.q} onChange={set('q')} />
+      <div className="card mb-5 p-4 flex flex-col sm:flex-row sm:items-center flex-wrap gap-3">
+        <input className="input w-full sm:w-auto sm:max-w-[16rem]" placeholder="Tìm theo người dùng, chi tiết, mã đối tượng..." value={f.q} onChange={set('q')} />
         <select className="select w-full sm:w-auto" value={f.role} onChange={set('role')}>
           <option value="">Tất cả vai trò</option><option value="ADMIN">Admin</option><option value="STAFF">Cán bộ</option><option value="STUDENT">Sinh viên</option>
         </select>
