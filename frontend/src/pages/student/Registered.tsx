@@ -23,6 +23,7 @@ export default function StudentRegistered() {
   const [registered, setRegistered] = useState<RegisteredActivityItem[]>([])
   const [semesters, setSemesters] = useState<Semester[]>([])
   const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
   const [semesterId, setSemesterId] = useState('')
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list')
@@ -45,6 +46,7 @@ export default function StudentRegistered() {
   }
 
   const filtered = registered.filter(r =>
+    r.activity.toLowerCase().includes(search.trim().toLowerCase()) &&
     (!filterStatus || shownStatus(r) === filterStatus) &&
     (!semesterId || semesterOf(semesters, r.startAt)?.id === Number(semesterId))
   )
@@ -73,6 +75,7 @@ export default function StudentRegistered() {
 
       <div className="card mb-5 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
+          <input className="input w-full sm:w-auto sm:max-w-xs" type="search" placeholder="Tìm theo tên hoạt động..." aria-label="Tìm hoạt động" value={search} onChange={e => setSearch(e.target.value)} />
           <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
             <option value="">Tất cả trạng thái</option>
             {['Đã đăng ký', 'Đã tham gia', 'Vắng', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}
@@ -215,7 +218,14 @@ export default function StudentRegistered() {
                 ) : (
                   filtered.map(r => (
                     <tr key={r.id} className="table-row">
-                      <td className="px-4 py-3 font-medium text-slate-800 whitespace-normal"><button onClick={() => navigate(`/student/activities/${r.activityId}`)} className="text-left hover:text-blue-600 hover:underline">{r.activity}</button></td>
+                      <td className="px-4 py-3 font-medium text-slate-800 whitespace-normal">
+                        <div className="flex items-center gap-3">
+                          {r.imageUrl
+                            ? <img src={r.imageUrl} alt="" loading="lazy" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200" />
+                            : <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0" aria-hidden="true">🖼️</div>}
+                          <button onClick={() => navigate(`/student/activities/${r.activityId}`)} className="text-left hover:text-blue-600 hover:underline">{r.activity}</button>
+                        </div>
+                      </td>
                       <td className="px-4 py-3 text-slate-600 text-xs whitespace-normal">{r.time}</td>
                       <td className="px-4 py-3 text-slate-600 text-xs">{r.location}</td>
                       <td className="px-4 py-3 text-slate-600 text-xs">{semesterLabel(r)}</td>
