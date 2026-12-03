@@ -1,4 +1,5 @@
 import NotificationBell from '../ui/NotificationBell'
+import MobileTableCards from '../ui/MobileTableCards'
 import { useState, useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
@@ -91,6 +92,7 @@ export default function StudentLayout() {
 
   return (
     <div className="student-portal flex h-screen bg-slate-50">
+      <MobileTableCards />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:m-2 focus:px-3 focus:py-2 focus:bg-white focus:text-slate-900 focus:rounded-md">Bỏ qua điều hướng</a>
       {/* Desktop sidebar */}
       <div className="hidden md:flex w-[252px] bg-white border-r border-slate-200/80 flex-col shrink-0">
