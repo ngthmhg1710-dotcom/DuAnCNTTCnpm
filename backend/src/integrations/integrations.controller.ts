@@ -84,8 +84,8 @@ export class MockPartnerController {
     return {
       source: 'mock-partner',
       data: [
-        { mssv: '521H0001', name: 'Nguyễn Minh Tuấn', className: 'TH21A', major: 'CNTT' },
-        { mssv: '521H0002', name: 'Trần Thị Bích Ngọc', className: 'TH21B', major: 'HTTT' }
+        { mssv: '52300095', name: 'Nguyễn Duy Minh Đăng', className: '23050301', major: 'Khoa học máy tính' },
+        { mssv: '52300097', name: 'Đào Nguyễn Tấn Đạt', className: '23050301', major: 'Khoa học máy tính' }
       ]
     };
   }
@@ -97,14 +97,14 @@ export class MockPartnerController {
     return {
       source: 'mock-doan-truong',
       data: [
-        { mssv: '521H0001', activityExternalId: 'DOAN-001', status: 'REGISTERED' },
-        { mssv: '521H0002', activityExternalId: 'DOAN-002', status: 'REGISTERED' },
         { mssv: '52300095', activityExternalId: 'DOAN-001', status: 'REGISTERED' },
-        { mssv: '521H0001', activityExternalId: 'DOAN-004', status: 'ATTENDED' }, // đã diễn ra: ghi nhận tham gia, cộng điểm sau khi công bố
-        { mssv: '521H0002', activityExternalId: 'DOAN-004', status: 'ATTENDED' },
+        { mssv: '52300097', activityExternalId: 'DOAN-002', status: 'REGISTERED' },
+        { mssv: '52300124', activityExternalId: 'DOAN-001', status: 'REGISTERED' },
+        { mssv: '52300095', activityExternalId: 'DOAN-004', status: 'ATTENDED' }, // đã diễn ra: ghi nhận tham gia, cộng điểm sau khi công bố
+        { mssv: '52300097', activityExternalId: 'DOAN-004', status: 'ATTENDED' },
         { mssv: '52300095', activityExternalId: 'DOAN-005', status: 'ABSENT' },
         { mssv: 'KHONGCO', activityExternalId: 'DOAN-001', status: 'REGISTERED' }, // lỗi cố ý: MSSV không tồn tại
-        { mssv: '521H0001', activityExternalId: 'KHONG-CO-999', status: 'REGISTERED' }, // lỗi cố ý: hoạt động không tìm thấy
+        { mssv: '52300095', activityExternalId: 'KHONG-CO-999', status: 'REGISTERED' }, // lỗi cố ý: hoạt động không tìm thấy
       ],
     };
   }

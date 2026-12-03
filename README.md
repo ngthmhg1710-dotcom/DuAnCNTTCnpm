@@ -32,7 +32,7 @@ Sinh viên chọn tab **Sinh viên** và dùng đúng email đã được cấp 
 | Quản trị | `admin.it` | `Tdtu@12345` |
 | Cán bộ | `staff.thu` hoặc `staff.hina` | `Tdtu@12345` |
 
-Sinh viên **không có mật khẩu**, chỉ đăng nhập bằng tab **Sinh viên**. Cần một tài khoản Google có email trùng với email sinh viên đã được cấp quyền trong hệ thống (ví dụ `521h0001@student.tdtu.edu.vn`), hoặc nhờ quản trị thêm email Google của bạn vào danh sách tài khoản với vai trò sinh viên.
+Sinh viên **không có mật khẩu**, chỉ đăng nhập bằng tab **Sinh viên**. Cần một tài khoản Google có email trùng với email sinh viên đã được cấp quyền trong hệ thống (ví dụ `52300095@student.tdtu.edu.vn`), hoặc nhờ quản trị thêm email Google của bạn vào danh sách tài khoản với vai trò sinh viên.
 
 > Mật khẩu trên chỉ dành cho môi trường demo. Trước khi dùng thật, đổi mật khẩu hoặc chạy lại seed với `SEED_PASSWORD` riêng.
 
