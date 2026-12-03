@@ -31,6 +31,7 @@ export default function StaffActivities() {
   const [status, setStatus] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [showDates, setShowDates] = useState(false)
   const [pending, setPending] = useState<{ id: number; action: Action } | null>(null)
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
@@ -119,27 +120,36 @@ export default function StaffActivities() {
         <button onClick={() => navigate('/staff/activities/create')} className="btn-primary self-start sm:self-auto">+ Tạo hoạt động</button>
       </div>
 
-      <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-        <input className="input sm:col-span-2" placeholder="Tìm theo tên..." aria-label="Tìm hoạt động" value={search} onChange={e => setSearch(e.target.value)} />
-        <select className="select w-full" aria-label="Lọc theo mục" value={category} onChange={e => setCategory(e.target.value)}>
-          <option value="">Tất cả loại</option>
-          {categories.map(c => <option key={c}>{c}</option>)}
-        </select>
-        <select className="select w-full" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
-          <option value="">Tất cả trạng thái</option>
-          {['Nháp', 'Đang mở', 'Đóng đăng ký', 'Đã kết thúc', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}
-        </select>
-        <select className="select w-full" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
-          <option value="">Tất cả học kỳ</option>
-          {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
-        </select>
-        <label className="block text-xs text-slate-500">Từ ngày
-          <input type="date" className="input mt-1" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
-        </label>
-        <label className="block text-xs text-slate-500">Đến ngày
-          <input type="date" className="input mt-1" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
-        </label>
-        {hasFilter ? <button onClick={clearFilters} className="btn-secondary text-sm justify-center">Xóa bộ lọc</button> : <div className="hidden lg:block" />}
+      <div className="card mb-5 p-3 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <input className="input flex-1 min-w-[220px] !min-h-[40px] !py-1.5" type="search" placeholder="Tìm theo tên..." aria-label="Tìm hoạt động" value={search} onChange={e => setSearch(e.target.value)} />
+          <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo mục" value={category} onChange={e => setCategory(e.target.value)}>
+            <option value="">Tất cả loại</option>
+            {categories.map(c => <option key={c}>{c}</option>)}
+          </select>
+          <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">Tất cả trạng thái</option>
+            {['Nháp', 'Đang mở', 'Đóng đăng ký', 'Đã kết thúc', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}
+          </select>
+          <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
+            <option value="">Tất cả học kỳ</option>
+            {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
+          </select>
+          <button type="button" onClick={() => setShowDates(v => !v)} aria-expanded={showDates} className={`btn-secondary !min-h-[40px] !py-1.5 text-sm gap-1.5 ${(from || to) ? '!border-blue-600 !text-blue-700' : ''}`}>
+            Ngày{(from || to) ? ' •' : ''}
+          </button>
+          {hasFilter && <button onClick={clearFilters} className="btn-secondary !min-h-[40px] !py-1.5 text-sm">Xóa lọc</button>}
+        </div>
+        {showDates && (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+            <label className="flex items-center gap-2">Từ
+              <input type="date" className="input !w-auto !min-h-[36px] !py-1" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
+            </label>
+            <label className="flex items-center gap-2">đến
+              <input type="date" className="input !w-auto !min-h-[36px] !py-1" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
+            </label>
+          </div>
+        )}
       </div>
 
       {loading ? (
