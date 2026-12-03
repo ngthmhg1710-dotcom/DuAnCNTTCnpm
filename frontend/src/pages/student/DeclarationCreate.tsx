@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from 'antd'
+import { has } from '../../lib/text'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { BackLink, PageHeader } from '../../components/ui/PageParts'
@@ -137,7 +138,7 @@ export default function DeclarationCreate() {
             <label htmlFor="declarationcreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Hoạt động <span className="text-red-500">*</span></label>
             <Select id="declarationcreate-f1" showSearch className="w-full" size="large" placeholder="Chọn hoạt động trong danh sách"
               value={form.activityId || undefined} onChange={(v: number) => setForm(f => ({ ...f, activityId: v }))}
-              optionFilterProp="label" notFoundContent="Không có hoạt động nào"
+              filterOption={(input, opt) => has(opt?.label, input)} notFoundContent="Không có hoạt động nào"
               options={[...activities].sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt)).map(a => ({ value: a.id, label: `${a.title} (${fmt(a.startAt)})` }))} />
             {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
             <p className="text-xs text-slate-400 mt-1">Chỉ khai báo được hoạt động đã có trong hệ thống. Thông tin bên dưới tự điền theo hoạt động bạn chọn.</p>

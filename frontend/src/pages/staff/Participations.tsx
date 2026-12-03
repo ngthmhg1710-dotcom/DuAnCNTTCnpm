@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { getActivities, getParticipations, importAttendanceFile, updateParticipationStatus, type Activity, type ParticipationRow } from '../../lib/api'
 import { usePaged } from '../../components/ui/Pagination'
+import SearchSelect from '../../components/ui/SearchSelect'
 import { has } from '../../lib/text'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -88,10 +89,9 @@ export default function StaffParticipations() {
       </div>
 
       <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
-        <select className="select w-full lg:col-span-2" aria-label="Chọn hoạt động" value={activityId} onChange={e => pickActivity(e.target.value)}>
-          <option value="">Tất cả hoạt động</option>
-          {activities.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
-        </select>
+        <div className="lg:col-span-2">
+          <SearchSelect block label="Chọn hoạt động" placeholder="Tất cả hoạt động" value={activityId} onChange={pickActivity} options={activities.map(a => ({ value: String(a.id), label: a.title }))} />
+        </div>
         <input className="input" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
         {(activityId || status || search)
           ? <button onClick={() => { pickActivity(''); setStatus(''); setSearch('') }} className="btn-secondary text-sm justify-center">Xóa bộ lọc</button>
