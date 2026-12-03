@@ -36,11 +36,13 @@ type Pipeline<M = any, Op = any> = {
 export class IntegrationsService {
   constructor(private prisma: PrismaService, private notifications: NotificationsService) {}
 
+  private displayName(name: string) {
+    return name.replace(/Đối tác giả lập/g, 'Hệ thống bên ngoài giả lập');
+  }
+
   // apiKey không bao giờ trả về client
   private safe({ apiKey, ...i }: any) {
-    const name = typeof i.name === 'string'
-      ? i.name.replace(/Đối tác giả lập/g, 'Hệ thống bên ngoài giả lập')
-      : i.name;
+    const name = typeof i.name === 'string' ? this.displayName(i.name) : i.name;
     return { ...i, name, hasKey: !!apiKey };
   }
 
@@ -242,7 +244,7 @@ export class IntegrationsService {
     const i = await this.get(id);
     if (!i.isActive) throw new BadRequestException('Kết nối đang tắt.');
     const { log } = await this.run(i, 'Kéo', () => this.fetchRows(i));
-    return { ...log, integration: i.name };
+    return { ...log, integration: this.displayName(i.name) };
   }
 
   // Đẩy: hệ thống bên ngoài gọi POST /partner/ingest/:dataType kèm x-api-key. Khóa được đối chiếu với các kết nối đã cấu hình.
@@ -331,7 +333,7 @@ export class IntegrationsService {
       orderBy: { id: 'desc' },
       take: 200,
     });
-    return logs.map(({ integration, _count, ...l }) => ({ ...l, integration: integration.name, dataType: integration.dataType, openErrors: _count.errors }));
+    return logs.map(({ integration, _count, ...l }) => ({ ...l, integration: this.displayName(integration.name), dataType: integration.dataType, openErrors: _count.errors }));
   }
 
   async errors(logId: number) {
