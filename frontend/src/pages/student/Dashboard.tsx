@@ -268,8 +268,12 @@ export default function StudentDashboard() {
                     </span>
                     <h3 className="mt-3 text-base font-semibold text-slate-800 leading-snug">{activity.title}</h3>
                     <span className="mt-3 flex flex-col gap-1.5 text-xs text-slate-600">
-                      <span className="flex items-center gap-2"><TeamOutlined aria-hidden="true" /> {activity.registered}/{activity.capacity || '—'} người</span>
-                      <span className="flex items-center gap-2"><EnvironmentOutlined aria-hidden="true" /> {activity.location || 'Chưa cập nhật'}</span>
+                      {activity.online
+                        ? <span className="flex items-center gap-2"><EnvironmentOutlined aria-hidden="true" /> Online · làm qua form</span>
+                        : <>
+                            <span className="flex items-center gap-2"><TeamOutlined aria-hidden="true" /> {activity.registered}/{activity.capacity || '—'} người</span>
+                            <span className="flex items-center gap-2"><EnvironmentOutlined aria-hidden="true" /> {activity.location || 'Chưa cập nhật'}</span>
+                          </>}
                       {activity.points ? <span className="flex items-center gap-2"><TrophyOutlined aria-hidden="true" /> +{activity.points} điểm · {activity.category}</span> : null}
                     </span>
                   </button>
