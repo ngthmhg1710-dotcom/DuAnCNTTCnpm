@@ -1,3 +1,4 @@
+import SearchSelect from '../../components/ui/SearchSelect'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { downloadFile, getStudents, importStudentsFile, type StudentSummary } from '../../lib/api'
@@ -63,14 +64,8 @@ export default function StaffStudents() {
 
       <div className="card mb-5 p-4 flex flex-col sm:flex-row sm:items-center flex-wrap gap-3">
         <input className="input w-full sm:w-auto sm:max-w-[16rem]" placeholder="Tìm theo tên, MSSV..." value={search} onChange={filter(setSearch)} />
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo lớp" value={className} onChange={filter(setClassName)}>
-          <option value="">Tất cả lớp</option>
-          {options('className').map(v => <option key={v}>{v}</option>)}
-        </select>
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo khóa" value={cohort} onChange={filter(setCohort)}>
-          <option value="">Tất cả khóa</option>
-          {options('cohort').map(v => <option key={v}>{v}</option>)}
-        </select>
+        <SearchSelect label="Lọc theo lớp" placeholder="Tất cả lớp" value={className} onChange={v => { setClassName(v); setPage(1) }} options={options('className')} />
+        <SearchSelect label="Lọc theo khóa" placeholder="Tất cả khóa" value={cohort} onChange={v => { setCohort(v); setPage(1) }} options={options('cohort')} width={150} />
         <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={filter(setStatus)}>
           <option value="">Tất cả trạng thái</option>
           {options('status').map(v => <option key={v}>{v}</option>)}

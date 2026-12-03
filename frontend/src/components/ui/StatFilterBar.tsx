@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import SearchSelect from './SearchSelect'
 import { getFilterOptions, type FilterOptions, type StatFilters } from '../../lib/api'
 
 // Ô lọc dùng chung cho Dashboard / Thống kê / Báo cáo. Giá trị lấy từ dữ liệu thật.
@@ -14,14 +15,8 @@ export default function StatFilterBar({ value, onChange, showCategory = true, se
         <option value="">{semesterAllLabel}</option>
         {opt?.semesters.map(s => <option key={s.id} value={s.id}>{s.name}{s.isCurrent ? ' (hiện tại)' : ''}</option>)}
       </select>
-      <select className="select" aria-label="Khóa" value={value.cohort ?? ''} onChange={e => set({ cohort: e.target.value })}>
-        <option value="">Tất cả khóa</option>
-        {opt?.cohorts.map(c => <option key={c} value={c}>{c}</option>)}
-      </select>
-      <select className="select" aria-label="Lớp" value={value.className ?? ''} onChange={e => set({ className: e.target.value })}>
-        <option value="">Tất cả lớp</option>
-        {opt?.classes.map(c => <option key={c} value={c}>{c}</option>)}
-      </select>
+      <SearchSelect label="Khóa" placeholder="Tất cả khóa" value={value.cohort ?? ''} onChange={v => set({ cohort: v })} options={opt?.cohorts ?? []} width={150} />
+      <SearchSelect label="Lớp" placeholder="Tất cả lớp" value={value.className ?? ''} onChange={v => set({ className: v })} options={opt?.classes ?? []} width={170} />
       {showCategory && (
         <select className="select" aria-label="Loại hoạt động" value={value.category ?? ''} onChange={e => set({ category: e.target.value })}>
           <option value="">Tất cả loại hoạt động</option>
