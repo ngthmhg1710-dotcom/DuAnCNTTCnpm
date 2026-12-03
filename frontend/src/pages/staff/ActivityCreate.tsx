@@ -4,6 +4,7 @@ import { Toast } from '../../components/ui/Toast'
 import { createActivity, getActivity, getCategories, updateActivity } from '../../lib/api'
 import { DRL_SECTIONS, DRL_SECTION_MAX, findDrlOption } from '../../data/drl'
 import { DatePicker, Select } from 'antd'
+import { EnvironmentOutlined, GlobalOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
 import { BackLink } from '../../components/ui/PageParts'
@@ -189,25 +190,51 @@ export default function StaffActivityCreate() {
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2">
-            <div className="block text-sm font-medium text-slate-700 mb-1.5">Hình thức hoạt động</div>
-            {([[[false, 'Offline'], [true, 'Online']], [[false, 'Nhập thông tin'], [true, 'Dán nội dung']]] as [boolean, string][][]).map((opts, row) => (
-              <div key={row} className={`inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50 ${row ? 'ml-2' : ''}`} role="group" aria-label={row ? 'Cách nhập' : 'Hình thức hoạt động'}>
-                {opts.map(([v, label]) => {
-                  const on = row ? form.paste === v : form.online === v
-                  return (
-                    <button key={label} type="button" aria-pressed={on} onClick={() => setForm(f => row ? { ...f, paste: v } : { ...f, online: v, paste: v, registrable: !v })}
-                      className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${on ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
-                  )
-                })}
+          <fieldset className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
+            <legend className="px-1 text-sm font-semibold text-slate-700">Hình thức hoạt động</legend>
+
+            {/* Bước 1: Offline hay Online (thẻ lớn, dễ bấm) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Hình thức">
+              {([[false, 'Offline', 'Tổ chức trực tiếp tại địa điểm', <EnvironmentOutlined />], [true, 'Online', 'Làm qua link / biểu mẫu trực tuyến', <GlobalOutlined />]] as const).map(([v, label, hint, icon]) => {
+                const on = form.online === v
+                return (
+                  <button key={label} type="button" role="radio" aria-checked={on}
+                    onClick={() => setForm(f => ({ ...f, online: v, paste: v, registrable: !v }))}
+                    className={`min-h-[56px] flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${on ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500'}`} aria-hidden="true">{icon}</span>
+                    <span className="min-w-0">
+                      <span className={`block text-sm font-semibold ${on ? 'text-blue-800' : 'text-slate-800'}`}>{label}</span>
+                      <span className="block text-xs text-slate-500">{hint}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Bước 2: cách nhập nội dung */}
+            <div>
+              <div className="mb-1.5 text-xs font-medium text-slate-500">Cách nhập</div>
+              <div className="inline-flex w-full sm:w-auto rounded-lg border border-slate-200 bg-white p-1" role="radiogroup" aria-label="Cách nhập">
+                {([[false, 'Nhập thông tin'], [true, 'Dán nội dung']] as const).map(([v, label]) => (
+                  <button key={label} type="button" role="radio" aria-checked={form.paste === v} onClick={() => setForm(f => ({ ...f, paste: v }))}
+                    className={`flex-1 sm:flex-none min-h-[40px] rounded-md px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${form.paste === v ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>{label}</button>
+                ))}
               </div>
-            ))}
-            <label className="flex items-center gap-2 mt-3 text-sm text-slate-700">
-              <input type="checkbox" checked={form.registrable} onChange={e => setForm(f => ({ ...f, registrable: e.target.checked }))} />
-              Cho sinh viên đăng ký tại hệ thống
+              <p className="mt-2 text-xs text-slate-500">
+                {pasted ? 'Chỉ cần dán nội dung bài đăng, chọn tiêu chí và điểm. Tiêu đề lấy từ dòng đầu của nội dung.' : 'Điền đầy đủ tên, địa điểm, thời gian, số lượng và đối tượng.'}
+              </p>
+            </div>
+
+            {/* Đăng ký tại hệ thống: công tắc */}
+            <label className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white px-4 py-3 cursor-pointer">
+              <span>
+                <span className="block text-sm font-medium text-slate-800">Cho sinh viên đăng ký tại hệ thống</span>
+                <span className="block text-xs text-slate-500">{form.registrable ? 'Sinh viên thấy nút Đăng ký trên trang hoạt động.' : 'Chỉ đăng thông tin, ẩn nút Đăng ký.'}</span>
+              </span>
+              <input type="checkbox" role="switch" className="peer sr-only" checked={form.registrable} onChange={e => setForm(f => ({ ...f, registrable: e.target.checked }))} />
+              <span aria-hidden="true" className="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors peer-checked:bg-blue-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
             </label>
-            {pasted && <p className="text-xs text-slate-500 mt-2">Chỉ cần dán nội dung bài đăng và chọn tiêu chí, điểm. Tiêu đề lấy từ dòng đầu của nội dung; sinh viên đọc nội dung và bấm link.</p>}
-          </div>
+          </fieldset>
           {!pasted && <div className="col-span-2">
             <label htmlFor="activitycreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Tên hoạt động <span className="text-red-500">*</span></label>
             <input id="activitycreate-f1" className="input" placeholder="Nhập tên hoạt động" value={form.title} onChange={set('title')} />
