@@ -102,17 +102,21 @@ export default function StaffAttentionStudents() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => setConfirmRemind(true)} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : 'Gửi nhắc nhở'}</button>
-          <button onClick={() => setShowConfig(s => !s)} className="btn-secondary">Ngưỡng cảnh báo</button>
+          <button onClick={() => setShowConfig(s => !s)} aria-expanded={showConfig} className="btn-secondary">Cài đặt</button>
           <button onClick={() => downloadReport('low-participation', filters).catch(() => setToast('Không xuất được Excel.'))} className="btn-secondary">Xuất Excel</button>
         </div>
       </div>
 
-      <div className="rounded-lg bg-blue-50 border border-blue-100 text-blue-800 text-sm px-4 py-2 mb-5">
-        Thông tin chỉ mang tính tham khảo để cán bộ theo dõi, hệ thống không tự quyết định hay thay đổi kết quả rèn luyện của sinh viên.
-      </div>
-
-      {showConfig && config && (
+      {showConfig && (config || auto) && (
         <div className="card p-5 mb-5">
+          {auto && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm pb-4 mb-4 border-b border-slate-100">
+          <label className="flex items-center gap-2 text-slate-700 font-medium"><input type="checkbox" checked={auto.auto} onChange={e => changeAuto({ auto: e.target.checked })} /> Tự động nhắc hằng ngày sinh viên thiếu tiêu chí / có nguy cơ</label>
+          <label className={`flex items-center gap-2 ${emailOn ? 'text-slate-700' : 'text-slate-400'}`}><input type="checkbox" disabled={!emailOn} checked={auto.email && emailOn} onChange={e => changeAuto({ email: e.target.checked })} /> Gửi kèm email{!emailOn && ' (chưa cấu hình email trên server)'}</label>
+          <span className="text-xs text-slate-400">Mỗi sinh viên chỉ được nhắc lại sau 7 ngày. Cũng áp dụng cho nút "Gửi nhắc nhở" ở trên.</span>
+          </div>
+          )}
+          {config && <>
           <div className="font-semibold text-slate-800 mb-1">Ngưỡng cảnh báo</div>
           <p className="text-xs text-slate-500 mb-4">Đổi ngưỡng rồi bấm Lưu: danh sách và báo cáo được tính lại ngay theo ngưỡng mới.</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -128,27 +132,20 @@ export default function StaffAttentionStudents() {
             <button onClick={resetConfig} className="btn-secondary">Hoàn tác</button>
             <button onClick={saveConfig} className="btn-primary">Lưu ngưỡng</button>
           </div>
+          </>}
         </div>
       )}
 
-      {auto && (
-        <div className="card p-4 mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <label className="flex items-center gap-2 text-slate-700 font-medium"><input type="checkbox" checked={auto.auto} onChange={e => changeAuto({ auto: e.target.checked })} /> Tự động nhắc hằng ngày sinh viên thiếu tiêu chí / có nguy cơ</label>
-          <label className={`flex items-center gap-2 ${emailOn ? 'text-slate-700' : 'text-slate-400'}`}><input type="checkbox" disabled={!emailOn} checked={auto.email && emailOn} onChange={e => changeAuto({ email: e.target.checked })} /> Gửi kèm email{!emailOn && ' (chưa cấu hình email trên server)'}</label>
-          <span className="text-xs text-slate-400">Mỗi sinh viên chỉ được nhắc lại sau 7 ngày. Cũng áp dụng cho nút "Gửi nhắc nhở" ở trên.</span>
+      <StatFilterBar value={filters} onChange={setFilters} showCategory={false} semesterAllLabel="Học kỳ hiện tại">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo lý do">
+          <button onClick={() => setFlag('')} className={`chip${flag === '' ? ' active' : ''}`}>Tất cả</button>
+          {data?.summary?.map(s => (
+            <button key={s.code} onClick={() => setFlag(s.code === flag ? '' : s.code)} className={`chip${flag === s.code ? ' active' : ''}`}>
+              {s.label} ({s.count})
+            </button>
+          ))}
         </div>
-      )}
-
-      <StatFilterBar value={filters} onChange={setFilters} showCategory={false} semesterAllLabel="Học kỳ hiện tại" />
-
-      <div className="flex flex-wrap gap-2 mb-4">
-        <button onClick={() => setFlag('')} className={`chip${flag === '' ? ' active' : ''}`}>Tất cả</button>
-        {data?.summary?.map(s => (
-          <button key={s.code} onClick={() => setFlag(s.code === flag ? '' : s.code)} className={`chip${flag === s.code ? ' active' : ''}`}>
-            {s.label} ({s.count})
-          </button>
-        ))}
-      </div>
+      </StatFilterBar>
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
@@ -201,7 +198,7 @@ export default function StaffAttentionStudents() {
           </table>
         </div>
       </div>
-      <p className="text-xs text-slate-400 mt-3">Mức ưu tiên theo số cờ: 3 cờ trở lên là Cao, 2 cờ là Trung bình, 1 cờ là Thấp. Điểm ước tính tính từ hoạt động đã điểm danh trong học kỳ, chỉ để tham khảo.</p>
+      <p className="text-xs text-slate-400 mt-3">Thông tin chỉ để cán bộ tham khảo, hệ thống không tự quyết định hay thay đổi kết quả rèn luyện. Mức ưu tiên theo số cờ: 3 cờ trở lên là Cao, 2 cờ là Trung bình, 1 cờ là Thấp. Điểm ước tính tính từ hoạt động đã điểm danh trong học kỳ, chỉ để tham khảo.</p>
       {confirmRemind && (
         <Modal title="Gửi nhắc nhở" onClose={() => setConfirmRemind(false)}>
           <p className="text-sm text-slate-600">Gửi nhắc nhở tới sinh viên đang thiếu nhóm tiêu chí hoặc có nguy cơ không đạt mục tiêu? Mỗi sinh viên chỉ được nhắc lại sau 7 ngày.</p>

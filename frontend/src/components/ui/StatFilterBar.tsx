@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { getFilterOptions, type FilterOptions, type StatFilters } from '../../lib/api'
 
 // Ô lọc dùng chung cho Dashboard / Thống kê / Báo cáo. Giá trị lấy từ dữ liệu thật.
-export default function StatFilterBar({ value, onChange, showCategory = true, semesterAllLabel = 'Tất cả học kỳ' }: { value: StatFilters; onChange: (f: StatFilters) => void; showCategory?: boolean; semesterAllLabel?: string }) {
+export default function StatFilterBar({ value, onChange, showCategory = true, semesterAllLabel = 'Tất cả học kỳ', children }: { children?: ReactNode; value: StatFilters; onChange: (f: StatFilters) => void; showCategory?: boolean; semesterAllLabel?: string }) {
   const [opt, setOpt] = useState<FilterOptions | null>(null)
   useEffect(() => { getFilterOptions().then(setOpt).catch(() => setOpt({ semesters: [], classes: [], cohorts: [], categories: [] })) }, [])
   const set = (patch: StatFilters) => onChange({ ...value, ...patch })
@@ -29,6 +29,7 @@ export default function StatFilterBar({ value, onChange, showCategory = true, se
         </select>
       )}
       {!empty && <button onClick={() => onChange({})} className="btn-secondary text-xs py-1 px-3">Xóa lọc</button>}
+      {children && <div className="w-full border-t border-slate-100 pt-3">{children}</div>}
     </div>
   )
 }
