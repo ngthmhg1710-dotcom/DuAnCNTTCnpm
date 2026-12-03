@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarOutlined, CheckCircleOutlined, EnvironmentOutlined, SearchOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, CalendarOutlined, CheckCircleOutlined, EnvironmentOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { getActivities, getSemesters, getStudentRegistrations, semesterOf, type Activity, type Semester } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 import { Pagination } from '../../components/ui/Pagination'
@@ -54,6 +54,7 @@ export default function StudentActivities() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [showDates, setShowDates] = useState(false)
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
 
   useEffect(() => {
     getSemesters().then(list => {
@@ -102,6 +103,14 @@ export default function StudentActivities() {
             {label}<span className={`text-xs px-1.5 py-0.5 rounded-full ${filterStatus === v ? 'bg-white/25' : 'bg-slate-100 text-slate-500'}`}>{n}</span>
           </button>
         ))}
+        <div className="ml-auto shrink-0 flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80" role="group" aria-label="Kiểu hiển thị">
+          {([['grid', 'Dạng thẻ', <AppstoreOutlined />], ['list', 'Danh sách', <UnorderedListOutlined />]] as const).map(([v, label, icon]) => (
+            <button key={v} type="button" aria-pressed={viewMode === v} onClick={() => setViewMode(v)} title={label}
+              className={`min-h-[36px] px-3 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${CLICKABLE} ${viewMode === v ? 'bg-blue-600 !text-white' : 'text-slate-600 hover:text-slate-900'}`}>
+              {icon}<span className="hidden sm:inline">{label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Bộ lọc */}
@@ -151,7 +160,56 @@ export default function StudentActivities() {
         <div className="card"><EmptyState text={hasFilter ? 'Không có hoạt động nào phù hợp bộ lọc.' : 'Chưa có hoạt động nào.'} actionLabel={hasFilter ? 'Xóa bộ lọc' : undefined} onAction={hasFilter ? clearFilters : undefined} /></div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-4">
+          {viewMode === 'list' && (
+            <div className="card overflow-hidden mb-4">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-sm">
+                  <thead>
+                    <tr className="table-header">
+                      <th className="text-left px-4 py-3">Hoạt động</th>
+                      <th className="text-left px-4 py-3">Điểm</th>
+                      <th className="text-left px-4 py-3">Thời gian</th>
+                      <th className="text-left px-4 py-3">Chỗ</th>
+                      <th className="text-left px-4 py-3">Trạng thái</th>
+                      <th className="px-4 py-3"><span className="sr-only">Thao tác</span></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {shown.map(a => {
+                      const drl = drlPointsLabel(a.points, a.category, a.ruleCode)
+                      const myStatus = mine.get(a.id)
+                      const left = a.capacity ? a.capacity - a.registered : null
+                      return (
+                        <tr key={a.id} className="table-row">
+                          <td className="px-4 py-3 whitespace-normal min-w-[260px]">
+                            <div className="flex items-center gap-3">
+                              {a.imageUrl
+                                ? <img src={a.imageUrl} alt="" loading="lazy" className="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-200" />
+                                : <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-sky-400 shrink-0" aria-hidden="true" />}
+                              <div className="min-w-0">
+                                <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`text-left font-semibold text-slate-800 hover:text-blue-700 line-clamp-2 ${CLICKABLE}`} title={a.title}>{a.title}</button>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                                  <span className={`font-semibold ${a.online ? 'text-blue-700' : 'text-slate-600'}`}>{a.online ? 'Online' : 'Offline'}</span>
+                                  <span aria-hidden="true">·</span><span className="truncate max-w-[200px]" title={a.category}>{a.category}</span>
+                                  {myStatus && <span className="font-semibold text-emerald-700">· {myStatus === 'Đã tham gia' ? 'Bạn đã tham gia' : 'Bạn đã đăng ký'}</span>}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-emerald-700 font-semibold whitespace-nowrap">{drl ? `+${drl.points}` : '—'}</td>
+                          <td className="px-4 py-3 text-slate-600 text-xs whitespace-nowrap">{fmtTime(a.startAt)}{a.endAt ? <><br />→ {fmtTime(a.endAt)}</> : ''}</td>
+                          <td className="px-4 py-3 text-slate-600 text-xs whitespace-nowrap">{a.registrable === false ? '—' : a.capacity ? (left! <= 0 ? 'Đã đủ chỗ' : `${a.registered}/${a.capacity}`) : `${a.registered} người`}</td>
+                          <td className="px-4 py-3">{statusBadge(a.status)}</td>
+                          <td className="px-4 py-3 text-right"><button onClick={() => navigate(`/student/activities/${a.id}`)} className="btn-secondary text-xs py-1 whitespace-nowrap">Xem</button></td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          <div className={`${viewMode === 'list' ? 'hidden' : 'grid'} grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-4`}>
             {shown.map(a => {
               const drl = drlPointsLabel(a.points, a.category, a.ruleCode)
               const myStatus = mine.get(a.id)

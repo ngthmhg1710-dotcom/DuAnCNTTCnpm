@@ -1,3 +1,4 @@
+import { AppstoreOutlined, CalendarOutlined, TeamOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import IconButton from '../../components/ui/IconButton'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -33,6 +34,7 @@ export default function StaffActivities() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [showDates, setShowDates] = useState(false)
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list')
   const [pending, setPending] = useState<{ id: number; action: Action } | null>(null)
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
@@ -118,7 +120,17 @@ export default function StaffActivities() {
           <h1 className="text-2xl font-bold text-slate-800">Quản lý hoạt động</h1>
           <p className="text-slate-500 text-sm mt-1">{hasFilter ? `${filtered.length}/${activities.length}` : activities.length} hoạt động</p>
         </div>
-        <button onClick={() => navigate('/staff/activities/create')} className="btn-primary self-start sm:self-auto">+ Tạo hoạt động</button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80" role="group" aria-label="Kiểu hiển thị">
+            {([['list', 'Danh sách', <UnorderedListOutlined />], ['grid', 'Dạng thẻ', <AppstoreOutlined />]] as const).map(([v, label, icon]) => (
+              <button key={v} type="button" aria-pressed={viewMode === v} onClick={() => setViewMode(v)} title={label}
+                className={`min-h-[36px] px-3 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${viewMode === v ? 'bg-blue-600 !text-white' : 'text-slate-600 hover:text-slate-900'}`}>
+                {icon}<span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => navigate('/staff/activities/create')} className="btn-primary">+ Tạo hoạt động</button>
+        </div>
       </div>
 
       <div className="card mb-5 p-3 space-y-3">
@@ -157,8 +169,42 @@ export default function StaffActivities() {
         <div className="card p-8 text-center text-slate-400 text-sm">Đang tải...</div>
       ) : (
         <>
+          {/* Dạng thẻ: ảnh bìa như trang sinh viên */}
+          {viewMode === 'grid' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-4">
+              {pageRows.map(a => (
+                <article key={a.id} className="card overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+                  <div className={`relative shrink-0 ${a.imageUrl ? 'h-40 bg-slate-100' : 'h-24 bg-gradient-to-br from-blue-500 to-sky-400'}`}>
+                    {a.imageUrl && <img src={a.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                    <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+                      <span className="min-w-0 flex items-center gap-1.5">
+                        <span className="min-w-0 truncate text-xs font-semibold px-2.5 py-1 rounded-full bg-white/90 text-slate-700 shadow-sm" title={a.category}>{a.category}</span>
+                        <span className={`shrink-0 text-xs font-semibold px-2 py-1 rounded-full shadow-sm ${a.online ? 'bg-blue-600 text-white' : 'bg-slate-800/80 text-white'}`}>{a.online ? 'Online' : 'Offline'}</span>
+                      </span>
+                      <span className="shrink-0 bg-white/95 rounded-full">{statusBadge(a.status)}</span>
+                    </div>
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col gap-3">
+                    <div>
+                      <h3 className="text-base font-bold leading-snug line-clamp-2">
+                        <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="text-left text-slate-800 hover:text-blue-700" title={a.title}>{a.title}</button>
+                      </h3>
+                      {a.unit && <p className="text-xs text-slate-500 mt-1 truncate" title={a.unit}>{a.unit}</p>}
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-slate-600 pt-3 border-t border-slate-100 mt-auto">
+                      <li className="flex gap-2"><CalendarOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span>{new Date(a.startAt).toLocaleDateString('vi-VN')}{a.endAt ? ` → ${new Date(a.endAt).toLocaleDateString('vi-VN')}` : ''}</span></li>
+                      <li className="flex gap-2"><TeamOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span>{a.registered}/{a.capacity ?? '—'} người đăng ký</span></li>
+                    </ul>
+                    <div className="flex flex-wrap gap-2">{buttons(a, true)}</div>
+                  </div>
+                </article>
+              ))}
+              {filtered.length === 0 && <div className="col-span-full card p-8 text-center text-slate-400 text-sm">Không có hoạt động nào</div>}
+            </div>
+          )}
+
           {/* Mobile Card View */}
-          <div className="block md:hidden space-y-3">
+          <div className={`${viewMode === 'grid' ? 'hidden' : 'block md:hidden'} space-y-3`}>
             {pageRows.map(a => (
               <div key={a.id} className="card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
@@ -180,7 +226,7 @@ export default function StaffActivities() {
           </div>
 
           {/* Desktop Table View */}
-          <div className="hidden md:block card overflow-hidden">
+          <div className={`${viewMode === 'grid' ? 'hidden' : 'hidden md:block'} card overflow-hidden`}>
             <div className="table-responsive-wrapper">
               <table className="w-full min-w-[900px] text-sm">
                 <thead>
