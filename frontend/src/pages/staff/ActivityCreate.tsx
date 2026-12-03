@@ -187,12 +187,17 @@ export default function StaffActivityCreate() {
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
             <div className="block text-sm font-medium text-slate-700 mb-1.5">Hình thức hoạt động</div>
-            <div className="inline-flex flex-wrap rounded-lg border border-slate-200 p-1 bg-slate-50" role="group" aria-label="Hình thức hoạt động">
-              {([[false, false, 'Offline · nhập thông tin'], [false, true, 'Offline · dán nội dung'], [true, true, 'Online · dán nội dung']] as const).map(([on, paste, label]) => (
-                <button key={label} type="button" aria-pressed={form.online === on && pasted === paste} onClick={() => setForm(f => ({ ...f, online: on, paste }))}
-                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${form.online === on && pasted === paste ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
-              ))}
-            </div>
+            {([[[false, 'Offline'], [true, 'Online']], ...(form.online ? [] : [[[false, 'Nhập thông tin'], [true, 'Dán nội dung']]])] as [boolean, string][][]).map((opts, row) => (
+              <div key={row} className={`inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50 ${row ? 'ml-2' : ''}`} role="group" aria-label={row ? 'Cách nhập' : 'Hình thức hoạt động'}>
+                {opts.map(([v, label]) => {
+                  const on = row ? form.paste === v : form.online === v
+                  return (
+                    <button key={label} type="button" aria-pressed={on} onClick={() => setForm(f => row ? { ...f, paste: v } : { ...f, online: v, paste: v })}
+                      className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${on ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
+                  )
+                })}
+              </div>
+            ))}
             <label className="flex items-center gap-2 mt-3 text-sm text-slate-700">
               <input type="checkbox" checked={form.registrable} onChange={e => setForm(f => ({ ...f, registrable: e.target.checked }))} />
               Cho sinh viên đăng ký tại hệ thống
