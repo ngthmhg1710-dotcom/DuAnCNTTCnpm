@@ -45,7 +45,7 @@ export default function StaffActivityCreate() {
   const isEdit = !!id
   const [toast, setToast] = useState('')
   const [loading, setLoading] = useState(isEdit)
-  const [form, setForm] = useState({ online: false, registrable: true, title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
+  const [form, setForm] = useState({ online: false, paste: false, registrable: true, title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
   // Lớp do admin nhập ở Admin → Danh mục. Khóa tự tính: MSSV 5xx → K(2000+xx-1996), nên liệt kê các khóa đang học quanh năm nay.
   const [classOptions, setClassOptions] = useState<string[]>([])
   const thisK = new Date().getFullYear() - 1996
@@ -53,6 +53,7 @@ export default function StaffActivityCreate() {
   useEffect(() => {
     getCategories('CLASS').then(list => setClassOptions(list.map(c => c.name))).catch(() => {})
   }, [])
+  const pasted = form.online || form.paste // dán nội dung: không có ô ngày/địa điểm/số lượng
   const section = DRL_SECTIONS.find(s => s.name === form.category)
   const rule = findDrlOption(form.ruleCode)
 
@@ -68,6 +69,7 @@ export default function StaffActivityCreate() {
     getActivity(id).then(a => {
       setForm({
         online: !!a.online,
+        paste: !a.location && !a.endAt, // offline dán nội dung = không có địa điểm/giờ kết thúc
         registrable: a.registrable !== false,
         title: a.title,
         category: a.category,
@@ -117,7 +119,7 @@ export default function StaffActivityCreate() {
   }
 
   const handleSave = async (publish: boolean) => {
-    const on = form.online ? parseOnline(form.description) : null
+    const on = pasted ? parseOnline(form.description) : null
     const title = on ? on.title : form.title.trim()
     // Online không có ô ngày: lấy thời điểm đăng (giữ nguyên khi sửa).
     const startAt = on ? form.startAt || dayjs().format(LOCAL) : form.startAt
@@ -149,15 +151,15 @@ export default function StaffActivityCreate() {
         ruleCode: form.ruleCode,
         points: form.points,
         unit: on ? undefined : form.unit.trim() || undefined,
-        location: form.online ? undefined : form.location.trim() || undefined,
+        location: pasted ? undefined : form.location.trim() || undefined,
         description: form.description.trim() || undefined,
         imageUrl: form.imageUrl.trim(), // '' = không có ảnh / xóa ảnh cũ
         targetClasses: form.targetClasses, // [] = mọi lớp
         targetCohorts: form.targetCohorts, // [] = mọi khóa
         startAt: parseIso(startAt)!,
         endAt: on ? undefined : parseIso(form.endAt),
-        capacity: !form.online && form.capacity ? Number(form.capacity) : undefined,
-        remindBeforeHours: !form.online && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
+        capacity: !pasted && form.capacity ? Number(form.capacity) : undefined,
+        remindBeforeHours: !pasted && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
         remindEmail: form.remindEmail,
         remindMessage: form.remindMessage.trim(),
         published: publish,
@@ -185,19 +187,19 @@ export default function StaffActivityCreate() {
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
             <div className="block text-sm font-medium text-slate-700 mb-1.5">Hình thức hoạt động</div>
-            <div className="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50" role="group" aria-label="Hình thức hoạt động">
-              {([[false, 'Offline'], [true, 'Online (dán nội dung có link)']] as const).map(([v, label]) => (
-                <button key={label} type="button" aria-pressed={form.online === v} onClick={() => setForm(f => ({ ...f, online: v }))}
-                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${form.online === v ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
+            <div className="inline-flex flex-wrap rounded-lg border border-slate-200 p-1 bg-slate-50" role="group" aria-label="Hình thức hoạt động">
+              {([[false, false, 'Offline · nhập thông tin'], [false, true, 'Offline · dán nội dung'], [true, true, 'Online · dán nội dung']] as const).map(([on, paste, label]) => (
+                <button key={label} type="button" aria-pressed={form.online === on && pasted === paste} onClick={() => setForm(f => ({ ...f, online: on, paste }))}
+                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${form.online === on && pasted === paste ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
               ))}
             </div>
             <label className="flex items-center gap-2 mt-3 text-sm text-slate-700">
               <input type="checkbox" checked={form.registrable} onChange={e => setForm(f => ({ ...f, registrable: e.target.checked }))} />
               Cho sinh viên đăng ký tại hệ thống
             </label>
-            {form.online && <p className="text-xs text-slate-500 mt-2">Hoạt động online: chỉ cần dán nội dung bài đăng và chọn tiêu chí, điểm. Tiêu đề lấy từ dòng đầu của nội dung; sinh viên đọc nội dung và bấm link.</p>}
+            {pasted && <p className="text-xs text-slate-500 mt-2">Chỉ cần dán nội dung bài đăng và chọn tiêu chí, điểm. Tiêu đề lấy từ dòng đầu của nội dung; sinh viên đọc nội dung và bấm link.</p>}
           </div>
-          {!form.online && <div className="col-span-2">
+          {!pasted && <div className="col-span-2">
             <label htmlFor="activitycreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Tên hoạt động <span className="text-red-500">*</span></label>
             <input id="activitycreate-f1" className="input" placeholder="Nhập tên hoạt động" value={form.title} onChange={set('title')} />
           </div>}
@@ -236,7 +238,7 @@ export default function StaffActivityCreate() {
               </div>
             )}
           </div>
-          {!form.online && <div className="col-span-2">
+          {!pasted && <div className="col-span-2">
             <label htmlFor="activitycreate-f3" className="block text-sm font-medium text-slate-700 mb-1.5">Đơn vị tổ chức</label>
             <input id="activitycreate-f3" className="input" placeholder="Tên đơn vị / CLB" value={form.unit} onChange={set('unit')} />
           </div>}
@@ -290,7 +292,7 @@ export default function StaffActivityCreate() {
             )}
           </div>
 
-          {!form.online && <>
+          {!pasted && <>
           <div>
             <label htmlFor="activitycreate-f4" className="block text-sm font-medium text-slate-700 mb-1.5">Số lượng tối đa</label>
             <input id="activitycreate-f4" type="number" min={1} className="input" placeholder="Để trống nếu không giới hạn" value={form.capacity} onChange={set('capacity')} />
@@ -313,7 +315,7 @@ export default function StaffActivityCreate() {
               {!classOptions.length && ' Chưa có lớp nào: nhờ admin thêm ở Admin → Danh mục → Lớp.'}
             </p>
           </div>
-          {!form.online && <div>
+          {!pasted && <div>
             <label htmlFor="activitycreate-f5" className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>
             <input id="activitycreate-f5" className="input" placeholder="Địa điểm tổ chức" value={form.location} onChange={set('location')} />
           </div>}
@@ -332,10 +334,10 @@ export default function StaffActivityCreate() {
           </div>
           </>}
           <div className="col-span-2">
-            <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{form.online ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
-            <textarea id="activitycreate-f8" className={form.online ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && form.online) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={form.online ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
+            <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{pasted ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
+            <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
           </div>
-          {!form.online && <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+          {!pasted && <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
             <div className="font-medium text-slate-800 text-sm">🔔 Tự động nhắc sinh viên đã đăng ký</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
