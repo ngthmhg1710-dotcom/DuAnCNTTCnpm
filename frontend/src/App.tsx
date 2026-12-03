@@ -3,7 +3,6 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 
 // Auth
 const Login = lazy(() => import('./pages/auth/Login'))
-const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
 
 // Layouts
 import StudentLayout from './components/layouts/StudentLayout'
@@ -74,7 +73,6 @@ export default function App() {
       <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
 
       {/* Student */}
       <Route path="/student" element={

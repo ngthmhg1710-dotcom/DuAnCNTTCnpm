@@ -201,9 +201,8 @@ export default function Login() {
               </div>
 
               <div>
-                <div className="flex justify-between items-center mb-1">
+                <div className="mb-1">
                   <label className="block text-xs font-semibold text-slate-700">Mật khẩu</label>
-                  <a href="/forgot-password" className="text-xs text-blue-600 hover:underline font-medium">Quên mật khẩu?</a>
                 </div>
                 <Input.Password
                   size="large"
