@@ -13,6 +13,7 @@ export default function StaffVerificationDetail() {
   const [v, setV] = useState<DeclarationRow | null>(null)
   const [modal, setModal] = useState<'reject' | 'supplement' | 'approve' | null>(null)
   const [reason, setReason] = useState('')
+  const [points, setPoints] = useState(5)
   const [toast, setToast] = useState('')
 
   const load = () => { if (code) getDeclaration(code).then(setV) }
@@ -21,7 +22,7 @@ export default function StaffVerificationDetail() {
   if (!v) return <div className="page-container"><div className="card p-8 text-center text-slate-400 text-sm">Đang tải...</div></div>
 
   const handleAction = async (action: 'receive' | 'approve' | 'reject' | 'supplement', message: string) => {
-    await reviewDeclaration(code!, action, reason || undefined)
+    await reviewDeclaration(code!, action, reason || undefined, action === 'approve' && v.external ? points : undefined)
     setModal(null)
     setToast(message)
     setReason('')
@@ -120,6 +121,13 @@ export default function StaffVerificationDetail() {
       {modal === 'approve' && (
         <Modal title="Xác nhận xác minh & chấp nhận" onClose={() => setModal(null)}>
           <p className="text-slate-600 text-sm mb-4">Bạn xác nhận khai báo của sinh viên <strong>{v.student}</strong> là hợp lệ và chấp nhận?</p>
+          {v.external && (
+            <div className="mb-4">
+              <label htmlFor="approve-points" className="block text-sm font-medium text-slate-700 mb-1.5">Điểm cộng cho hoạt động ngoài Khoa</label>
+              <input id="approve-points" type="number" min={0} max={20} className="input w-28" value={points} onChange={e => setPoints(Math.max(0, Math.min(20, Math.round(Number(e.target.value) || 0))))} />
+              <p className="text-xs text-slate-500 mt-1">Từ 0 đến 20. Điểm được cộng vào tiêu chí cùng nhóm với loại hoạt động ({v.type || 'Khác'}), tối đa theo điểm của tiêu chí.</p>
+            </div>
+          )}
           <div className="flex gap-3 justify-end">
             <button onClick={() => setModal(null)} className="btn-secondary">Hủy</button>
             <button onClick={() => handleAction('approve', 'Đã xác minh và chấp nhận!')} className="btn-primary">Xác nhận chấp nhận</button>

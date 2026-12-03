@@ -220,6 +220,12 @@ export class DeclarationsService {
       });
     }
 
+    // Khai báo ngoài Khoa: lưu điểm cán bộ nhập (mặc định 5) vào chi tiết khai báo để tính vào tiến độ tiêu chí.
+    const info = (declaration.details ?? {}) as any;
+    if (dto.action === 'approve' && info.external) {
+      await this.prisma.declaration.update({ where: { code }, data: { details: { ...info, points: dto.points ?? info.points ?? 5 } } });
+    }
+
     const notice: Record<string, [string, string]> = {
       approve: ['Xác minh', `Khai báo ${code} đã được xác minh.`],
       reject: ['Xác minh', `Khai báo ${code} bị từ chối: ${dto.note}`],

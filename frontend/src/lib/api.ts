@@ -518,8 +518,8 @@ export async function getDeclaration(code: string): Promise<DeclarationRow> {
   throw new Error(`Không tìm thấy khai báo với mã: ${code}`);
 }
 
-export async function reviewDeclaration(code: string, action: 'receive' | 'approve' | 'reject' | 'supplement', note?: string) {
-  const { data } = await api.patch<DeclarationRow>(`/declarations/${code}`, { action, note });
+export async function reviewDeclaration(code: string, action: 'receive' | 'approve' | 'reject' | 'supplement', note?: string, points?: number) {
+  const { data } = await api.patch<DeclarationRow>(`/declarations/${code}`, { action, note, points });
   return data;
 }
 

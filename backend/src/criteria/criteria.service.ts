@@ -127,10 +127,10 @@ export class CriteriaService {
         missing: Math.max(c.requirement - current, 0),
         pct: Math.min(Math.round((current / c.requirement) * 100), 100),
         points: c.points,
-        earned: this.earned(c.points, done.map((p) => p.activity.points)),
+        earned: this.earned(c.points, [...done.map((p) => p.activity.points), ...ext.map(({ info }) => Number(info.points) || 0)]),
         done: [
           ...done.map((p) => ({ name: p.activity.title, date: p.activity.startAt, points: p.activity.points, status: 'Đã xác minh' })),
-          ...ext.map(({ d, info }) => ({ name: d.activityName, date: new Date(info.startDate), points: 0, status: 'Đã xác minh' })),
+          ...ext.map(({ d, info }) => ({ name: d.activityName, date: new Date(info.startDate), points: Number(info.points) || 0, status: 'Đã xác minh' })),
         ],
       };
     });
