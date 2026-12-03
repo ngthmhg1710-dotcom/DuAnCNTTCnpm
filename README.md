@@ -55,7 +55,7 @@ Menu: Tổng quan, Sinh viên, Hoạt động, Tham gia, Xác minh, Tiêu chí, 
 2. **Điểm danh** (Tham gia): chọn hoạt động, đổi trạng thái từng sinh viên sang Đã tham gia hoặc Vắng, hoặc import danh sách MSSV từ file CSV. Chỉ điểm danh được khi hoạt động đã bắt đầu.
 3. **Xác minh** (Xác minh): mở khai báo, kiểm tra minh chứng rồi chọn Xác minh, Yêu cầu bổ sung (kèm lý do) hoặc Từ chối (kèm lý do). Sinh viên nhận thông báo.
 4. **Tiêu chí:** cấu hình tiêu chí theo học kỳ (số hoạt động cần tham gia, điểm tối đa) và xem điểm ước tính của từng sinh viên.
-5. **Thống kê, Báo cáo, Cần chú ý:** biểu đồ và 5 báo cáo, lọc theo học kỳ, khóa, lớp, loại hoạt động; xuất Excel hoặc In / Lưu PDF. "Cần chú ý" liệt kê sinh viên tham gia thấp, có thể gửi nhắc nhở. Nhắc nhở tự động xem `docs/EMAIL_VA_TU_DONG.md`.
+5. **Thống kê, Báo cáo, Cần chú ý:** biểu đồ và 5 báo cáo, lọc theo học kỳ, khóa, lớp, loại hoạt động; xuất Excel hoặc In / Lưu PDF. "Cần chú ý" liệt kê sinh viên tham gia thấp, có thể gửi nhắc nhở. Nhắc nhở tự động xem [docs/operations/EMAIL_VA_TU_DONG.md](docs/operations/EMAIL_VA_TU_DONG.md).
 
 ### Quản trị
 Menu: Tài khoản, Vai trò & Quyền, Học kỳ, Danh mục, Tích hợp API, Đồng bộ, Thông báo, Audit Log.

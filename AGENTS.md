@@ -9,7 +9,7 @@ Monorepo: React + Vite + Tailwind frontend, NestJS + Prisma backend.
   - `src/App.tsx` - routes (`react-router-dom`)
   - `src/pages/{auth,admin,staff,student}/` - pages per role
   - `src/components/layouts/` - Admin/Staff/Student layouts; `src/components/ui/` - shared UI
-  - `src/lib/api.ts` - API client; `src/data/mock.ts` - mock data still used by some pages
+  - `src/lib/api.ts` - API client; `src/data/drl.ts` - dữ liệu quy chế điểm rèn luyện
   - `src/assets/` - images imported in code; `public/` - static files (`/logo.png`)
   - `.figma/make/` - Figma Make config, required by `vite.config.ts` (do not delete)
 - `backend/` - NestJS API, one folder per module in `src/`; `prisma/` has schema and seed

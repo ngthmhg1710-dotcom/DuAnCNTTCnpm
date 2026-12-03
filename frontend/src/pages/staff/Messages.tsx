@@ -114,7 +114,7 @@ export default function StaffMessages() {
   const emailReady = !!status?.emailProvider
   const sendEmail = email && emailReady
   const providerNote = !emailReady
-    ? 'Chưa cấu hình email trên server (xem docs/EMAIL_VA_TU_DONG.md)'
+    ? 'Chưa cấu hình email trên server (xem docs/operations/EMAIL_VA_TU_DONG.md)'
     : status!.emailProvider === 'apps-script'
       ? `Gửi từ ${status?.emailFrom ?? 'tài khoản Google đã liên kết'}. Thư vào hàng đợi và được gửi trong khoảng 1 phút.`
       : `Gửi bằng ${PROVIDER_LABEL[status!.emailProvider!]}${status?.emailFrom && status.emailProvider !== 'dry-run' ? ` (${status.emailFrom})` : ''}`

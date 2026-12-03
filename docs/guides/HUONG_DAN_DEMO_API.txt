@@ -1,0 +1,306 @@
+HUONG DAN DEMO CHUC NANG TICH HOP API
+HE THONG QUAN LY HOAT DONG SINH VIEN
+
+==================================================
+1. Chuan bi tai khoan va ket noi
+==================================================
+
+- Dang nhap trang web bang tai khoan Admin.
+- Tai khoan demo: admin.it
+- Mat khau: Tdtu@12345
+- Vao menu: Tich hop API
+
+Demo nhanh voi API mock co san:
+
+- Ten: Hệ thống Đoàn khoa - Hoạt động
+- Base URL: https://student-activity-api-w982.onrender.com/api/mock/partner
+- Loai du lieu: Hoạt động
+- Kieu xac thuc: API_KEY
+- API key: mock-partner-key
+- Trang thai: Hoat dong
+
+Bam Luu. Sau do bam Test va Sync Now.
+
+Luuy: API key trong mock và API key trong ket noi phai giong nhau.
+
+
+==================================================
+2. Trinh bay luong he thong
+==================================================
+
+Giai thich khi demo:
+
+1. He thong ben ngoai chiu trach nhiem cung cap du lieu.
+2. Admin tao mot ket noi va noi cho he thong biết Base URL, loai du lieu va API key.
+3. He thong website goi endpoint cua he thong ben ngoai de lay du lieu.
+4. Du lieu duoc kiem tra tung dong theo MSSV, ma hoat dong, ngay gio va trang thai.
+5. Dong hop le duoc ghi vao PostgreSQL.
+6. Dong loi duoc luu rieng trong phan Dong bo du lieu.
+7. Admin hoac can bo co the xem loi va bam Thu lai.
+
+
+==================================================
+3. Demo du lieu bang nut Sync Now
+==================================================
+
+Buoc 1: Vao Tich hop API.
+
+Buoc 2: Tim ket noi co:
+
+- Ten: Hệ thống Đoàn khoa - Hoạt động
+- Base URL: https://student-activity-api-w982.onrender.com/api/mock/partner
+- Loai du lieu: Hoat dong
+- API key: mock-partner-key
+
+Buoc 3: Bam Test.
+
+Ket qua mong doi:
+
+- Ket noi thanh cong.
+- Hien so luong ban ghi cua API mock.
+
+Buoc 4: Bam Sync Now.
+
+Buoc 5: Vao menu Dong bo du lieu.
+
+Buoc 6: Mo dong dong bo moi nhat de xem:
+
+- Ten ket noi
+- Loai du lieu
+- So ban ghi
+- So ban ghi thanh cong
+- So ban ghi loi
+- Thoi luong
+
+Moi hoat dong lay tu API mock se vao trang He thong o trang thai Nha p.
+Can bo hoac admin can vao Hoat dong, bo sung muc quy che, diem va bam Cong bo.
+
+
+==================================================
+4. Demo mot he thong ben ngoai chu dong gui du lieu
+==================================================
+
+Cach nay mo phong mot he thong ben ngoai gui du lieu vao website.
+
+Trước khi gui, tao ket noi trong Tich hop API:
+
+- Ten: Hệ thống Đoàn khoa - Hoat dong
+- Base URL: https://student-activity-api-w982.onrender.com/api/mock/partner
+- Loai du lieu: Hoat dong
+- Kieu xac thuc: API_KEY
+- API key: demo-doan-khoa-2026
+- Trang thai: Hoat dong
+
+Sau khi luu, API he thong ben ngoai se gui toi endpoint:
+
+POST https://student-activity-api-w982.onrender.com/api/partner/ingest/activities
+
+API key trong header phai la:
+
+x-api-key: demo-doan-khoa-2026
+
+
+==================================================
+5. Gui hoat dong tu he thong ben ngoai
+==================================================
+
+Mo Terminal trong Windows va chay lenh sau. Doi voi curl tren Windows, dung dau ^ de xuong dong.
+
+curl -X POST "https://student-activity-api-w982.onrender.com/api/partner/ingest/activities" ^
+  -H "x-api-key: demo-doan-khoa-2026" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"data\":[{\"externalId\":\"DOAN-DEMO-001\",\"title\":\"Ngay hoi Cong nghe demo\",\"category\":\"Hoc tap & Hoc thuat\",\"unit\":\"Hệ thống Đoàn khoa\",\"location\":\"Hoi truong A\",\"startAt\":\"2026-12-20T08:00:00.000Z\",\"endAt\":\"2026-12-20T11:00:00.000Z\",\"capacity\":100}]}"
+
+Phan tich du lieu gui:
+
+- externalId: ma duy nhat cua hoat dong trong he thong ben ngoai
+- title: ten hoat dong
+- category: loai hoat dong
+- unit: don vi to chuc
+- location: dia diem
+- startAt: gio bat dau
+- endAt: gio ket thuc
+- capacity: suc chua
+
+Neu thanh cong, API tra ve:
+
+- status: Thanh cong
+- records: 1
+- success: 1
+- failed: 0
+
+
+==================================================
+6. Gui du lieu tham gia
+==================================================
+
+Tao ket noi thu hai trong Tich hop API:
+
+- Ten: Hệ thống Đoàn khoa - Tham gia
+- Base URL: https://student-activity-api-w982.onrender.com/api/mock/partner
+- Loai du lieu: Tham gia
+- Kieu xac thuc: API_KEY
+- API key: demo-doan-khoa-2026
+- Trang thai: Hoat dong
+
+Sau do gui du lieu tham gia:
+
+curl -X POST "https://student-activity-api-w982.onrender.com/api/partner/ingest/participations" ^
+  -H "x-api-key: demo-doan-khoa-2026" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"data\":[{\"mssv\":\"52300095\",\"activityExternalId\":\"DOAN-DEMO-001\",\"status\":\"ATTENDED\"}]}"
+
+Trang thai tham gia hop le:
+
+- REGISTERED: Da dang ky
+- ATTENDED: Da tham gia
+- ABSENT: vang
+
+
+==================================================
+7. Demo xu ly loi
+==================================================
+
+Gui dong co MSSV khong ton tai:
+
+curl -X POST "https://student-activity-api-w982.onrender.com/api/partner/ingest/participations" ^
+  -H "x-api-key: demo-doan-khoa-2026" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"data\":[{\"mssv\":\"KHONGCO\",\"activityExternalId\":\"DOAN-DEMO-001\",\"status\":\"ATTENDED\"}]}"
+
+API se tra ve mot lan dong bo co loi.
+
+Sau do:
+
+1. Vao menu Dong bo du lieu.
+2. Bam vao lan dong bo moi nhat.
+3. Xem danh sach ban ghi loi.
+4. Xem ly do loi, vi du: khong tim thay sinh vien.
+5. Them MSSV vao tai khoan sinh vien neu can.
+6. Bam Thu lai mot dong hoac Thu lai tat ca.
+
+Ung dung se chi ghi dong loi rieng, khong lam hong ca lan dong bo.
+
+
+==================================================
+8. Ma loi HTTP can giai thich
+==================================================
+
+- 400: Body sai dinh dang hoac thieu mang "data"
+- 401: Thieu API key hoac API key khong dung
+- 403: API key dung nhung khong duoc cap cho loai du lieu nay
+- 422: Tat ca cac ban ghi trong yeu cau deu bi tu choi
+- 200: Mot so hoac tat ca ban ghi duoc xu ly thanh cong
+
+
+==================================================
+9. Dinh dang du lieu cho tung loai
+==================================================
+
+SINH VIEN
+
+{
+  "data": [
+    {
+      "mssv": "52300095",
+      "name": "Nguyen Duy Minh Dang",
+      "email": "52300095@student.tdtu.edu.vn",
+      "className": "23050301",
+      "major": "Khoa hoc may tinh"
+    }
+  ]
+}
+
+- MSSV bat buoc.
+- Name bat buoc neu MSSV chua co trong he thong.
+- MSSV da ton tai se duoc cap nhat lop va nganh.
+
+
+HOAT DONG
+
+{
+  "data": [
+    {
+      "externalId": "DOAN-001",
+      "title": "Hien mau nhan dao",
+      "category": "Cong dong tinh nguyen",
+      "unit": "Hệ thống Đoàn khoa",
+      "location": "Hoi truong A",
+      "startAt": "2026-12-15T08:00:00.000Z",
+      "endAt": "2026-12-15T11:00:00.000Z",
+      "capacity": 100
+    }
+  ]
+}
+
+- externalId, title va startAt bat buoc.
+- endAt neu co phai sau startAt.
+- capacity phai la so nguyen lon hon 0.
+- Hoat dong moi mac dinh la nha p.
+
+
+THAM GIA
+
+{
+  "data": [
+    {
+      "mssv": "52300095",
+      "activityExternalId": "DOAN-001",
+      "status": "ATTENDED"
+    }
+  ]
+}
+
+- MSSV va activityExternalId bat buoc.
+- activityExternalId phai khop voi externalId cua hoat dong.
+- Trang thai: REGISTERED, ATTENDED hoac ABSENT.
+
+
+KHAI BAO
+
+{
+  "data": [
+    {
+      "code": "KB-2026-003",
+      "status": "VERIFIED",
+      "note": "Da xac minh"
+    }
+  ]
+}
+
+- code bat buoc.
+- Trang thai hop le: PROCESSING, VERIFIED, NEEDS_MORE_INFO, REJECTED.
+- NEEDS_MORE_INFO hoac REJECTED bat buoc co note.
+
+
+==================================================
+10. Cay cau chuyen de trinh bay
+==================================================
+
+1. Mo Tich hop API va giai thich hai chieu dong bo.
+2. Bam Test de chung minh ket noi den he thong ben ngoai.
+3. Bam Sync Now de lay du lieu.
+4. Mo Dong bo du lieu de xem thanh cong va thong ke.
+5. Mo mot lan co loi va giai thich row-level error.
+6. Gui mot ban ghi hop le tu terminal.
+7. Gui mot ban ghi loi va bam Thu lai.
+8. Ket luan luong: Validate -> Mapping -> Business Logic -> Database -> Audit Log -> Thong bao.
+
+
+==================================================
+11. Dia chi nhanh
+==================================================
+
+- Swagger: https://student-activity-api-w982.onrender.com/docs
+- Website: https://student-activity-web.vercel.app
+- API mock sinh vien:
+  https://student-activity-api-w982.onrender.com/api/mock/partner/students
+- API mock hoat dong:
+  https://student-activity-api-w982.onrender.com/api/mock/partner/activities
+- API mock tham gia:
+  https://student-activity-api-w982.onrender.com/api/mock/partner/participations
+- API mock khai bao:
+  https://student-activity-api-w982.onrender.com/api/mock/partner/declarations
+
+
+Ket thuc.
