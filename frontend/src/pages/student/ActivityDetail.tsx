@@ -132,7 +132,7 @@ export default function StudentActivityDetail() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
-          <Section title="Thông tin hoạt động">
+          {!act.online && <Section title="Thông tin hoạt động">
             <DetailList items={[
               ['Đơn vị tổ chức', act.unit ?? 'Chưa xác định'],
               ...(act.online ? [] : [['Địa điểm', act.location ?? 'Chưa xác định'] as [string, string]]),
@@ -141,8 +141,8 @@ export default function StudentActivityDetail() {
               ...(act.online ? [] : [['Số lượng', `${act.registered}/${act.capacity ?? '—'} người`] as [string, string]]),
               ['Đối tượng', audience],
             ]} />
-          </Section>
-          <Section title="Mô tả">
+          </Section>}
+          <Section title={act.online ? 'Nội dung' : 'Mô tả'}>
             <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{act.description ? <Linkify text={act.description} /> : 'Không có mô tả.'}</p>
           </Section>
         </div>

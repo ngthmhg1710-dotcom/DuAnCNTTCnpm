@@ -31,6 +31,14 @@ const shrinkImage = (file: File, max = 1200) =>
     return canvas.toDataURL('image/jpeg', 0.8)
   })
 
+// Online: tiêu đề = dòng đầu của nội dung (bỏ emoji/ký hiệu hai đầu). Không phân loại gì thêm, sinh viên đọc nội dung.
+const clean = (t: string) => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').slice(0, 200)
+function parseOnline(text: string) {
+  const lines = text.split(/\r?\n/).map(l => l.trim())
+  const title = clean(lines.find(Boolean) ?? '')
+  return { title }
+}
+
 export default function StaffActivityCreate() {
   const navigate = useNavigate()
   const { id } = useParams()
@@ -108,15 +116,19 @@ export default function StaffActivityCreate() {
   }
 
   const handleSave = async (publish: boolean) => {
-    if (!form.title.trim() || !form.category || !form.startAt) {
-      setToast('Vui lòng nhập tên hoạt động, mục lớn và ngày bắt đầu.')
+    const on = form.online ? parseOnline(form.description) : null
+    const title = on ? on.title : form.title.trim()
+    // Online không có ô ngày: lấy thời điểm đăng (giữ nguyên khi sửa).
+    const startAt = on ? form.startAt || dayjs().format(LOCAL) : form.startAt
+    if (!title || !form.category || !startAt) {
+      setToast(on ? 'Vui lòng dán nội dung hoạt động và chọn mục lớn.' : 'Vui lòng nhập tên hoạt động, mục lớn và ngày bắt đầu.')
       return
     }
     if (form.capacity && (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1)) {
       setToast('Số lượng tối đa phải là số nguyên lớn hơn 0.')
       return
     }
-    if (form.endAt && new Date(form.endAt) <= new Date(form.startAt)) {
+    if (!on && form.endAt && new Date(form.endAt) <= new Date(form.startAt)) {
       setToast('Thời gian kết thúc phải sau thời gian bắt đầu.')
       return
     }
@@ -131,18 +143,18 @@ export default function StaffActivityCreate() {
     setSaving(true)
     try {
       const payload = {
-        title: form.title.trim(),
+        title,
         category: form.category,
         ruleCode: form.ruleCode,
         points: form.points,
-        unit: form.unit.trim() || undefined,
+        unit: on ? undefined : form.unit.trim() || undefined,
         location: form.online ? undefined : form.location.trim() || undefined,
         description: form.description.trim() || undefined,
         imageUrl: form.imageUrl.trim(), // '' = không có ảnh / xóa ảnh cũ
         targetClasses: form.targetClasses, // [] = mọi lớp
         targetCohorts: form.targetCohorts, // [] = mọi khóa
-        startAt: parseIso(form.startAt)!,
-        endAt: parseIso(form.endAt),
+        startAt: parseIso(startAt)!,
+        endAt: on ? undefined : parseIso(form.endAt),
         capacity: !form.online && form.capacity ? Number(form.capacity) : undefined,
         remindBeforeHours: !form.online && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
         remindEmail: form.remindEmail,
@@ -177,12 +189,12 @@ export default function StaffActivityCreate() {
                   className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${form.online === v ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
               ))}
             </div>
-            {form.online && <p className="text-xs text-slate-500 mt-2">Hoạt động online không có đăng ký trên hệ thống: dán nội dung bài đăng vào ô Nội dung, sinh viên chỉ xem thông tin và bấm vào các link trong đó.</p>}
+            {form.online && <p className="text-xs text-slate-500 mt-2">Hoạt động online không đăng ký trên hệ thống: chỉ cần dán nội dung bài đăng và chọn tiêu chí, điểm. Tiêu đề lấy từ dòng đầu của nội dung; sinh viên đọc nội dung và bấm link.</p>}
           </div>
-          <div className="col-span-2">
+          {!form.online && <div className="col-span-2">
             <label htmlFor="activitycreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Tên hoạt động <span className="text-red-500">*</span></label>
             <input id="activitycreate-f1" className="input" placeholder="Nhập tên hoạt động" value={form.title} onChange={set('title')} />
-          </div>
+          </div>}
           <div className="col-span-2 rounded-lg border border-blue-100 bg-blue-50/40 p-4 space-y-3">
             <div className="text-sm font-semibold text-slate-700">Điểm rèn luyện theo quy chế</div>
             <div>
@@ -218,11 +230,12 @@ export default function StaffActivityCreate() {
               </div>
             )}
           </div>
-          <div className="col-span-2">
+          {!form.online && <div className="col-span-2">
             <label htmlFor="activitycreate-f3" className="block text-sm font-medium text-slate-700 mb-1.5">Đơn vị tổ chức</label>
             <input id="activitycreate-f3" className="input" placeholder="Tên đơn vị / CLB" value={form.unit} onChange={set('unit')} />
-          </div>
+          </div>}
 
+          {!form.online && <>
           {/* Image Upload Box */}
           <div className="col-span-2">
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
@@ -311,6 +324,7 @@ export default function StaffActivityCreate() {
               minDate={form.startAt ? dayjs(form.startAt) : undefined}
               onChange={d => setForm(f => ({ ...f, endAt: d ? d.format(LOCAL) : '' }))} />
           </div>
+          </>}
           <div className="col-span-2">
             <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{form.online ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
             <textarea id="activitycreate-f8" className={`input resize-y ${form.online ? 'min-h-[320px]' : 'min-h-[100px] resize-none'}`} placeholder={form.online ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
