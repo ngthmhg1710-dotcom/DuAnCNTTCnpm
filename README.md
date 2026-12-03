@@ -22,7 +22,7 @@ Bản đang chạy: web `https://student-activity-web.vercel.app`, API `https://
 ## Hướng dẫn sử dụng
 
 ### Đăng nhập
-Sinh viên chọn tab **Đăng nhập Google** và dùng đúng email đã được cấp quyền trong hệ thống; email chưa được cấp quyền sẽ bị từ chối, liên hệ quản trị để được thêm. Cán bộ và quản trị dùng tab **Admin / Cán bộ** (tên tài khoản và mật khẩu, xem mục Tài khoản dùng thử).
+Sinh viên chọn tab **Sinh viên** và dùng đúng email đã được cấp quyền trong hệ thống; email chưa được cấp quyền sẽ bị từ chối, liên hệ quản trị để được thêm. Cán bộ và quản trị dùng tab **Admin / Cán bộ** (tên tài khoản và mật khẩu, xem mục Tài khoản dùng thử).
 
 ### Tài khoản dùng thử
 Đăng nhập ở trang đăng nhập, tab **Admin / Cán bộ** (nhập tên tài khoản và mật khẩu):
@@ -32,7 +32,7 @@ Sinh viên chọn tab **Đăng nhập Google** và dùng đúng email đã đư�
 | Quản trị | `admin.it` | `Tdtu@12345` |
 | Cán bộ | `staff.thu` hoặc `staff.hina` | `Tdtu@12345` |
 
-Sinh viên **không có mật khẩu**, chỉ đăng nhập bằng tab **Đăng nhập Google**. Cần một tài khoản Google có email trùng với email sinh viên đã được cấp quyền trong hệ thống (ví dụ `521h0001@student.tdtu.edu.vn`), hoặc nhờ quản trị thêm email Google của bạn vào danh sách tài khoản với vai trò sinh viên.
+Sinh viên **không có mật khẩu**, chỉ đăng nhập bằng tab **Sinh viên**. Cần một tài khoản Google có email trùng với email sinh viên đã được cấp quyền trong hệ thống (ví dụ `521h0001@student.tdtu.edu.vn`), hoặc nhờ quản trị thêm email Google của bạn vào danh sách tài khoản với vai trò sinh viên.
 
 > Mật khẩu trên chỉ dành cho môi trường demo. Trước khi dùng thật, đổi mật khẩu hoặc chạy lại seed với `SEED_PASSWORD` riêng.
 

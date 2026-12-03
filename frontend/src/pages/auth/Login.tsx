@@ -120,8 +120,8 @@ export default function Login() {
                 key: 'google',
                 label: (
                   <span className="flex items-center gap-2 font-semibold text-sm">
-                    <GoogleOutlined className="text-blue-600 text-base" />
-                    Đăng nhập Google
+                    <UserOutlined className="text-blue-600 text-base" />
+                    Sinh viên
                   </span>
                 ),
               },
