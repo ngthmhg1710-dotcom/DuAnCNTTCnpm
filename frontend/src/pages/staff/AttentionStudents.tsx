@@ -22,6 +22,15 @@ const FIELDS: { key: keyof AlertConfig; label: string; hint: string; min: number
   { key: 'manyPending', label: 'Nhiều khai báo chờ: từ', hint: 'số khai báo đang chờ xử lý', min: 1, max: 100 },
 ]
 
+// Rút gọn lý do cờ thành nhãn ngắn; lý do đầy đủ xem ở phần "Chi tiết" của từng dòng.
+const FLAG_TONE: Record<string, string> = { NO_ACTIVITY: 'bg-rose-50 text-rose-700', MISSING_GROUP: 'bg-amber-50 text-amber-800', BELOW_TARGET: 'bg-slate-100 text-slate-700' }
+const shortFlag = (f: { code: string; label: string; reason: string }) => {
+  if (f.code === 'NO_ACTIVITY') return 'Chưa tham gia'
+  if (f.code === 'MISSING_GROUP') return `Thiếu ${(f.reason.match(/"[^"]+"/g) ?? []).length || ''} nhóm`.replace('  ', ' ')
+  if (f.code === 'BELOW_TARGET') return 'Dưới mục tiêu'
+  return f.label
+}
+
 export default function StaffAttentionStudents() {
   const navigate = useNavigate()
   const [filters, setFilters] = useState<StatFilters>({})
@@ -92,8 +101,8 @@ export default function StaffAttentionStudents() {
           <p className="text-slate-500 text-sm mt-1">{data?.semester ?? '...'} · {students.length} sinh viên bị gắn cờ theo các ngưỡng cảnh báo</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setConfirmRemind(true)} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : '🔔 Gửi nhắc nhở'}</button>
-          <button onClick={() => setShowConfig(s => !s)} className="btn-secondary">⚙️ Ngưỡng cảnh báo</button>
+          <button onClick={() => setConfirmRemind(true)} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : 'Gửi nhắc nhở'}</button>
+          <button onClick={() => setShowConfig(s => !s)} className="btn-secondary">Ngưỡng cảnh báo</button>
           <button onClick={() => downloadReport('low-participation', filters).catch(() => setToast('Không xuất được Excel.'))} className="btn-secondary">Xuất Excel</button>
         </div>
       </div>
@@ -143,45 +152,50 @@ export default function StaffAttentionStudents() {
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="table-header">
-                <th className="text-left px-4 py-3">MSSV</th>
-                <th className="text-left px-4 py-3">Họ tên</th>
-                <th className="text-left px-4 py-3">Lớp</th>
-                <th className="text-left px-4 py-3">Khóa</th>
-                <th className="text-left px-4 py-3">Số HĐ</th>
-                <th className="text-left px-4 py-3">Điểm ước tính</th>
-                <th className="text-left px-4 py-3">Mức ưu tiên</th>
-                <th className="text-left px-4 py-3">Lý do bị gắn cờ</th>
-                <th className="px-4 py-3"></th>
+                <th className="text-left px-4 py-3">Sinh viên</th>
+                <th className="text-right px-4 py-3">Số HĐ</th>
+                <th className="text-right px-4 py-3">Điểm ước tính</th>
+                <th className="text-left px-4 py-3">Ưu tiên</th>
+                <th className="text-left px-4 py-3">Lý do</th>
+                <th className="px-4 py-3"><span className="sr-only">Thao tác</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-              {loading && <tr><td colSpan={9} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
+              {loading && <tr><td colSpan={6} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
               {!loading && pageRows.map(s => (
                 <tr key={s.id} className="table-row align-top">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-600">{s.mssv}</td>
-                  <td className="px-4 py-3 font-medium text-slate-800">{s.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.className ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.cohort ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.activities}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.score}{data?.target ? <span className="text-xs text-slate-400"> /{data.target}</span> : null}</td>
+                  <td className="px-4 py-3">
+                    <div className="font-medium text-slate-800">{s.name}</div>
+                    <div className="text-xs text-slate-500"><span className="font-mono">{s.mssv}</span>{s.className ? ` · ${s.className}` : ''}{s.cohort ? ` · K${s.cohort}` : ''}</div>
+                  </td>
+                  <td className="px-4 py-3 text-right text-slate-600">{s.activities}</td>
+                  <td className="px-4 py-3 text-right text-slate-600">{s.score}{data?.target ? <span className="text-xs text-slate-400"> /{data.target}</span> : null}</td>
                   <td className="px-4 py-3"><span className={`badge ${PRIORITY_STYLE[s.priority] ?? PRIORITY_STYLE.Thấp}`}>{s.priority}</span></td>
                   <td className="px-4 py-3 whitespace-normal">
-                    <ul className="space-y-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {(s.flags ?? []).map(f => (
-                        <li key={f.code} className="text-xs"><span className="font-semibold text-slate-700">{f.label}:</span> <span className="text-slate-500">{f.reason}</span></li>
+                        <span key={f.code} className={`text-xs font-medium px-2 py-0.5 rounded-full ${FLAG_TONE[f.code] ?? 'bg-slate-100 text-slate-700'}`}>{shortFlag(f)}</span>
                       ))}
-                    </ul>
+                    </div>
+                    <details className="mt-1.5 group">
+                      <summary className="cursor-pointer select-none list-none text-xs text-blue-600 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">
+                        <span className="group-open:hidden">Xem lý do</span><span className="hidden group-open:inline">Thu gọn</span>
+                      </summary>
+                      <ul className="mt-1 space-y-1 text-xs text-slate-500">
+                        {(s.flags ?? []).map(f => <li key={f.code}><span className="font-semibold text-slate-700">{f.label}:</span> {f.reason}</li>)}
+                      </ul>
+                    </details>
                   </td>
-                  <td className="px-4 py-3">
-                    <button onClick={() => navigate(`/staff/students/${s.id}`)} className="btn-secondary text-xs py-1 whitespace-nowrap">Xem chi tiết</button>
+                  <td className="px-4 py-3 text-right">
+                    <button onClick={() => navigate(`/staff/students/${s.id}`)} className="btn-secondary text-xs py-1 whitespace-nowrap">Xem</button>
                   </td>
                 </tr>
               ))}
               {!loading && students.length === 0 && (
-                <tr><td colSpan={9} className="text-center py-10 text-slate-400">Không có sinh viên cần quan tâm theo bộ lọc và ngưỡng hiện tại</td></tr>
+                <tr><td colSpan={6} className="text-center py-10 text-slate-400">Không có sinh viên cần quan tâm theo bộ lọc và ngưỡng hiện tại</td></tr>
               )}
             </tbody>
           </table>
