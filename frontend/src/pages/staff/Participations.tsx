@@ -68,49 +68,63 @@ export default function StaffParticipations() {
         <p className="text-slate-500 text-sm mt-1">Điểm danh: đổi trạng thái sang Đã tham gia hoặc Vắng sau khi hoạt động diễn ra. Mọi thay đổi đều được ghi vào Audit Log.</p>
       </div>
 
-      <div className="card mb-5 p-4 flex flex-col sm:flex-row sm:items-center flex-wrap gap-3">
-        <select className="select w-full sm:w-auto sm:min-w-[260px]" aria-label="Chọn hoạt động" value={activityId} onChange={e => pickActivity(e.target.value)}>
+      {/* Thống kê nhanh: bấm để lọc theo trạng thái */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        {([
+          ['', 'Tổng lượt', rows.length, 'text-slate-800'],
+          ['REGISTERED', 'Đã đăng ký', count('REGISTERED'), 'text-blue-700'],
+          ['ATTENDED', 'Đã tham gia', count('ATTENDED'), 'text-emerald-700'],
+          ['ABSENT', 'Vắng', count('ABSENT'), 'text-rose-700'],
+        ] as const).map(([v, label, n, color]) => (
+          <button key={label} type="button" aria-pressed={status === v} onClick={() => setStatus(v)}
+            className={`card min-h-[72px] px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${status === v ? 'ring-2 ring-blue-600' : 'hover:border-slate-300'}`}>
+            <span className={`block text-2xl font-bold ${color}`}>{loading ? '–' : n}</span>
+            <span className="block text-xs text-slate-500">{label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+        <select className="select w-full lg:col-span-2" aria-label="Chọn hoạt động" value={activityId} onChange={e => pickActivity(e.target.value)}>
           <option value="">Tất cả hoạt động</option>
           {activities.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
         </select>
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
-          <option value="">Tất cả trạng thái</option>
-          {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <input className="input w-full sm:w-auto sm:max-w-[16rem]" placeholder="Tìm theo tên, MSSV..." value={search} onChange={e => setSearch(e.target.value)} />
-        {(activityId || status || search) && (
-          <button onClick={() => { pickActivity(''); setStatus(''); setSearch('') }} className="btn-secondary text-xs">Xóa bộ lọc</button>
-        )}
+        <input className="input" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
+        {(activityId || status || search)
+          ? <button onClick={() => { pickActivity(''); setStatus(''); setSearch('') }} className="btn-secondary text-sm justify-center">Xóa bộ lọc</button>
+          : <div className="hidden lg:block" />}
       </div>
 
-      <div className="card mb-5 p-4">
-        <div className="font-semibold text-slate-800 mb-1">Import điểm danh từ Google Sheet</div>
-        <p className="text-slate-500 text-sm mb-3">
-          {activity
-            ? <>Hoạt động đang chọn: <strong>{activity.title}</strong>. Chọn file CSV tải từ Google Sheet (cột MSSV); sinh viên có trong file sẽ chuyển sang "Đã tham gia".</>
-            : 'Chọn một hoạt động ở trên trước, rồi chọn file CSV tải từ Google Sheet (cột MSSV).'}
-        </p>
-        <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:items-center">
-          <label className={`btn-primary ${activityId ? 'cursor-pointer' : 'opacity-50 pointer-events-none'}`}>
-            Import điểm danh (CSV)
-            <input type="file" accept=".csv" hidden onChange={e => { onFile(e.target.files?.[0]); e.target.value = '' }} />
-          </label>
-          <a href="/mau-diem-danh.csv" download className="btn-secondary">Tải file mẫu</a>
-        </div>
-        {result && (
-          <div className="mt-3 text-sm">
-            <div className="font-medium text-slate-800">Đã xác nhận tham gia: {result.updated} sinh viên đã đăng ký, {result.created} sinh viên đến thẳng; {result.errors.length} lỗi.</div>
-            {result.errors.slice(0, 10).map(e => <div key={e} className="text-red-600">{e}</div>)}
+      {/* Import: thao tác phụ nên gập gọn, mở khi cần */}
+      <details className="card mb-5 group">
+        <summary className="cursor-pointer select-none list-none px-4 py-3 flex items-center justify-between gap-3 text-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-blue-600">
+          <span>Import điểm danh từ Google Sheet</span>
+          <span className="text-xs font-normal text-slate-500 group-open:hidden">Mở</span>
+          <span className="text-xs font-normal text-slate-500 hidden group-open:inline">Thu gọn</span>
+        </summary>
+        <div className="px-4 pb-4 border-t border-slate-100 pt-3">
+          <p className="text-slate-500 text-sm mb-3">
+            {activity
+              ? <>Hoạt động đang chọn: <strong>{activity.title}</strong>. Chọn file CSV tải từ Google Sheet (cột MSSV); sinh viên có trong file sẽ chuyển sang "Đã tham gia".</>
+              : 'Chọn một hoạt động ở trên trước, rồi chọn file CSV tải từ Google Sheet (cột MSSV).'}
+          </p>
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:items-center">
+            <label className={`btn-primary ${activityId ? 'cursor-pointer' : 'opacity-50 pointer-events-none'}`}>
+              Import điểm danh (CSV)
+              <input type="file" accept=".csv" hidden onChange={e => { onFile(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            <a href="/mau-diem-danh.csv" download className="btn-secondary">Tải file mẫu</a>
           </div>
-        )}
-      </div>
+          {result && (
+            <div className="mt-3 text-sm" role="status">
+              <div className="font-medium text-slate-800">Đã xác nhận tham gia: {result.updated} sinh viên đã đăng ký, {result.created} sinh viên đến thẳng; {result.errors.length} lỗi.</div>
+              {result.errors.slice(0, 10).map(e => <div key={e} className="text-red-600">{e}</div>)}
+            </div>
+          )}
+        </div>
+      </details>
 
-      {!loading && (
-        <p className="text-xs text-slate-500 mb-2">
-          {rows.length} lượt · Đã đăng ký {count('REGISTERED')} · Đã tham gia {count('ATTENDED')} · Vắng {count('ABSENT')}
-          {filtered.length !== rows.length && ` · đang hiển thị ${filtered.length}`}
-        </p>
-      )}
+      {!loading && filtered.length !== rows.length && <p className="text-xs text-slate-500 mb-2">Đang hiển thị {filtered.length}/{rows.length} lượt</p>}
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
@@ -132,7 +146,7 @@ export default function StaffParticipations() {
               <tr key={r.id} className="table-row">
                 <td className="px-4 py-3 font-mono text-xs text-slate-600">{r.mssv}</td>
                 <td className="px-4 py-3 font-medium text-slate-800">{r.name}</td>
-                <td className="px-4 py-3 text-slate-600">{r.activity}</td>
+                <td className="px-4 py-3 text-slate-600 max-w-[320px]"><span className="line-clamp-2" title={r.activity}>{r.activity}</span></td>
                 <td className="px-4 py-3 text-slate-600">{new Date(r.registeredAt).toLocaleDateString('vi-VN')}</td>
                 <td className="px-4 py-3">
                   <select
