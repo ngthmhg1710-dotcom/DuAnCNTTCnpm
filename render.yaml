@@ -3,7 +3,7 @@ services:
     name: student-activity-api
     runtime: node
     rootDir: backend
-    buildCommand: npm install && DATABASE_URL="$(echo "$DATABASE_URL" | sed 's/-pooler//')" npx prisma migrate deploy && npm run build
+    buildCommand: npm install && PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1 npx prisma migrate deploy && npm run build
     startCommand: npm run start
     envVars:
       - key: NODE_ENV
