@@ -34,6 +34,7 @@ Nếu chạy trên Windows và DATABASE_URL trỏ tới database Docker:
 postgresql://postgres:postgres@localhost:5432/student_activity?schema=public
 
 Sau khi chạy seed, dữ liệu mẫu sẽ được tạo trong database.
+Lệnh `copy .env.example .env` cần thực hiện trong thư mục backend của source code; file `.env.example` nằm trong gói source, không nằm trong gói data này.
 
 
 3. TÀI KHOẢN DEMO

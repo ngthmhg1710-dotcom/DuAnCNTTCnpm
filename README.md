@@ -30,11 +30,11 @@ Sinh viên chọn tab **Sinh viên** và dùng đúng email đã được cấp 
 | Vai trò | Tên tài khoản | Mật khẩu |
 |---|---|---|
 | Quản trị | `admin.it` | `Tdtu@12345` |
-| Cán bộ | `staff.thu` hoặc `staff.hina` | `Tdtu@12345` |
+| Cán bộ | `staff.thu` hoặc `staff.quang` | `Tdtu@12345` |
 
 Sinh viên **không có mật khẩu**, chỉ đăng nhập bằng tab **Sinh viên**. Cần một tài khoản Google có email trùng với email sinh viên đã được cấp quyền trong hệ thống (ví dụ `52300095@student.tdtu.edu.vn`), hoặc nhờ quản trị thêm email Google của bạn vào danh sách tài khoản với vai trò sinh viên.
 
-> Mật khẩu trên chỉ dành cho môi trường demo. Trước khi dùng thật, đổi mật khẩu hoặc chạy lại seed với `SEED_PASSWORD` riêng.
+> Mật khẩu trên chỉ dành cho môi trường demo. Seed tạo mật khẩu cho tài khoản mẫu theo biến `SEED_PASSWORD` (mặc định trong `.env.example`). Trước khi dùng thật, hãy đặt `SEED_PASSWORD` riêng.
 
 ### Sinh viên
 Menu bên trái: Tổng quan, Hoạt động, Đã đăng ký, Đã tham gia, Khai báo, Tiêu chí, Lịch sử, Thông báo, Hồ sơ.
@@ -93,7 +93,7 @@ OAUTH_SESSION_SECRET="một-chuỗi-ngẫu-nhiên-dài"
 FRONTEND_URL="http://localhost:5173"
 ```
 
-Email Google phải trùng với email của user đã được seed/cấp quyền. Seed không còn tạo mật khẩu demo vì authentication đã chuyển hoàn toàn sang OAuth.
+Email Google phải trùng với email của user đã được cấp quyền. Trên giao diện hiện tại, sinh viên đăng nhập bằng Google; tài khoản cán bộ và quản trị dùng tên đăng nhập/mật khẩu demo ở trên.
 
 ## Chạy local
 Frontend (thư mục `frontend/`):
@@ -113,6 +113,7 @@ npx prisma migrate deploy
 npm run prisma:seed
 npm run start:dev
 ```
+Trước đó, từ thư mục gốc dự án, khởi động PostgreSQL bằng `docker compose up -d db`. Khi backend chạy trực tiếp trên máy, `DATABASE_URL` trong `backend/.env` cần dùng `localhost` (đã cấu hình sẵn trong `.env.example`). Docker Compose tự dùng hostname `db` cho container API.
 Khi deploy bản mới có thay đổi cấu trúc dữ liệu, chạy lại `npx prisma migrate deploy` trước khi khởi động backend.
 
 Frontend mặc định gọi `/api`; khi chạy Vite riêng, đặt `VITE_API_URL=http://localhost:3000/api`.
