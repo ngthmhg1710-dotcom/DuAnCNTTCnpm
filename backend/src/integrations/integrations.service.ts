@@ -38,7 +38,10 @@ export class IntegrationsService {
 
   // apiKey không bao giờ trả về client
   private safe({ apiKey, ...i }: any) {
-    return { ...i, hasKey: !!apiKey };
+    const name = typeof i.name === 'string'
+      ? i.name.replace(/Đối tác giả lập/g, 'Hệ thống bên ngoài giả lập')
+      : i.name;
+    return { ...i, name, hasKey: !!apiKey };
   }
 
   async list() {
