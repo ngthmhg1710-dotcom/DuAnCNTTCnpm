@@ -76,7 +76,7 @@ export default function StudentActivities() {
     .filter(a =>
       a.title.toLowerCase().includes(search.toLowerCase()) &&
       (!filterType || a.category === filterType) &&
-      (!filterStatus || a.status === filterStatus) &&
+      (!filterStatus || (filterStatus === 'MINE' ? mine.has(a.id) : a.status === filterStatus)) &&
       (!filterMode || !!a.online === (filterMode === 'online')) &&
       (!semesterId || semesterOf(semesters, a.startAt)?.id === Number(semesterId)) &&
       (!from || a.startAt.slice(0, 10) >= from) &&
@@ -91,6 +91,16 @@ export default function StudentActivities() {
   return (
     <div className="page-container">
       <PageHeader title="Danh sách hoạt động" subtitle={loading ? 'Đang tải danh sách...' : `${filtered.length} hoạt động${hasFilter ? ' phù hợp bộ lọc' : ''}`} />
+
+      {/* Lọc nhanh theo trạng thái */}
+      <div className="flex gap-2 overflow-x-auto pb-1 mb-3" role="tablist" aria-label="Trạng thái hoạt động">
+        {([['', 'Tất cả', activities.length], ['Đang mở', 'Đang mở', activities.filter(a => a.status === 'Đang mở').length], ['MINE', 'Của tôi', activities.filter(a => mine.has(a.id)).length], ['Đã kết thúc', 'Đã kết thúc', activities.filter(a => a.status === 'Đã kết thúc').length]] as const).map(([v, label, n]) => (
+          <button key={label} type="button" role="tab" aria-selected={filterStatus === v} onClick={() => setFilterStatus(v)}
+            className={`shrink-0 min-h-[40px] rounded-full px-4 text-sm font-medium flex items-center gap-2 transition-colors ${CLICKABLE} ${filterStatus === v ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+            {label}<span className={`text-xs px-1.5 py-0.5 rounded-full ${filterStatus === v ? 'bg-white/25' : 'bg-slate-100 text-slate-500'}`}>{n}</span>
+          </button>
+        ))}
+      </div>
 
       {/* Bộ lọc */}
       <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
@@ -107,10 +117,6 @@ export default function StudentActivities() {
           <option value="">Online + Offline</option>
           <option value="offline">Offline</option>
           <option value="online">Online</option>
-        </select>
-        <select className="select w-full" aria-label="Lọc theo trạng thái" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-          <option value="">Tất cả trạng thái</option>
-          {['Đang mở', 'Đóng đăng ký', 'Đã kết thúc', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}
         </select>
         <select className="select w-full" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
           <option value="">Tất cả học kỳ</option>
@@ -148,7 +154,10 @@ export default function StudentActivities() {
                   <div className={`relative shrink-0 ${a.imageUrl ? 'h-40 bg-slate-100' : 'h-24 bg-gradient-to-br from-blue-500 to-sky-400'}`}>
                     {a.imageUrl && <img src={a.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover" />}
                     <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-                      <span className="min-w-0 truncate text-xs font-semibold px-2.5 py-1 rounded-full bg-white/90 text-slate-700 shadow-sm" title={a.category}>{a.category}</span>
+                      <span className="min-w-0 flex items-center gap-1.5">
+                        <span className="min-w-0 truncate text-xs font-semibold px-2.5 py-1 rounded-full bg-white/90 text-slate-700 shadow-sm" title={a.category}>{a.category}</span>
+                        <span className={`shrink-0 text-xs font-semibold px-2 py-1 rounded-full shadow-sm ${a.online ? 'bg-blue-600 text-white' : 'bg-slate-800/80 text-white'}`}>{a.online ? 'Online' : 'Offline'}</span>
+                      </span>
                       <span className="shrink-0 bg-white/95 rounded-full">{statusBadge(a.status)}</span>
                     </div>
                   </div>
@@ -161,7 +170,6 @@ export default function StudentActivities() {
                       <h3 className="text-base font-bold leading-snug line-clamp-2">
                         <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`text-left text-slate-800 hover:text-blue-700 ${CLICKABLE}`} title={a.title}>{a.title}</button>
                       </h3>
-                      <div className="mb-2"><Chip tone={a.online ? 'blue' : 'slate'}>{a.online ? 'Online' : 'Offline'}</Chip></div>
                       {a.unit && <p className="text-xs text-slate-500 mt-1 truncate" title={a.unit}>{a.unit}</p>}
                     </div>
 
@@ -193,8 +201,8 @@ export default function StudentActivities() {
                       <div className="text-xs text-slate-600">{a.registered} người đăng ký · không giới hạn số lượng</div>
                     )}
 
-                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full && a.registrable !== false ? 'bg-gradient-to-r from-blue-200 to-sky-200 text-blue-900 hover:from-blue-300 hover:to-sky-300 border border-blue-300/60' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
-                      {myStatus || a.registrable === false ? 'Xem chi tiết' : open && !full ? 'Xem chi tiết & Đăng ký' : 'Xem chi tiết'}
+                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full && a.registrable !== false ? 'bg-blue-600 text-white hover:bg-blue-700' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
+                      {myStatus || a.registrable === false ? 'Xem chi tiết' : open && !full ? 'Đăng ký ngay' : 'Xem chi tiết'}
                     </button>
                   </div>
                 </article>
