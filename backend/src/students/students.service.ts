@@ -45,6 +45,10 @@ export class StudentsService {
       const name = String(r.name ?? '').trim();
       if (!mssv || !name) { errors.push(`Dòng ${i + 2}: thiếu MSSV hoặc họ tên`); continue; }
       const email = String(r.email ?? '').trim().toLowerCase() || `${mssv.toLowerCase()}@student.tdtu.edu.vn`;
+      // Khóa trong file phải khớp khóa suy từ MSSV (vd. 523xxxxx = K27); MSSV không theo dạng 5xx thì không kiểm tra.
+      const fileCohort = String(r.cohort ?? '').trim().toUpperCase().replace(/^(\d)/, 'K$1');
+      const expected = cohortFromMssv(mssv);
+      if (fileCohort && expected && fileCohort !== expected) { errors.push(`Dòng ${i + 2}: MSSV ${mssv} thuộc ${expected} nhưng file ghi khóa ${fileCohort}`); continue; }
       const info = { className: r.className?.trim() || null, cohort: r.cohort?.trim() || cohortFromMssv(mssv), major: r.major?.trim() || null };
       const dup = await this.prisma.user.findFirst({ where: { OR: [{ username: mssv }, { email }] }, include: { student: true } });
       if (dup && dup.username.toUpperCase() === mssv) {
