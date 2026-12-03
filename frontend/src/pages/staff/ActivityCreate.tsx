@@ -69,7 +69,7 @@ export default function StaffActivityCreate() {
     getActivity(id).then(a => {
       setForm({
         online: !!a.online,
-        paste: !a.location && !a.endAt, // offline dán nội dung = không có địa điểm/giờ kết thúc
+        paste: !a.location, // dán nội dung = không có địa điểm
         registrable: a.registrable !== false,
         title: a.title,
         category: a.category,
@@ -121,7 +121,7 @@ export default function StaffActivityCreate() {
   const handleSave = async (publish: boolean) => {
     const on = pasted ? parseOnline(form.description) : null
     const title = on ? on.title : form.title.trim()
-    // Online không có ô ngày: lấy thời điểm đăng (giữ nguyên khi sửa).
+    // Dán nội dung: không nhập ngày bắt đầu thì lấy thời điểm đăng.
     const startAt = on ? form.startAt || dayjs().format(LOCAL) : form.startAt
     if (!title || !form.category || !startAt) {
       setToast(on ? 'Vui lòng dán nội dung hoạt động và chọn mục lớn.' : 'Vui lòng nhập tên hoạt động, mục lớn và ngày bắt đầu.')
@@ -131,7 +131,7 @@ export default function StaffActivityCreate() {
       setToast('Số lượng tối đa phải là số nguyên lớn hơn 0.')
       return
     }
-    if (!on && form.endAt && new Date(form.endAt) <= new Date(form.startAt)) {
+    if (form.endAt && new Date(form.endAt) <= new Date(form.startAt)) {
       setToast('Thời gian kết thúc phải sau thời gian bắt đầu.')
       return
     }
@@ -157,7 +157,7 @@ export default function StaffActivityCreate() {
         targetClasses: form.targetClasses, // [] = mọi lớp
         targetCohorts: form.targetCohorts, // [] = mọi khóa
         startAt: parseIso(startAt)!,
-        endAt: on ? undefined : parseIso(form.endAt),
+        endAt: parseIso(form.endAt),
         capacity: !pasted && form.capacity ? Number(form.capacity) : undefined,
         remindBeforeHours: !pasted && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
         remindEmail: form.remindEmail,
@@ -324,6 +324,7 @@ export default function StaffActivityCreate() {
             <label htmlFor="activitycreate-f5" className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>
             <input id="activitycreate-f5" className="input" placeholder="Địa điểm tổ chức" value={form.location} onChange={set('location')} />
           </div>}
+          </>}
           <div>
             <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ) <span className="text-red-500">*</span></label>
             <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" placeholder="Chọn ngày giờ bắt đầu"
@@ -337,7 +338,6 @@ export default function StaffActivityCreate() {
               minDate={form.startAt ? dayjs(form.startAt) : undefined}
               onChange={d => setForm(f => ({ ...f, endAt: d ? d.format(LOCAL) : '' }))} />
           </div>
-          </>}
           <div className="col-span-2">
             <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{pasted ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
             <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
