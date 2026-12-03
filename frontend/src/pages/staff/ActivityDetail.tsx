@@ -1,3 +1,4 @@
+import Linkify from '../../components/ui/Linkify'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getActivity, importAttendanceFile, type ActivityDetail as ActivityDetailType } from '../../lib/api'
@@ -85,7 +86,7 @@ export default function StaffActivityDetail() {
             {[['Đơn vị tổ chức', a.unit ?? '—'], ['Thời gian bắt đầu', new Date(a.startAt).toLocaleString('vi-VN')], ['Thời gian kết thúc', a.endAt ? new Date(a.endAt).toLocaleString('vi-VN') : '—'], ['Địa điểm', a.location ?? '—'], ['Số lượng', `${a.registered}/${a.capacity ?? '—'}`]].map(([k, v]) => (
               <div key={k}><dt className="text-slate-500 text-xs">{k}</dt><dd className="text-slate-800 font-medium mt-0.5">{v}</dd></div>
             ))}
-            <div className="col-span-2"><dt className="text-slate-500 text-xs mb-1">Mô tả</dt><dd className="text-slate-600 text-sm">{a.description ?? '—'}</dd></div>
+            <div className="col-span-2"><dt className="text-slate-500 text-xs mb-1">Mô tả</dt><dd className="text-slate-600 text-sm whitespace-pre-wrap break-words">{a.description ? <Linkify text={a.description} /> : '—'}</dd></div>
           </dl>
         </div>
       )}

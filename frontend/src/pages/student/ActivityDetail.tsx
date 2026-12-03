@@ -143,7 +143,7 @@ export default function StudentActivityDetail() {
             ]} />
           </Section>}
           <Section title={act.online ? 'Nội dung' : 'Mô tả'}>
-            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{act.description ? <Linkify text={act.description} /> : 'Không có mô tả.'}</p>
+            <p className={`text-slate-800 leading-relaxed whitespace-pre-wrap break-words ${act.online ? 'text-[15px]' : 'text-sm'}`}>{act.description ? <Linkify text={act.description} /> : 'Không có mô tả.'}</p>
           </Section>
         </div>
 

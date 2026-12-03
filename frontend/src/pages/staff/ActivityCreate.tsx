@@ -327,7 +327,7 @@ export default function StaffActivityCreate() {
           </>}
           <div className="col-span-2">
             <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{form.online ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
-            <textarea id="activitycreate-f8" className={`input resize-y ${form.online ? 'min-h-[320px]' : 'min-h-[100px] resize-none'}`} placeholder={form.online ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
+            <textarea id="activitycreate-f8" className={form.online ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && form.online) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={form.online ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
           </div>
           {!form.online && <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
             <div className="font-medium text-slate-800 text-sm">🔔 Tự động nhắc sinh viên đã đăng ký</div>
