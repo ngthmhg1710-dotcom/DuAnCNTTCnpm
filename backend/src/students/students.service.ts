@@ -48,15 +48,14 @@ export class StudentsService {
       const info = { className: r.className?.trim() || null, cohort: r.cohort?.trim() || cohortFromMssv(mssv), major: r.major?.trim() || null };
       const dup = await this.prisma.user.findFirst({ where: { OR: [{ username: mssv }, { email }] }, include: { student: true } });
       if (dup && dup.username.toUpperCase() === mssv) {
-        // MSSV đã có (vd. tạo khi đăng nhập Google): chỉ điền các trường còn trống, không đè dữ liệu đã có.
+        // MSSV đã có (vd. tạo khi đăng nhập Google): giá trị nào file có thì ghi đè, ô trống trong file thì giữ nguyên/bổ sung. Không đổi email.
         const s = dup.student;
-        const fill = Object.fromEntries(Object.entries(info).filter(([k, v]) => v && !(s as any)?.[k]));
-        const n = (dup.name ?? '').trim().toLowerCase();
-        const placeholder = !n || n === dup.username.toLowerCase() || n === dup.email.toLowerCase() || n === dup.email.split('@')[0].toLowerCase();
+        // cohort suy từ MSSV chỉ dùng để bổ sung khi DB đang trống, không ghi đè cohort đã có.
+        const data = Object.fromEntries(Object.entries(info).filter(([k, v]) => v && (k !== 'cohort' || r.cohort?.trim() || !s?.cohort)));
         try {
-          if (s && Object.keys(fill).length) await this.prisma.student.update({ where: { id: s.id }, data: fill });
+          if (s && Object.keys(data).length) await this.prisma.student.update({ where: { id: s.id }, data });
           if (!s) await this.prisma.student.create({ data: { userId: dup.id, mssv, ...info } });
-          if (placeholder && name) await this.prisma.user.update({ where: { id: dup.id }, data: { name } });
+          if (name !== dup.name) await this.prisma.user.update({ where: { id: dup.id }, data: { name } });
           updated++;
         } catch {
           errors.push(`Dòng ${i + 2}: không cập nhật được ${mssv}`);

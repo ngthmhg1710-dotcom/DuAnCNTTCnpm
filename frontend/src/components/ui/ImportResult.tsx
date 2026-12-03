@@ -14,7 +14,7 @@ export default function ImportResult({ result, onClose }: { result: ImportResult
         {updated !== undefined && (
           <div className="flex-1 rounded-lg bg-blue-50 text-blue-700 p-3 text-center">
             <div className="text-2xl font-bold">{updated}</div>
-            <div className="text-xs">Bổ sung thông tin</div>
+            <div className="text-xs">Cập nhật (ghi đè/bổ sung)</div>
           </div>
         )}
         <div className={`flex-1 rounded-lg p-3 text-center ${errors.length ? 'bg-red-50 text-red-700' : 'bg-slate-50 text-slate-500'}`}>
