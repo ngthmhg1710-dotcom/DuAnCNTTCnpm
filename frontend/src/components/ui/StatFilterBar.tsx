@@ -29,7 +29,7 @@ export default function StatFilterBar({ value, onChange, showCategory = true, se
         </select>
       )}
       {!empty && <button onClick={() => onChange({})} className="btn-secondary text-xs py-1 px-3">Xóa lọc</button>}
-      {children && <div className="w-full border-t border-slate-100 pt-3">{children}</div>}
+      {children}
     </div>
   )
 }

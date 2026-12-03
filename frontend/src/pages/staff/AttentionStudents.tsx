@@ -35,6 +35,7 @@ export default function StaffAttentionStudents() {
   const navigate = useNavigate()
   const [filters, setFilters] = useState<StatFilters>({})
   const [flag, setFlag] = useState('')
+  const [search, setSearch] = useState('')
   const [data, setData] = useState<AttentionResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [config, setConfig] = useState<AlertConfig | null>(null)
@@ -90,8 +91,9 @@ export default function StaffAttentionStudents() {
   }
   const resetConfig = () => getAlertConfig().then(setConfig)
 
-  const students = data?.students ?? []
-  const { rows: pageRows, pager } = usePaged(students, data)
+  const q = search.trim().toLowerCase()
+  const students = (data?.students ?? []).filter(s => !q || s.name.toLowerCase().includes(q) || s.mssv.toLowerCase().includes(q))
+  const { rows: pageRows, pager } = usePaged(students, `${q}|${flag}|${students.length}`)
 
   return (
     <div className="page-container">
@@ -137,14 +139,11 @@ export default function StaffAttentionStudents() {
       )}
 
       <StatFilterBar value={filters} onChange={setFilters} showCategory={false} semesterAllLabel="Học kỳ hiện tại">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo lý do">
-          <button onClick={() => setFlag('')} className={`chip${flag === '' ? ' active' : ''}`}>Tất cả</button>
-          {data?.summary?.map(s => (
-            <button key={s.code} onClick={() => setFlag(s.code === flag ? '' : s.code)} className={`chip${flag === s.code ? ' active' : ''}`}>
-              {s.label} ({s.count})
-            </button>
-          ))}
-        </div>
+        <input className="input !w-56" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
+        <select className="select" aria-label="Lọc theo lý do" value={flag} onChange={e => setFlag(e.target.value)}>
+          <option value="">Tất cả lý do</option>
+          {data?.summary?.map(s => <option key={s.code} value={s.code}>{s.label} ({s.count})</option>)}
+        </select>
       </StatFilterBar>
 
       <div className="card overflow-hidden">
