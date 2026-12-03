@@ -196,7 +196,7 @@ export default function StaffStudentDetail() {
                   <div className="text-xs text-slate-500">Học kỳ {progress.semester ?? '—'} · Điểm ước tính</div>
                   <div className="text-2xl font-bold text-slate-800 mt-1">{progress.estimated}/{progress.maxTotal} <span className="text-sm font-medium text-slate-500">· Dự kiến {progress.rank}</span></div>
                 </div>
-                <p className="text-xs text-amber-700 sm:max-w-xs">⚠️ Điểm tham khảo, không phải điểm rèn luyện chính thức.</p>
+                <p className="text-xs text-amber-700 sm:whitespace-nowrap">⚠️ Điểm tham khảo, không phải điểm rèn luyện chính thức.</p>
               </div>
               <div className="card overflow-hidden">
                 <div className="overflow-x-auto">
@@ -208,7 +208,7 @@ export default function StaffStudentDetail() {
                           <td className="px-4 py-3 text-slate-700 font-medium">{c.group}</td>
                           <td className="px-4 py-3 text-slate-600">{c.name}</td>
                           <td className="px-4 py-3 min-w-[160px]">
-                            <div className="text-xs text-slate-500 mb-1">{c.current}/{c.required} lần</div>
+                            <div className="text-xs text-slate-500 mb-1">{c.current}/{c.required} hoạt động</div>
                             <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuenow={c.pct} aria-valuemin={0} aria-valuemax={100}>
                               <div className={`h-full ${c.missing ? 'bg-amber-500' : 'bg-green-500'}`} style={{ width: `${c.pct}%` }} />
                             </div>
