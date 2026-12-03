@@ -7,6 +7,7 @@ import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 import { usePaged } from '../../components/ui/Pagination'
+import { has } from '../../lib/text'
 
 type Action = 'publish' | 'cancel' | 'restore' | 'delete'
 
@@ -45,7 +46,7 @@ export default function StaffActivities() {
   const categories = useMemo(() => [...new Set([...DRL_SECTIONS.map(s => s.name), ...activities.map(a => a.category)])], [activities])
 
   const filtered = activities.filter(a =>
-    a.title.toLowerCase().includes(search.trim().toLowerCase()) &&
+    has(a.title, search) &&
     (!category || a.category === category) &&
     (!status || a.status === status) &&
     (!semesterId || semesterOf(semesters, a.startAt)?.id === Number(semesterId)) &&

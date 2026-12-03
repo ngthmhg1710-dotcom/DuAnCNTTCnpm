@@ -16,6 +16,7 @@ import { drlPointsLabel } from '../../data/drl'
 import { EmptyState } from '../../components/ui/DashboardParts'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
 import { usePaged } from '../../components/ui/Pagination'
+import { has } from '../../lib/text'
 
 const shownStatus = (r: RegisteredActivityItem) => (r.cancelled ? 'Đã hủy' : r.status)
 
@@ -47,7 +48,7 @@ export default function StudentRegistered() {
   }
 
   const filtered = registered.filter(r =>
-    r.activity.toLowerCase().includes(search.trim().toLowerCase()) &&
+    has(r.activity, search) &&
     (!filterStatus || shownStatus(r) === filterStatus) &&
     (!semesterId || semesterOf(semesters, r.startAt)?.id === Number(semesterId))
   )

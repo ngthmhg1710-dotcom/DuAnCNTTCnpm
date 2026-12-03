@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { getDeclarations, type DeclarationRow } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 import { usePaged } from '../../components/ui/Pagination'
+import { has } from '../../lib/text'
 
 const statusTabs = ['Tất cả', 'Chờ xử lý', 'Cần bổ sung', 'Đã xác minh', 'Từ chối']
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN')
@@ -26,7 +27,7 @@ export default function StaffVerifications() {
     const q = search.trim().toLowerCase()
     return verifications
       .filter(v => tab === 0 || v.status === statusTabs[tab])
-      .filter(v => !q || [v.student, v.mssv, v.code, v.activity].some(x => x?.toLowerCase().includes(q)))
+      .filter(v => !q || [v.student, v.mssv, v.code, v.activity].some(x => has(x, q)))
       .sort((a, b) => +new Date(b.submittedDate) - +new Date(a.submittedDate))
   }, [verifications, tab, search])
 

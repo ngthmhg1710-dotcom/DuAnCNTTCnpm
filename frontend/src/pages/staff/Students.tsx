@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { downloadFile, getStudents, importStudentsFile, type StudentSummary } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 import ImportResult, { type ImportResultData } from '../../components/ui/ImportResult'
+import { has } from '../../lib/text'
 
 const PAGE_SIZE = 10
 
@@ -31,7 +32,7 @@ export default function StaffStudents() {
 
   const q = search.trim().toLowerCase()
   const filtered = students.filter(s =>
-    (s.name.toLowerCase().includes(q) || s.mssv.toLowerCase().includes(q)) &&
+    (has(s.name, q) || has(s.mssv, q)) &&
     (!className || s.className === className) &&
     (!cohort || s.cohort === cohort) &&
     (!status || s.status === status)

@@ -4,6 +4,7 @@ import { getAccounts, saveAccount, deleteAccount } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
+import { has } from '../../lib/text'
 
 type Account = {
   id: number
@@ -97,9 +98,9 @@ export default function AdminAccounts() {
 
   const filteredAccounts = accountList.filter(a => {
     const matchSearch =
-      a.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      a.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      a.email.toLowerCase().includes(searchTerm.toLowerCase())
+      has(a.username, searchTerm) ||
+      has(a.name, searchTerm) ||
+      has(a.email, searchTerm)
 
     const matchRole =
       roleFilter === 'Tất cả vai trò' || a.role === roleFilter

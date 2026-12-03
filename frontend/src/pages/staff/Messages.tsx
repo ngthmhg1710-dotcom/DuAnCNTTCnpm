@@ -6,6 +6,7 @@ import {
 } from '../../lib/api'
 import { Toast } from '../../components/ui/Toast'
 import { Modal } from '../../components/ui/Modal'
+import { has } from '../../lib/text'
 
 const STATUS_LABEL = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng' } as const
 const PROVIDER_LABEL = { smtp: 'Gmail/SMTP', brevo: 'Brevo', 'apps-script': 'Google Apps Script', 'dry-run': 'Chạy thử (không gửi thật)' } as const
@@ -47,14 +48,14 @@ export default function StaffMessages() {
 
   const visibleActs = useMemo(() => {
     const q = actSearch.trim().toLowerCase()
-    return activities.filter(a => !q || a.title.toLowerCase().includes(q)).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
+    return activities.filter(a => !q || has(a.title, q)).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
   }, [activities, actSearch])
 
   const visibleStudents = useMemo(() => {
     const q = stuSearch.trim().toLowerCase()
     return audience.filter(s =>
       (!partStatus || s.activities.some(a => a.status === partStatus)) &&
-      (!q || s.mssv.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.className ?? '').toLowerCase().includes(q)))
+      (!q || has(s.mssv, q) || has(s.name, q) || has(s.className ?? '', q)))
   }, [audience, stuSearch, partStatus])
 
   const toggleAct = (id: number) => setActIds(ids => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]))

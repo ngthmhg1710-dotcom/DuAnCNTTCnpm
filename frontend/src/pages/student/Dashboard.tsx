@@ -11,6 +11,7 @@ import {
 } from '@ant-design/icons'
 import { getActivities, getCriteriaProgress, getCurrentUser, getMyDeclarationStatuses, getNotifications, getStudentRegistrations, type Activity, type CurrentUser, type NotificationItem, type RegisteredActivityItem } from '../../lib/api'
 import { CLICKABLE, DashboardHeader, EmptyState, PanelHeading, greetingByHour } from '../../components/ui/DashboardParts'
+import { has } from '../../lib/text'
 
 // Mỗi tiêu chí một màu để dễ phân biệt; số điểm và tên vẫn có bằng chữ.
 const BARS = ['bg-blue-500', 'bg-emerald-500', 'bg-violet-500', 'bg-amber-500', 'bg-slate-500', 'bg-red-500']
@@ -51,8 +52,8 @@ export default function StudentDashboard() {
   const visibleActivities = activities
     .filter(activity => {
       const matchesSearch = !search ||
-        activity.title.toLowerCase().includes(search.toLowerCase()) ||
-        activity.category?.toLowerCase().includes(search.toLowerCase())
+        has(activity.title, search) ||
+        has(activity.category, search)
       const p = phase(activity)
       return matchesSearch && (tab === 'open' ? p === 0 : tab === 'upcoming' ? p === 1 : true)
     })

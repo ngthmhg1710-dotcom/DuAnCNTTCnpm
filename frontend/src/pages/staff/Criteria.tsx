@@ -4,6 +4,7 @@ import { statusBadge } from '../../components/ui/Badge'
 import { Toast } from '../../components/ui/Toast'
 import { Pagination } from '../../components/ui/Pagination'
 import { deleteCriteria, getCriteria, getCriteriaSummary, getSemesters, type CriteriaRow, type CriteriaSummary, type Semester } from '../../lib/api'
+import { has } from '../../lib/text'
 
 const PER_PAGE = 10
 const iconBtn = 'w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-blue-600'
@@ -27,7 +28,7 @@ export default function StaffCriteria() {
 
   const students = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return (summary?.students ?? []).filter(x => !q || x.name.toLowerCase().includes(q) || x.mssv.toLowerCase().includes(q))
+    return (summary?.students ?? []).filter(x => !q || has(x.name, q) || has(x.mssv, q))
   }, [summary, search])
 
   useEffect(() => { setPage(1) }, [search, semesterId])

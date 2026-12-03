@@ -7,6 +7,7 @@ import { drlPointsLabel } from '../../data/drl'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
 import { usePaged } from '../../components/ui/Pagination'
+import { has } from '../../lib/text'
 
 export default function StudentParticipations() {
   const navigate = useNavigate()
@@ -21,7 +22,7 @@ export default function StudentParticipations() {
       .finally(() => setLoading(false))
   }, [])
 
-  const filtered = rows.filter(p => p.activity.toLowerCase().includes(search.toLowerCase()))
+  const filtered = rows.filter(p => has(p.activity, search))
   const total = filtered.reduce((sum, p) => sum + (p.points ?? 0), 0)
   const { rows: pageRows, pager } = usePaged(filtered, search)
 

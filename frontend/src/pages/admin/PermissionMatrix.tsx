@@ -6,6 +6,7 @@ import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 import ImportResult, { type ImportResultData } from '../../components/ui/ImportResult'
 import { BackLink } from '../../components/ui/PageParts'
+import { has } from '../../lib/text'
 
 // ponytail: custom roles have no backend role enum yet, so only the 3 built-in roles can hold users
 const roleEnum: Record<string, string> = { 'Sinh viên': 'STUDENT', 'Cán bộ': 'STAFF', 'Admin': 'ADMIN' }
@@ -33,7 +34,7 @@ export default function AdminPermissionMatrix() {
   const role = roleEnum[roleName]
   const rows = list
     .filter(a => a.role === roleName)
-    .filter(a => `${a.username} ${a.name} ${a.email}`.toLowerCase().includes(search.toLowerCase()))
+    .filter(a => has(`${a.username} ${a.name} ${a.email}`, search))
   const err = (e: any) => setToast(e?.response?.data?.message || 'Thao tác thất bại!')
 
   const save = async () => {

@@ -7,6 +7,7 @@ import { Pagination } from '../../components/ui/Pagination'
 import { DRL_SECTIONS, drlPointsLabel } from '../../data/drl'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
 import { Chip, PageHeader } from '../../components/ui/PageParts'
+import { has } from '../../lib/text'
 
 const PER_PAGE = 9
 const fmtTime = (iso: string) =>
@@ -75,7 +76,7 @@ export default function StudentActivities() {
 
   const filtered = activities
     .filter(a =>
-      a.title.toLowerCase().includes(search.toLowerCase()) &&
+      has(a.title, search) &&
       (!filterType || a.category === filterType) &&
       (!filterStatus || (filterStatus === 'MINE' ? mine.has(a.id) : a.status === filterStatus)) &&
       (!filterMode || !!a.online === (filterMode === 'online')) &&

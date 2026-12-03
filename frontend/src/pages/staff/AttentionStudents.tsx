@@ -8,6 +8,7 @@ import StatFilterBar from '../../components/ui/StatFilterBar'
 import { Toast } from '../../components/ui/Toast'
 import { Modal } from '../../components/ui/Modal'
 import { usePaged } from '../../components/ui/Pagination'
+import { has } from '../../lib/text'
 
 const PRIORITY_STYLE = {
   Cao: 'bg-red-50 text-red-700 border border-red-200',
@@ -92,7 +93,7 @@ export default function StaffAttentionStudents() {
   const resetConfig = () => getAlertConfig().then(setConfig)
 
   const q = search.trim().toLowerCase()
-  const students = (data?.students ?? []).filter(s => !q || s.name.toLowerCase().includes(q) || s.mssv.toLowerCase().includes(q))
+  const students = (data?.students ?? []).filter(s => !q || has(s.name, q) || has(s.mssv, q))
   const { rows: pageRows, pager } = usePaged(students, `${q}|${flag}|${students.length}`)
 
   return (

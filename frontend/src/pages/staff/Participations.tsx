@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { getActivities, getParticipations, importAttendanceFile, updateParticipationStatus, type Activity, type ParticipationRow } from '../../lib/api'
 import { usePaged } from '../../components/ui/Pagination'
+import { has } from '../../lib/text'
 
 const STATUS_LABEL: Record<string, string> = {
   REGISTERED: 'Đã đăng ký',
@@ -57,7 +58,7 @@ export default function StaffParticipations() {
 
   const q = search.trim().toLowerCase()
   const filtered = rows.filter(r =>
-    (!q || r.name.toLowerCase().includes(q) || r.mssv.toLowerCase().includes(q)) &&
+    (!q || has(r.name, q) || has(r.mssv, q)) &&
     (!status || r.status === status)
   )
   const count = (s: string) => rows.filter(r => r.status === s).length
