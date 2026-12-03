@@ -1,3 +1,4 @@
+import { fold } from '../common/text';
 import { Controller, Get, NotFoundException, Param, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
 import { Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
@@ -40,10 +41,14 @@ export class AuditController {
         gte: /^\d{4}-\d\d-\d\d$/.test(q.from ?? '') ? new Date(`${q.from}T00:00:00+07:00`) : undefined,
         lte: /^\d{4}-\d\d-\d\d$/.test(q.to ?? '') ? new Date(`${q.to}T23:59:59.999+07:00`) : undefined,
       },
-      OR: q.q
-        ? [{ user: { name: { contains: q.q, mode: 'insensitive' } } }, { detail: { contains: q.q, mode: 'insensitive' } }, { objectId: { contains: q.q } }]
-        : undefined,
     };
+    if (q.q?.trim()) {
+      // Tìm không phân biệt hoa/thường và dấu: Postgres không bỏ dấu sẵn nên lọc trong bộ nhớ trên các bản ghi đã qua bộ lọc còn lại.
+      // ponytail: tối đa 20.000 bản ghi gần nhất; nhiều hơn thì cài extension unaccent và lọc ở DB.
+      const key = fold(q.q);
+      const cand = await this.prisma.auditLog.findMany({ where, select: { id: true, detail: true, objectId: true, user: { select: { name: true } } }, orderBy: { id: 'desc' }, take: 20000 });
+      where.id = { in: cand.filter((r) => fold(`${r.user?.name ?? ''} ${r.detail ?? ''} ${r.objectId ?? ''}`).includes(key)).map((r) => r.id) };
+    }
     const [total, logs, objects, actions] = await Promise.all([
       this.prisma.auditLog.count({ where }),
       this.prisma.auditLog.findMany({ where, include: { user: true }, orderBy: { id: 'desc' }, skip: (page - 1) * size, take: size }),
