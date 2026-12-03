@@ -21,7 +21,7 @@ Demo nhanh voi API mock co san:
 
 Bam Luu. Sau do bam Test va Sync Now.
 
-Luuy: API key trong mock và API key trong ket noi phai giong nhau.
+Luu y: API key trong mock và API key trong ket noi phai giong nhau.
 
 
 ==================================================
