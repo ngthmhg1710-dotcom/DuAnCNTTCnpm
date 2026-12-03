@@ -39,22 +39,18 @@ export class StudentsService {
     if (!Array.isArray(rows) || rows.length === 0) throw new BadRequestException('File không có dữ liệu.');
     if (rows.length > 2000) throw new BadRequestException('Tối đa 2000 dòng mỗi lần import.');
     let created = 0, updated = 0;
-    const errors: string[] = [], warnings: string[] = [];
+    const errors: string[] = [];
     for (const [i, r] of rows.entries()) {
       const mssv = String(r.mssv ?? '').trim().toUpperCase();
       const name = String(r.name ?? '').trim();
       if (!mssv || !name) { errors.push(`Dòng ${i + 2}: thiếu MSSV hoặc họ tên`); continue; }
       const email = String(r.email ?? '').trim().toLowerCase() || `${mssv.toLowerCase()}@student.tdtu.edu.vn`;
-      // Khóa suy từ MSSV là nguồn đúng (vd. 523xxxxx = K27): file ghi lệch thì tự sửa và cảnh báo. MSSV không theo dạng 5xx thì giữ khóa trong file.
-      const fileCohort = String(r.cohort ?? '').trim().toUpperCase().replace(/^(\d)/, 'K$1');
-      const expected = cohortFromMssv(mssv);
-      if (fileCohort && expected && fileCohort !== expected) warnings.push(`Dòng ${i + 2}: MSSV ${mssv} ghi khóa ${fileCohort}, đã sửa thành ${expected}`);
-      const info = { className: r.className?.trim() || null, cohort: expected || r.cohort?.trim() || null, major: r.major?.trim() || null };
+      const info = { className: r.className?.trim() || null, cohort: r.cohort?.trim() || cohortFromMssv(mssv), major: r.major?.trim() || null };
       const dup = await this.prisma.user.findFirst({ where: { OR: [{ username: mssv }, { email }] }, include: { student: true } });
       if (dup && dup.username.toUpperCase() === mssv) {
         // MSSV đã có (vd. tạo khi đăng nhập Google): giá trị nào file có thì ghi đè, ô trống trong file thì giữ nguyên/bổ sung. Không đổi email.
         const s = dup.student;
-        // cohort suy từ MSSV chỉ dùng để bổ sung khi DB đang trống, không ghi đè cohort đã có.
+        // Khóa suy từ MSSV chỉ bổ sung khi DB đang trống, không đè khóa đã có.
         const data = Object.fromEntries(Object.entries(info).filter(([k, v]) => v && (k !== 'cohort' || r.cohort?.trim() || !s?.cohort)));
         try {
           if (s && Object.keys(data).length) await this.prisma.student.update({ where: { id: s.id }, data });
@@ -80,7 +76,7 @@ export class StudentsService {
         errors.push(`Dòng ${i + 2}: không thêm được ${mssv}`);
       }
     }
-    return { created, updated, errors, warnings };
+    return { created, updated, errors };
   }
 
   async detail(id: number) {
