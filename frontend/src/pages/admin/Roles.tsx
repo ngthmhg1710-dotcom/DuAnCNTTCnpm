@@ -37,7 +37,7 @@ export default function AdminRoles() {
     <div className="page-container">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Vai trò & Quyền hạn</h1>
+          <h1 className="text-2xl font-bold text-slate-800">Quản lý vai trò</h1>
           <p className="text-slate-500 text-sm mt-1">Xem vai trò và quản lý người dùng theo từng vai trò</p>
         </div>
       </div>

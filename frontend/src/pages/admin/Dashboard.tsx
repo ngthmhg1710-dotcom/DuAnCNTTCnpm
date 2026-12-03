@@ -23,7 +23,7 @@ const ROLES = [
 const SHORTCUTS = [
   { title: 'Nhật ký hệ thống', hint: 'Theo dõi các thay đổi và truy cập', to: '/admin/audit-logs', icon: <FileSearchOutlined /> },
   { title: 'Tài khoản người dùng', hint: 'Thêm, sửa, khóa tài khoản', to: '/admin/accounts', icon: <UserOutlined /> },
-  { title: 'Vai trò & phân quyền', hint: 'Kiểm tra quyền truy cập', to: '/admin/roles', icon: <SafetyCertificateOutlined /> },
+  { title: 'Quản lý vai trò', hint: 'Xem vai trò và quản lý người dùng theo vai trò', to: '/admin/roles', icon: <SafetyCertificateOutlined /> },
 ]
 
 const RADIUS = 38

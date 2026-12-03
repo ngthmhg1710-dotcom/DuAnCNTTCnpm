@@ -20,7 +20,7 @@ import { getCurrentUser, logout, CurrentUser } from '../../lib/api'
 const navItems = [
   { to: '/admin/dashboard', icon: <DashboardOutlined />, label: 'Tổng quan' },
   { to: '/admin/accounts', icon: <UsergroupAddOutlined />, label: 'Tài khoản' },
-  { to: '/admin/roles', icon: <SafetyCertificateOutlined />, label: 'Vai trò & Quyền' },
+  { to: '/admin/roles', icon: <SafetyCertificateOutlined />, label: 'Quản lý vai trò' },
   { to: '/admin/semesters', icon: <ScheduleOutlined />, label: 'Học kỳ' },
   { to: '/admin/categories', icon: <FolderOutlined />, label: 'Danh mục' },
   { to: '/admin/integrations', icon: <ApiOutlined />, label: 'Tích hợp API' },

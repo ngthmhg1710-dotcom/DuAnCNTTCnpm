@@ -58,7 +58,7 @@ Menu: Tổng quan, Sinh viên, Hoạt động, Tham gia, Xác minh, Tiêu chí, 
 5. **Thống kê, Báo cáo, Cần chú ý:** biểu đồ và 5 báo cáo, lọc theo học kỳ, khóa, lớp, loại hoạt động; xuất Excel hoặc In / Lưu PDF. "Cần chú ý" liệt kê sinh viên tham gia thấp, có thể gửi nhắc nhở. Nhắc nhở tự động xem [docs/operations/EMAIL_VA_TU_DONG.md](docs/operations/EMAIL_VA_TU_DONG.md).
 
 ### Quản trị
-Menu: Tài khoản, Vai trò & Quyền, Học kỳ, Danh mục, Tích hợp API, Đồng bộ, Thông báo, Audit Log.
+Menu: Tài khoản, Quản lý vai trò, Học kỳ, Danh mục, Tích hợp API, Đồng bộ, Thông báo, Audit Log.
 - **Tài khoản:** thêm người dùng theo email Google và gán vai trò; khóa hoặc mở khóa tài khoản.
 - **Học kỳ, Danh mục:** đặt học kỳ hiện tại và các danh mục dùng khi tạo hoạt động, tiêu chí.
 - **Tích hợp API → Thêm kết nối:** nhập Tên, Base URL, loại dữ liệu (sinh viên, hoạt động, tham gia, khai báo), kiểu xác thực và API key. Bấm **Test** để thử, **Đồng bộ** để kéo dữ liệu. Hệ thống bên ngoài cũng có thể tự đẩy dữ liệu bằng `POST /api/partner/ingest/<loại>` kèm header `x-api-key`.
