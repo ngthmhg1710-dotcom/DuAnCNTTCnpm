@@ -45,7 +45,7 @@ export default function StaffActivityCreate() {
   const isEdit = !!id
   const [toast, setToast] = useState('')
   const [loading, setLoading] = useState(isEdit)
-  const [form, setForm] = useState({ online: false, title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
+  const [form, setForm] = useState({ online: false, registrable: true, title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
   // Lớp do admin nhập ở Admin → Danh mục. Khóa tự tính: MSSV 5xx → K(2000+xx-1996), nên liệt kê các khóa đang học quanh năm nay.
   const [classOptions, setClassOptions] = useState<string[]>([])
   const thisK = new Date().getFullYear() - 1996
@@ -68,6 +68,7 @@ export default function StaffActivityCreate() {
     getActivity(id).then(a => {
       setForm({
         online: !!a.online,
+        registrable: a.registrable !== false,
         title: a.title,
         category: a.category,
         ruleCode: a.ruleCode ?? '',
@@ -161,6 +162,7 @@ export default function StaffActivityCreate() {
         remindMessage: form.remindMessage.trim(),
         published: publish,
         online: form.online,
+        registrable: form.registrable,
       }
       if (isEdit) await updateActivity(id!, payload)
       else await createActivity(payload)
@@ -184,12 +186,16 @@ export default function StaffActivityCreate() {
           <div className="col-span-2">
             <div className="block text-sm font-medium text-slate-700 mb-1.5">Hình thức hoạt động</div>
             <div className="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50" role="group" aria-label="Hình thức hoạt động">
-              {([[false, 'Offline (đăng ký tại hệ thống)'], [true, 'Online (form có link)']] as const).map(([v, label]) => (
+              {([[false, 'Offline'], [true, 'Online (dán nội dung có link)']] as const).map(([v, label]) => (
                 <button key={label} type="button" aria-pressed={form.online === v} onClick={() => setForm(f => ({ ...f, online: v }))}
                   className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${form.online === v ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
               ))}
             </div>
-            {form.online && <p className="text-xs text-slate-500 mt-2">Hoạt động online không đăng ký trên hệ thống: chỉ cần dán nội dung bài đăng và chọn tiêu chí, điểm. Tiêu đề lấy từ dòng đầu của nội dung; sinh viên đọc nội dung và bấm link.</p>}
+            <label className="flex items-center gap-2 mt-3 text-sm text-slate-700">
+              <input type="checkbox" checked={form.registrable} onChange={e => setForm(f => ({ ...f, registrable: e.target.checked }))} />
+              Cho sinh viên đăng ký tại hệ thống
+            </label>
+            {form.online && <p className="text-xs text-slate-500 mt-2">Hoạt động online: chỉ cần dán nội dung bài đăng và chọn tiêu chí, điểm. Tiêu đề lấy từ dòng đầu của nội dung; sinh viên đọc nội dung và bấm link.</p>}
           </div>
           {!form.online && <div className="col-span-2">
             <label htmlFor="activitycreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Tên hoạt động <span className="text-red-500">*</span></label>

@@ -77,6 +77,7 @@ export class ActivitiesService {
         capacity: dto.capacity,
         published: dto.published ?? true,
         online: dto.online ?? false,
+        registrable: dto.registrable ?? true,
         targetClasses: dto.targetClasses ?? [],
         targetCohorts: dto.targetCohorts ?? [],
         ruleCode: dto.ruleCode,

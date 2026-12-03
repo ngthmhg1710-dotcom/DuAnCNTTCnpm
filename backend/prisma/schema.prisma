@@ -70,6 +70,7 @@ model Activity {
   startAt     DateTime
   endAt       DateTime?
   capacity    Int?
+  registrable Boolean  @default(true) // false = chỉ đăng thông tin, sinh viên không đăng ký trên hệ thống
   online      Boolean  @default(false) // true = hoạt động online (form có link): chỉ đăng thông tin, không đăng ký
   published   Boolean  @default(true)
   closed      Boolean  @default(false) // đóng đăng ký (hoạt động vẫn diễn ra)

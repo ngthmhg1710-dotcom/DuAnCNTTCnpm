@@ -112,7 +112,7 @@ export default function StudentActivityDetail() {
           </div>
 
           <div className="flex flex-col items-stretch md:items-end gap-2 shrink-0">
-            {act.online ? null : !registered ? (
+            {act.registrable === false ? null : !registered ? (
               <button onClick={() => setShowModal(true)} disabled={!!closedReason} title={closedReason} className="btn-primary justify-center font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
                 {closedReason ?? 'Đăng ký tham gia'}
               </button>

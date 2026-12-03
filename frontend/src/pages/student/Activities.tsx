@@ -165,7 +165,7 @@ export default function StudentActivities() {
                       <h3 className="text-base font-bold leading-snug line-clamp-2">
                         <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`text-left text-slate-800 hover:text-blue-700 ${CLICKABLE}`} title={a.title}>{a.title}</button>
                       </h3>
-                      <div className="mb-2"><Chip tone={a.online ? 'blue' : 'slate'}>{a.online ? 'Online · làm qua form, không đăng ký tại đây' : 'Offline'}</Chip></div>
+                      <div className="mb-2"><Chip tone={a.online ? 'blue' : 'slate'}>{a.online ? 'Online' : 'Offline'}</Chip></div>
                       {a.unit && <p className="text-xs text-slate-500 mt-1 truncate" title={a.unit}>{a.unit}</p>}
                     </div>
 
@@ -183,7 +183,7 @@ export default function StudentActivities() {
                     </ul>
 
                     {/* Số chỗ: thanh tiến độ kèm chữ, không chỉ dựa vào màu */}
-                    {a.online ? null : a.capacity ? (
+                    {a.registrable === false ? null : a.capacity ? (
                       <div>
                         <div className="flex items-center justify-between text-xs mb-1.5">
                           <span className="text-slate-600">{a.registered}/{a.capacity} người</span>
@@ -197,8 +197,8 @@ export default function StudentActivities() {
                       <div className="text-xs text-slate-600">{a.registered} người đăng ký · không giới hạn số lượng</div>
                     )}
 
-                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full && !a.online ? 'bg-gradient-to-r from-blue-200 to-sky-200 text-blue-900 hover:from-blue-300 hover:to-sky-300 border border-blue-300/60' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
-                      {myStatus || a.online ? 'Xem chi tiết' : open && !full ? 'Xem chi tiết & Đăng ký' : 'Xem chi tiết'}
+                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full && a.registrable !== false ? 'bg-gradient-to-r from-blue-200 to-sky-200 text-blue-900 hover:from-blue-300 hover:to-sky-300 border border-blue-300/60' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
+                      {myStatus || a.registrable === false ? 'Xem chi tiết' : open && !full ? 'Xem chi tiết & Đăng ký' : 'Xem chi tiết'}
                     </button>
                   </div>
                 </article>

@@ -220,6 +220,7 @@ export type Activity = {
   capacity: number | null;
   published: boolean;
   online?: boolean;
+  registrable?: boolean;
   ruleCode?: string | null;
   points?: number;
   closed?: boolean;

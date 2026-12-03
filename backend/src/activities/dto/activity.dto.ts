@@ -18,6 +18,7 @@ export class CreateActivityDto {
   @IsOptional() @IsInt() @Min(1) capacity?: number;
   @IsOptional() @IsBoolean() published?: boolean;
   @IsOptional() @IsBoolean() online?: boolean;
+  @IsOptional() @IsBoolean() registrable?: boolean;
   @IsOptional() @IsString() ruleCode?: string;
   // Quy chế: mỗi mục lớn tối đa 20 điểm nên 1 hoạt động không quá 20.
   @IsOptional() @IsInt() @Min(0) @Max(20) points?: number;
@@ -41,6 +42,7 @@ export class UpdateActivityDto {
   @IsOptional() @IsInt() @Min(1) capacity?: number;
   @IsOptional() @IsBoolean() published?: boolean;
   @IsOptional() @IsBoolean() online?: boolean;
+  @IsOptional() @IsBoolean() registrable?: boolean;
   @IsOptional() @IsString() ruleCode?: string;
   @IsOptional() @IsInt() @Min(0) @Max(20) points?: number;
   @IsOptional() @IsBoolean() closed?: boolean;
