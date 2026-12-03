@@ -55,7 +55,13 @@ export class StudentsService {
         try {
           if (s && Object.keys(data).length) await this.prisma.student.update({ where: { id: s.id }, data });
           if (!s) await this.prisma.student.create({ data: { userId: dup.id, mssv, ...info } });
-          if (name !== dup.name) await this.prisma.user.update({ where: { id: dup.id }, data: { name } });
+          const newEmail = String(r.email ?? '').trim().toLowerCase();
+          let emailOk = !!newEmail && newEmail !== dup.email;
+          if (emailOk && await this.prisma.user.findUnique({ where: { email: newEmail } })) {
+            emailOk = false;
+            errors.push(`Dòng ${i + 2}: email ${newEmail} đã thuộc tài khoản khác, giữ email cũ`);
+          }
+          if (name !== dup.name || emailOk) await this.prisma.user.update({ where: { id: dup.id }, data: { name, ...(emailOk ? { email: newEmail } : {}) } });
           updated++;
         } catch {
           errors.push(`Dòng ${i + 2}: không cập nhật được ${mssv}`);
