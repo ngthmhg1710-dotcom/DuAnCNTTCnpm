@@ -192,7 +192,7 @@ export default function StaffActivityCreate() {
                 {opts.map(([v, label]) => {
                   const on = row ? form.paste === v : form.online === v
                   return (
-                    <button key={label} type="button" aria-pressed={on} onClick={() => setForm(f => row ? { ...f, paste: v } : { ...f, online: v, paste: v })}
+                    <button key={label} type="button" aria-pressed={on} onClick={() => setForm(f => row ? { ...f, paste: v } : { ...f, online: v, paste: v, registrable: !v })}
                       className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${on ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
                   )
                 })}
