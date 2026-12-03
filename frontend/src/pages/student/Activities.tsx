@@ -103,32 +103,32 @@ export default function StudentActivities() {
       </div>
 
       {/* Bộ lọc */}
-      <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-        <label className="relative sm:col-span-2">
+      <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <label className="relative sm:col-span-2 lg:col-span-6">
           <span className="sr-only">Tìm hoạt động</span>
           <SearchOutlined className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <input className="input w-full !pl-9" placeholder="Tìm kiếm hoạt động..." value={search} onChange={e => setSearch(e.target.value)} />
         </label>
-        <select className="select w-full" aria-label="Lọc theo mục điểm" value={filterType} onChange={e => setFilterType(e.target.value)}>
+        <select className="select w-full lg:col-span-3" aria-label="Lọc theo mục điểm" value={filterType} onChange={e => setFilterType(e.target.value)}>
           <option value="">Tất cả mục điểm</option>
           {DRL_SECTIONS.map(s => <option key={s.name} value={s.name}>{s.article}. {s.name}</option>)}
         </select>
-        <select className="select w-full" aria-label="Lọc theo hình thức" value={filterMode} onChange={e => setFilterMode(e.target.value)}>
+        <select className="select w-full lg:col-span-3" aria-label="Lọc theo hình thức" value={filterMode} onChange={e => setFilterMode(e.target.value)}>
           <option value="">Online + Offline</option>
           <option value="offline">Offline</option>
           <option value="online">Online</option>
         </select>
-        <select className="select w-full" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
+        <select className="select w-full lg:col-span-3" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
           <option value="">Tất cả học kỳ</option>
           {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
         </select>
-        <label className="block text-xs text-slate-500">Từ ngày
+        <label className="block text-xs text-slate-500 lg:col-span-3">Từ ngày
           <input type="date" className="input mt-1" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
         </label>
-        <label className="block text-xs text-slate-500">Đến ngày
+        <label className="block text-xs text-slate-500 lg:col-span-3">Đến ngày
           <input type="date" className="input mt-1" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
         </label>
-        {hasFilter && <button onClick={clearFilters} className="btn-secondary text-sm justify-center sm:col-span-2 lg:col-span-4 lg:justify-self-end">Xóa bộ lọc</button>}
+        {hasFilter ? <button onClick={clearFilters} className="btn-secondary text-sm justify-center w-full lg:col-span-3">Xóa bộ lọc</button> : <div className="hidden lg:block lg:col-span-3" />}
       </div>
 
       {loading ? (
