@@ -137,9 +137,9 @@ export default function StudentActivityDetail() {
               ...(!act.unit && !act.location ? [] : [['Đơn vị tổ chức', act.unit ?? 'Chưa xác định'] as [string, string]]),
               ...(!act.location ? [] : [['Địa điểm', act.location ?? 'Chưa xác định'] as [string, string]]),
               ['Bắt đầu', fmt(act.startAt)],
-              ['Kết thúc', act.endAt ? fmt(act.endAt) : 'Chưa xác định'],
+              ...(!act.location && !act.endAt ? [] : [['Kết thúc', act.endAt ? fmt(act.endAt) : 'Chưa xác định'] as [string, string]]),
               ...(!act.capacity ? [] : [['Số lượng', `${act.registered}/${act.capacity ?? '—'} người`] as [string, string]]),
-              ['Đối tượng', audience],
+              ...(!act.location ? [] : [['Đối tượng', audience] as [string, string]]),
             ]} />
           </Section>}
           <Section title={!act.location ? 'Nội dung' : 'Mô tả'}>
