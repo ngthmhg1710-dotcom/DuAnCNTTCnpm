@@ -5,6 +5,8 @@ import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 import { usePaged } from '../../components/ui/Pagination'
 
+const displayIntegrationName = (name: string) => name.replace(/Đối tác giả lập/g, 'Hệ thống bên ngoài giả lập')
+
 export default function AdminSynchronization() {
   const [history, setHistory] = useState<SyncLog[]>([])
   const [loading, setLoading] = useState(true)
@@ -105,7 +107,7 @@ export default function AdminSynchronization() {
               {loading && <tr><td colSpan={9} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
               {pageRows.map(s => (
                 <tr key={s.id} className="table-row cursor-pointer hover:bg-slate-50" onClick={() => open(s)} tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(s)}>
-                  <td className="px-4 py-3 font-medium text-slate-800">{s.integration}</td>
+                  <td className="px-4 py-3 font-medium text-slate-800">{displayIntegrationName(s.integration)}</td>
                   <td className="px-4 py-3 text-slate-600 text-xs">{DATA_TYPE_LABEL[s.dataType ?? ''] ?? '—'}</td>
                   <td className="px-4 py-3 text-xs"><span className={`badge border ${s.source === 'Đẩy' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>{s.source === 'Đẩy' ? 'Hệ thống bên ngoài đẩy' : 'Hệ thống kéo'}</span></td>
                   <td className="px-4 py-3 text-slate-600 text-xs">{new Date(s.startedAt).toLocaleString('vi-VN')}</td>
@@ -128,7 +130,7 @@ export default function AdminSynchronization() {
       </div>
 
       {detail && (
-        <Modal title={`Lần đồng bộ #${detail.id}: ${detail.integration}`} onClose={() => setDetail(null)} width="max-w-3xl">
+        <Modal title={`Lần đồng bộ #${detail.id}: ${displayIntegrationName(detail.integration)}`} onClose={() => setDetail(null)} width="max-w-3xl">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
               {statusBadge(detail.status)}
