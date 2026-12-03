@@ -53,7 +53,7 @@ export default function StaffActivityCreate() {
   useEffect(() => {
     getCategories('CLASS').then(list => setClassOptions(list.map(c => c.name))).catch(() => {})
   }, [])
-  const pasted = form.online || form.paste // dán nội dung: không có ô ngày/địa điểm/số lượng
+  const pasted = form.paste // dán nội dung: không có ô ngày/địa điểm/số lượng
   const section = DRL_SECTIONS.find(s => s.name === form.category)
   const rule = findDrlOption(form.ruleCode)
 
@@ -187,7 +187,7 @@ export default function StaffActivityCreate() {
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
             <div className="block text-sm font-medium text-slate-700 mb-1.5">Hình thức hoạt động</div>
-            {([[[false, 'Offline'], [true, 'Online']], ...(form.online ? [] : [[[false, 'Nhập thông tin'], [true, 'Dán nội dung']]])] as [boolean, string][][]).map((opts, row) => (
+            {([[[false, 'Offline'], [true, 'Online']], [[false, 'Nhập thông tin'], [true, 'Dán nội dung']]] as [boolean, string][][]).map((opts, row) => (
               <div key={row} className={`inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50 ${row ? 'ml-2' : ''}`} role="group" aria-label={row ? 'Cách nhập' : 'Hình thức hoạt động'}>
                 {opts.map(([v, label]) => {
                   const on = row ? form.paste === v : form.online === v

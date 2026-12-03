@@ -15,7 +15,7 @@ const fmtTime = (iso: string) =>
 // Giai đoạn theo thời gian thật: 0 đang diễn ra, 1 sắp diễn ra, 2 đã kết thúc/hủy. Không có giờ kết thúc thì tính hết ngày bắt đầu.
 const phase = (a: Activity) => {
   if (a.status === 'Đã hủy') return 2
-  if (a.online && !a.endAt) return 0 // online không có hạn: luôn hiển thị trong nhóm đang diễn ra
+  if (!a.location && !a.endAt) return 0 // online không có hạn: luôn hiển thị trong nhóm đang diễn ra
   const now = Date.now()
   const start = new Date(a.startAt)
   const end = a.endAt ? +new Date(a.endAt) : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1).getTime()
@@ -179,7 +179,7 @@ export default function StudentActivities() {
 
                     <ul className="space-y-1.5 text-xs text-slate-600 pt-3 border-t border-slate-100 mt-auto">
                       <li className="flex gap-2"><CalendarOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span>{fmtTime(a.startAt)}{a.endAt ? ` → ${fmtTime(a.endAt)}` : ''}</span></li>
-                      {!a.online && <li className="flex gap-2"><EnvironmentOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span className="truncate" title={a.location ?? undefined}>{a.location ?? 'Chưa xác định'}</span></li>}
+                      {a.location && <li className="flex gap-2"><EnvironmentOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span className="truncate" title={a.location ?? undefined}>{a.location ?? 'Chưa xác định'}</span></li>}
                     </ul>
 
                     {/* Số chỗ: thanh tiến độ kèm chữ, không chỉ dựa vào màu */}

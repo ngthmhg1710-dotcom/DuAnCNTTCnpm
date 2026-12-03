@@ -132,18 +132,18 @@ export default function StudentActivityDetail() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
-          {!act.online && <Section title="Thông tin hoạt động">
+          {(act.location || act.endAt) && <Section title="Thông tin hoạt động">
             <DetailList items={[
               ['Đơn vị tổ chức', act.unit ?? 'Chưa xác định'],
-              ...(act.online ? [] : [['Địa điểm', act.location ?? 'Chưa xác định'] as [string, string]]),
+              ...(!act.location ? [] : [['Địa điểm', act.location ?? 'Chưa xác định'] as [string, string]]),
               ['Bắt đầu', fmt(act.startAt)],
               ['Kết thúc', act.endAt ? fmt(act.endAt) : 'Chưa xác định'],
-              ...(act.online ? [] : [['Số lượng', `${act.registered}/${act.capacity ?? '—'} người`] as [string, string]]),
+              ...(!act.capacity ? [] : [['Số lượng', `${act.registered}/${act.capacity ?? '—'} người`] as [string, string]]),
               ['Đối tượng', audience],
             ]} />
           </Section>}
-          <Section title={act.online ? 'Nội dung' : 'Mô tả'}>
-            <p className={`text-slate-800 leading-relaxed whitespace-pre-wrap break-words ${act.online ? 'text-[15px]' : 'text-sm'}`}>{act.description ? <Linkify text={act.description} /> : 'Không có mô tả.'}</p>
+          <Section title={!act.location && !act.endAt ? 'Nội dung' : 'Mô tả'}>
+            <p className={`text-slate-800 leading-relaxed whitespace-pre-wrap break-words ${(!act.location && !act.endAt) ? 'text-[15px]' : 'text-sm'}`}>{act.description ? <Linkify text={act.description} /> : 'Không có mô tả.'}</p>
           </Section>
         </div>
 
