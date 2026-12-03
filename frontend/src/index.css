@@ -377,6 +377,7 @@ h1, h2, h3, h4, h5, h6 {
 .badge {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap; /* nhãn trạng thái luôn trên một dòng */
   padding: 2px 8px;
   border-radius: 20px;
   font-size: 12px;
