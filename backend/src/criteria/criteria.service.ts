@@ -109,9 +109,15 @@ export class CriteriaService {
       orderBy: { activity: { startAt: 'desc' } },
     });
 
+    // Khai báo ngoài Khoa đã xác minh: tính vào số lần của tiêu chí cùng nhóm (chưa có điểm, vì khai báo không gắn mục quy chế).
+    const external = (await this.prisma.declaration.findMany({ where: { studentId: student.id, status: 'VERIFIED' } }))
+      .map((d) => ({ d, info: (d.details ?? {}) as any }))
+      .filter(({ info }) => info.external && info.startDate && new Date(info.startDate) >= semester.startDate && new Date(info.startDate) <= semester.endDate);
+
     const items = criteria.map((c) => {
       const done = attended.filter((p) => p.activity.category === c.group);
-      const current = done.length;
+      const ext = external.filter(({ info }) => info.type === c.group);
+      const current = done.length + ext.length;
       return {
         id: c.id,
         name: c.name,
@@ -122,7 +128,10 @@ export class CriteriaService {
         pct: Math.min(Math.round((current / c.requirement) * 100), 100),
         points: c.points,
         earned: this.earned(c.points, done.map((p) => p.activity.points)),
-        done: done.map((p) => ({ name: p.activity.title, date: p.activity.startAt, points: p.activity.points, status: 'Đã xác minh' })),
+        done: [
+          ...done.map((p) => ({ name: p.activity.title, date: p.activity.startAt, points: p.activity.points, status: 'Đã xác minh' })),
+          ...ext.map(({ d, info }) => ({ name: d.activityName, date: new Date(info.startDate), points: 0, status: 'Đã xác minh' })),
+        ],
       };
     });
     const estimated = Math.min(items.reduce((sum, i) => sum + i.earned, 0), 100);
