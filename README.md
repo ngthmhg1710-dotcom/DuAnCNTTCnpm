@@ -134,7 +134,7 @@ Role được lấy từ user nội bộ sau OAuth và không phụ thuộc role
 - `STAFF`
 - `ADMIN`
 
-## Mock partner API
+## Mock API hệ thống bên ngoài
 ```bash
 curl -H "x-api-key: mock-partner-key" http://localhost:3000/api/mock/partner/students
 ```
