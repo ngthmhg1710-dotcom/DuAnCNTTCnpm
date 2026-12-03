@@ -196,7 +196,7 @@ export default function StudentActivities() {
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-emerald-700 font-semibold whitespace-nowrap">{drl ? `+${drl.points}` : '—'}</td>
+                          <td className="px-4 py-3 text-emerald-700 font-semibold whitespace-nowrap">{drl ? drl.points : '—'}</td>
                           <td className="px-4 py-3 text-slate-600 text-xs whitespace-nowrap">{fmtTime(a.startAt)}{a.endAt ? <><br />→ {fmtTime(a.endAt)}</> : ''}</td>
                           <td className="px-4 py-3 text-slate-600 text-xs whitespace-nowrap">{a.registrable === false ? '—' : a.capacity ? (left! <= 0 ? 'Đã đủ chỗ' : `${a.registered}/${a.capacity}`) : `${a.registered} người`}</td>
                           <td className="px-4 py-3">{statusBadge(a.status)}</td>
