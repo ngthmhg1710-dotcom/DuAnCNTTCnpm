@@ -27,7 +27,7 @@ export class IntegrationsController {
 
 // Hệ thống bên ngoài ĐẨY dữ liệu vào hệ thống (không đăng nhập, chỉ cần API key của kết nối tương ứng).
 // Body: { "data": [ ... ] } cùng định dạng dòng như khi hệ thống kéo; qua cùng luồng Validation → Mapping → Business Logic → DB.
-@ApiTags('Partner (đẩy dữ liệu)')
+@ApiTags('Hệ thống bên ngoài (đẩy dữ liệu)')
 @ApiSecurity('x-api-key')
 @Controller('partner')
 export class PartnerIngestController {
@@ -49,7 +49,7 @@ export class PartnerIngestController {
 
 // Hệ thống bên ngoài giả lập để thử đồng bộ (không cần đăng nhập, chỉ cần API key).
 // Hai endpoint participations/declarations cố ý có vài dòng sai để thử luồng ghi nhận lỗi và thử lại.
-@ApiTags('Mock partner')
+@ApiTags('Mock hệ thống bên ngoài')
 @ApiSecurity('x-api-key')
 @Controller('mock/partner')
 export class MockPartnerController {

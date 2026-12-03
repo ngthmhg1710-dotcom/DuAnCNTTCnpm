@@ -50,7 +50,7 @@ async function bootstrap() {
         '',
         '**Cách thử ("Try it out"):**',
         '1. Các endpoint cần đăng nhập: mở `POST /api/auth/login`, bấm Try it out → Execute. Cookie phiên được lưu, các endpoint khác dùng luôn (tài khoản mẫu có trong README).',
-        '2. Các endpoint `Mock partner`: bấm **Authorize**, nhập API key (mặc định `mock-partner-key`). Thiếu hoặc sai key trả 401.',
+        '2. Các endpoint `Mock hệ thống bên ngoài`: bấm **Authorize**, nhập API key (mặc định `mock-partner-key`). Thiếu hoặc sai key trả 401.',
         '',
         'Ký hiệu trong mô tả: SV = sinh viên, CB = cán bộ, AD = admin.',
       ].join('\n'),

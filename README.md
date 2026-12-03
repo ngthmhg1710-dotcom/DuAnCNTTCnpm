@@ -4,7 +4,7 @@
 - Frontend: React.js + TypeScript + Vite, Ant Design, ECharts
 - Backend: Node.js + NestJS + TypeScript, RESTful API, OAuth 2.0 / OpenID Connect (Google) + HttpOnly Session Cookie, RBAC
 - Database: PostgreSQL + Prisma ORM
-- Tích hợp: REST/JSON/HTTPS, OpenAPI/Swagger, API Key cho mock partner
+- Tích hợp: REST/JSON/HTTPS, OpenAPI/Swagger, API Key cho mock hệ thống bên ngoài
 - Phân tích: PostgreSQL aggregation + business metrics tại backend + ECharts
 - Triển khai: Docker, Docker Compose, Nginx; sẵn sàng cho VPS/Cloud
 
