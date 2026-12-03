@@ -235,7 +235,6 @@ export default function StaffActivityCreate() {
             <input id="activitycreate-f3" className="input" placeholder="Tên đơn vị / CLB" value={form.unit} onChange={set('unit')} />
           </div>}
 
-          {!form.online && <>
           {/* Image Upload Box */}
           <div className="col-span-2">
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
@@ -285,10 +284,11 @@ export default function StaffActivityCreate() {
             )}
           </div>
 
-          {!form.online && <div>
+          {!form.online && <>
+          <div>
             <label htmlFor="activitycreate-f4" className="block text-sm font-medium text-slate-700 mb-1.5">Số lượng tối đa</label>
             <input id="activitycreate-f4" type="number" min={1} className="input" placeholder="Để trống nếu không giới hạn" value={form.capacity} onChange={set('capacity')} />
-          </div>}
+          </div>
           <div className="col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="activitycreate-classes" className="block text-sm font-medium text-slate-700 mb-1.5">Đối tượng: lớp</label>

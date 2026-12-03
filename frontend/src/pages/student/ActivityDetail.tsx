@@ -105,7 +105,7 @@ export default function StudentActivityDetail() {
             <h1 className="text-2xl font-bold text-slate-800 leading-snug">{act.title}</h1>
             <div className="flex flex-wrap items-center gap-2 mt-3">
               {statusBadge(act.status)}
-              <Chip tone={act.online ? 'blue' : undefined}>{act.online ? 'Online' : 'Offline'}</Chip>
+              {act.online && <Chip tone="blue">Online</Chip>}
               <Chip>{act.category}</Chip>
               {full && <Chip tone="amber">Đã đủ số lượng</Chip>}
             </div>
