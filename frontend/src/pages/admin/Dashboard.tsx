@@ -64,7 +64,7 @@ export default function AdminDashboard() {
       />
 
       {/* Số liệu chính */}
-      <section aria-label="Số liệu chính" className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+      <section aria-label="Số liệu chính" className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         <StatCard icon={<TeamOutlined />} tone="bg-blue-50 text-blue-600" label="Tổng tài khoản" value={fmt(total)} hint="Trong hệ thống" onClick={() => navigate('/admin/accounts')} />
         <StatCard icon={<UserOutlined />} tone="bg-sky-50 text-sky-600" label="Sinh viên" value={fmt(countOf('Sinh viên'))} hint="Tài khoản sinh viên" onClick={() => navigate('/admin/accounts')} />
         <StatCard icon={<SafetyCertificateOutlined />} tone="bg-emerald-50 text-emerald-600" label="Cán bộ và Admin" value={fmt(countOf('Cán bộ') + countOf('Admin'))} hint="Tài khoản quản lý" onClick={() => navigate('/admin/accounts')} />
