@@ -209,6 +209,17 @@ export class DeclarationsService {
       include: { student: { include: { user: true } } },
     });
 
+    // Xác minh khai báo hoạt động trong hệ thống = ghi nhận đã tham gia (cộng số hoạt động và điểm theo hoạt động).
+    // ponytail: khai báo ngoài Khoa (không có activityId) chưa có điểm, cần quy ước cách tính.
+    const activityId = (declaration.details as any)?.activityId;
+    if (dto.action === 'approve' && activityId) {
+      await this.prisma.participation.upsert({
+        where: { studentId_activityId: { studentId: declaration.studentId, activityId } },
+        update: { status: 'ATTENDED', joinedAt: new Date() },
+        create: { studentId: declaration.studentId, activityId, status: 'ATTENDED', joinedAt: new Date() },
+      });
+    }
+
     const notice: Record<string, [string, string]> = {
       approve: ['Xác minh', `Khai báo ${code} đã được xác minh.`],
       reject: ['Xác minh', `Khai báo ${code} bị từ chối: ${dto.note}`],
