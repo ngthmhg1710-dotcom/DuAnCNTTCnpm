@@ -5,6 +5,7 @@ import { getActivity, type ActivityDetail as ActivityDetailType } from '../../li
 import { statusBadge } from '../../components/ui/Badge'
 import { BackLink } from '../../components/ui/PageParts'
 import { usePaged } from '../../components/ui/Pagination'
+import { BellOutlined } from '@ant-design/icons'
 
 const tabs = ['Tổng quan', 'Người đăng ký / tham gia']
 
@@ -41,7 +42,7 @@ export default function StaffActivityDetail() {
         </div>
         <div className="flex gap-2 flex-wrap justify-end">
           <button onClick={() => navigate(`/staff/participations?activityId=${id}`)} className="btn-secondary">Điểm danh</button>
-          <button onClick={() => navigate(`/staff/messages?activityId=${id}`)} className="btn-secondary">🔔 Gửi nhắc nhở</button>
+          <button onClick={() => navigate(`/staff/messages?activityId=${id}`)} className="btn-secondary gap-1.5"><BellOutlined aria-hidden="true" /> Gửi nhắc nhở</button>
           <button onClick={() => navigate(`/staff/activities/${id}/edit`)} className="btn-secondary">Chỉnh sửa</button>
         </div>
       </div>

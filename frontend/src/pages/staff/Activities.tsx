@@ -1,4 +1,4 @@
-import { AppstoreOutlined, CalendarOutlined, TeamOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, CalendarOutlined, TeamOutlined, UnorderedListOutlined, PictureOutlined } from '@ant-design/icons'
 import IconButton from '../../components/ui/IconButton'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -249,7 +249,7 @@ export default function StaffActivities() {
                             <img src={a.imageUrl} alt={a.title} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200" />
                           ) : (
                             <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0 text-base">
-                              🖼️
+                              <PictureOutlined aria-hidden="true" />
                             </div>
                           )}
                           <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-left hover:text-blue-600 hover:underline">{a.title}</button> <span className={`ml-1.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${a.online ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>{a.online ? 'Online' : 'Offline'}</span>

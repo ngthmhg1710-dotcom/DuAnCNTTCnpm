@@ -6,6 +6,7 @@ import { Toast } from '../../components/ui/Toast'
 import { BackLink, PageHeader } from '../../components/ui/PageParts'
 import { DRL_SECTIONS } from '../../data/drl'
 import { createDeclaration, getActivities, getCategories, getDeclaration, updateDeclaration, type Activity, type EvidenceFile } from '../../lib/api'
+import { PaperClipOutlined, FileTextOutlined } from '@ant-design/icons'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) : '')
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
@@ -164,7 +165,7 @@ export default function DeclarationCreate() {
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm font-medium text-slate-700 mb-1.5">Minh chứng</label>
             <div className="border-2 border-dashed border-slate-200 rounded-lg p-6 text-center">
-              <div className="text-slate-400 text-sm mb-2">📎 Kéo thả file hoặc click để chọn</div>
+              <div className="text-slate-400 text-sm mb-2"><PaperClipOutlined aria-hidden="true" /> Kéo thả file hoặc click để chọn</div>
               <div className="text-slate-400 text-xs">Chấp nhận: PDF, JPG, PNG · Tối đa 3 file · PDF tối đa 2MB</div>
               <input type="file" className="hidden" id="fileUpload" multiple onChange={async e => {
                 const read = await Promise.all(Array.from(e.target.files ?? []).map(readEvidence))
@@ -180,7 +181,7 @@ export default function DeclarationCreate() {
               <div className="mt-2 space-y-1">
                 {files.map((f, i) => (
                   <div key={i} className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg text-sm">
-                    📄 <span className="text-slate-700">{f.name}</span>
+                    <FileTextOutlined aria-hidden="true" /> <span className="text-slate-700">{f.name}</span>
                     <button onClick={() => setFiles(prev => prev.filter((_, j) => j !== i))} className="ml-auto text-slate-400 hover:text-red-500">&times;</button>
                   </div>
                 ))}

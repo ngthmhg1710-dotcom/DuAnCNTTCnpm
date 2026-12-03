@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CheckCircleOutlined } from '@ant-design/icons'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -13,7 +14,7 @@ export default function ForgotPassword() {
           <p className="text-slate-500 text-sm mb-6">Nhập email trường của bạn để nhận link đặt lại mật khẩu.</p>
           {sent ? (
             <div className="bg-green-50 border border-green-200 text-green-700 rounded-lg px-4 py-4 text-sm">
-              ✓ Đã gửi email đặt lại mật khẩu đến <strong>{email}</strong>. Vui lòng kiểm tra hộp thư.
+              <CheckCircleOutlined aria-hidden="true" /> Đã gửi email đặt lại mật khẩu đến <strong>{email}</strong>. Vui lòng kiểm tra hộp thư.
             </div>
           ) : (
             <form onSubmit={e => { e.preventDefault(); setSent(true) }} className="space-y-4">

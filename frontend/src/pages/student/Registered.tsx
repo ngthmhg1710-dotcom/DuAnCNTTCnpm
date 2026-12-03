@@ -1,13 +1,7 @@
 import IconButton from '../../components/ui/IconButton'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  UnorderedListOutlined,
-  AppstoreOutlined,
-  CalendarOutlined,
-  ClockCircleOutlined,
-  EnvironmentOutlined
-} from '@ant-design/icons'
+import { UnorderedListOutlined, AppstoreOutlined, CalendarOutlined, ClockCircleOutlined, EnvironmentOutlined, PictureOutlined } from '@ant-design/icons'
 import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
@@ -225,7 +219,7 @@ export default function StudentRegistered() {
                         <div className="flex items-center gap-3">
                           {r.imageUrl
                             ? <img src={r.imageUrl} alt="" loading="lazy" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200" />
-                            : <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0" aria-hidden="true">🖼️</div>}
+                            : <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0" aria-hidden="true"><PictureOutlined /></div>}
                           <button onClick={() => navigate(`/student/activities/${r.activityId}`)} className="text-left hover:text-blue-600 hover:underline">{r.activity}</button>
                         </div>
                       </td>

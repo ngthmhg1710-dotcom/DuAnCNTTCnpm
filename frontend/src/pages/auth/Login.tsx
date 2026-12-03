@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, Card, Typography, Tabs, Input, message, Alert, Modal } from 'antd'
-import { GoogleOutlined, UserOutlined, LockOutlined, SafetyCertificateOutlined, QuestionCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { GoogleOutlined, UserOutlined, LockOutlined, SafetyCertificateOutlined, QuestionCircleOutlined, InfoCircleOutlined, WarningOutlined } from '@ant-design/icons'
 import { loginWithCredentials, loginWithOAuth } from '../../lib/api'
 
 import bgImage from '../../assets/background.jpg'
@@ -214,7 +214,7 @@ export default function Login() {
                   onChange={(e) => { setAdminPassword(e.target.value); setPwError('') }}
                   className="rounded-xl"
                 />
-                {pwError && <p className="text-xs text-red-600 mt-1.5">⚠ {pwError}</p>}
+                {pwError && <p className="text-xs text-red-600 mt-1.5"><WarningOutlined aria-hidden="true" /> {pwError}</p>}
               </div>
 
               <Button
@@ -265,7 +265,7 @@ export default function Login() {
             <li>Nếu là lần đầu đăng nhập, hệ thống sẽ tự động tạo hồ sơ sinh viên của bạn.</li>
           </ol>
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-800 text-xs mt-3">
-            ⚠️ <strong>Lưu ý:</strong> Nếu dùng email cá nhân (như Gmail cá nhân), hệ thống sẽ từ chối truy cập. Vui lòng đăng xuất và chọn lại email TDTU.
+            <WarningOutlined aria-hidden="true" /> <strong>Lưu ý:</strong> Nếu dùng email cá nhân (như Gmail cá nhân), hệ thống sẽ từ chối truy cập. Vui lòng đăng xuất và chọn lại email TDTU.
           </div>
         </div>
       </Modal>

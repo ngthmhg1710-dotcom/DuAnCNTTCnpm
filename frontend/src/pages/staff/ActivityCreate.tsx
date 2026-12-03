@@ -4,7 +4,7 @@ import { Toast } from '../../components/ui/Toast'
 import { createActivity, getActivity, getCategories, updateActivity } from '../../lib/api'
 import { DRL_SECTIONS, DRL_SECTION_MAX, findDrlOption } from '../../data/drl'
 import { DatePicker, Select } from 'antd'
-import { EnvironmentOutlined, GlobalOutlined } from '@ant-design/icons'
+import { EnvironmentOutlined, GlobalOutlined, DeleteOutlined, PictureOutlined, BellOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
 import { BackLink } from '../../components/ui/PageParts'
@@ -293,7 +293,7 @@ export default function StaffActivityCreate() {
                     onClick={() => setForm(f => ({ ...f, imageUrl: '' }))}
                     className="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700 transition-colors shadow"
                   >
-                    🗑️ Xóa ảnh minh họa
+                    <DeleteOutlined aria-hidden="true" /> Xóa ảnh minh họa
                   </button>
                 </div>
               </div>
@@ -308,7 +308,7 @@ export default function StaffActivityCreate() {
                     onChange={handleFileChange}
                   />
                   <label htmlFor="activity-image-file" className="cursor-pointer flex flex-col items-center justify-center gap-1.5">
-                    <span className="text-3xl">🖼️</span>
+                    <PictureOutlined className="text-3xl" aria-hidden="true" />
                     <span className="text-sm font-semibold text-blue-600 hover:underline">Nhấn để chọn hình ảnh từ thiết bị</span>
                     <span className="text-xs text-slate-400">Hỗ trợ JPG, PNG, WEBP (Tối đa 5MB)</span>
                   </label>
@@ -374,7 +374,7 @@ export default function StaffActivityCreate() {
             <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
           </div>
           {!pasted && <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-            <div className="font-medium text-slate-800 text-sm">🔔 Tự động nhắc sinh viên đã đăng ký</div>
+            <div className="font-medium text-slate-800 text-sm"><BellOutlined aria-hidden="true" /> Tự động nhắc sinh viên đã đăng ký</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="activitycreate-remind" className="block text-sm font-medium text-slate-700 mb-1.5">Nhắc trước giờ bắt đầu</label>

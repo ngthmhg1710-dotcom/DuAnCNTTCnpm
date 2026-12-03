@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getStudent, getStudentCriteriaProgress, type StudentDetail as StudentDetailType } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 import { BackLink } from '../../components/ui/PageParts'
+import { WarningOutlined, CheckCircleOutlined } from '@ant-design/icons'
 
 const tabs = ['Thông tin', 'Hoạt động', 'Khai báo', 'Cảnh báo', 'Thống kê', 'Tiêu chí']
 
@@ -136,12 +137,12 @@ export default function StaffStudentDetail() {
         <div className="space-y-3">
           {s.participation !== 'Cao' ? (
             <div className="card p-5 bg-red-50 border border-red-200">
-              <div className="font-semibold text-red-800 mb-1">⚠️ Mức tham gia {s.participation === 'Thấp' ? 'thấp' : 'trung bình'}</div>
+              <div className="font-semibold text-red-800 mb-1"><WarningOutlined aria-hidden="true" /> Mức tham gia {s.participation === 'Thấp' ? 'thấp' : 'trung bình'}</div>
               <div className="text-red-700 text-sm">Sinh viên chỉ tham gia {s.activities} hoạt động. Nên tham gia thêm để đạt mức tham gia cao (≥ 6 hoạt động/học kỳ).</div>
             </div>
           ) : (
             <div className="card p-5 bg-green-50 border border-green-200">
-              <div className="font-semibold text-green-800">✅ Không có cảnh báo</div>
+              <div className="font-semibold text-green-800"><CheckCircleOutlined aria-hidden="true" /> Không có cảnh báo</div>
               <div className="text-green-700 text-sm mt-1">Sinh viên đang tham gia tốt các hoạt động.</div>
             </div>
           )}
@@ -196,7 +197,7 @@ export default function StaffStudentDetail() {
                   <div className="text-xs text-slate-500">Học kỳ {progress.semester ?? '—'} · Điểm ước tính</div>
                   <div className="text-2xl font-bold text-slate-800 mt-1">{progress.estimated}/{progress.maxTotal} <span className="text-sm font-medium text-slate-500">· Dự kiến {progress.rank}</span></div>
                 </div>
-                <p className="text-xs text-amber-700 sm:whitespace-nowrap">⚠️ Điểm tham khảo, không phải điểm rèn luyện chính thức.</p>
+                <p className="text-xs text-amber-700 sm:whitespace-nowrap"><WarningOutlined aria-hidden="true" /> Điểm tham khảo, không phải điểm rèn luyện chính thức.</p>
               </div>
               <div className="card overflow-hidden">
                 <div className="overflow-x-auto">

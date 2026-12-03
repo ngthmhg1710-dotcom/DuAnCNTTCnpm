@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { EvidenceFile } from '../../lib/api'
+import { FileTextOutlined } from '@ant-design/icons'
 
 // Browsers block top-level navigation to data: URLs, so images open in an in-page overlay
 // and PDFs are converted to a blob: URL first.
@@ -21,7 +22,7 @@ export default function Evidence({ files }: { files?: EvidenceFile[] }) {
           </button>
         ) : (
           <button key={i} type="button" onClick={() => openPdf(f)} className="flex items-center gap-2 bg-slate-50 px-3 py-3 rounded-lg text-sm text-slate-700 hover:bg-slate-100">
-            📄 <span className="truncate">{f.name}</span>
+            <FileTextOutlined aria-hidden="true" /> <span className="truncate">{f.name}</span>
           </button>
         ))}
       </div>
