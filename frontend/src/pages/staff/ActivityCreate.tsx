@@ -121,17 +121,21 @@ export default function StaffActivityCreate() {
   const handleSave = async (publish: boolean) => {
     const on = pasted ? parseOnline(form.description) : null
     const title = on ? on.title : form.title.trim()
-    // Dán nội dung: không nhập ngày bắt đầu thì lấy thời điểm đăng.
-    const startAt = on ? form.startAt || dayjs().format(LOCAL) : form.startAt
+    // Không nhập ngày bắt đầu thì lấy thời điểm đăng.
+    const startAt = form.startAt || dayjs().format(LOCAL)
     if (!title || !form.category || !startAt) {
-      setToast(on ? 'Vui lòng dán nội dung hoạt động và chọn mục lớn.' : 'Vui lòng nhập tên hoạt động, mục lớn và ngày bắt đầu.')
+      setToast(on ? 'Vui lòng dán nội dung hoạt động và chọn mục lớn.' : 'Vui lòng nhập tên hoạt động và chọn mục lớn.')
       return
     }
     if (form.capacity && (!Number.isInteger(Number(form.capacity)) || Number(form.capacity) < 1)) {
       setToast('Số lượng tối đa phải là số nguyên lớn hơn 0.')
       return
     }
-    if (form.endAt && new Date(form.endAt) <= new Date(form.startAt)) {
+    if (!form.endAt) {
+      setToast('Vui lòng chọn ngày giờ kết thúc.')
+      return
+    }
+    if (new Date(form.endAt) <= new Date(startAt)) {
       setToast('Thời gian kết thúc phải sau thời gian bắt đầu.')
       return
     }
@@ -326,13 +330,13 @@ export default function StaffActivityCreate() {
           </div>}
           </>}
           <div>
-            <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ) <span className="text-red-500">*</span></label>
-            <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" placeholder="Chọn ngày giờ bắt đầu"
+            <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ)</label>
+            <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" placeholder="Để trống = lấy thời điểm đăng"
               value={form.startAt ? dayjs(form.startAt) : null}
               onChange={d => setForm(f => ({ ...f, startAt: d ? d.format(LOCAL) : '' }))} />
           </div>
           <div>
-            <label htmlFor="activitycreate-f7" className="block text-sm font-medium text-slate-700 mb-1.5">Kết thúc (ngày, giờ)</label>
+            <label htmlFor="activitycreate-f7" className="block text-sm font-medium text-slate-700 mb-1.5">Kết thúc (ngày, giờ) <span className="text-red-500">*</span></label>
             <DatePicker id="activitycreate-f7" {...pickerProps} className="w-full" placeholder="Chọn ngày giờ kết thúc"
               value={form.endAt ? dayjs(form.endAt) : null}
               minDate={form.startAt ? dayjs(form.startAt) : undefined}
