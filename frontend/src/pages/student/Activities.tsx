@@ -165,7 +165,7 @@ export default function StudentActivities() {
                       <h3 className="text-base font-bold leading-snug line-clamp-2">
                         <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`text-left text-slate-800 hover:text-blue-700 ${CLICKABLE}`} title={a.title}>{a.title}</button>
                       </h3>
-                      {a.online && <div className="mb-2"><Chip tone="blue">Online · làm qua form, không đăng ký tại đây</Chip></div>}
+                      <div className="mb-2"><Chip tone={a.online ? 'blue' : 'slate'}>{a.online ? 'Online · làm qua form, không đăng ký tại đây' : 'Offline'}</Chip></div>
                       {a.unit && <p className="text-xs text-slate-500 mt-1 truncate" title={a.unit}>{a.unit}</p>}
                     </div>
 

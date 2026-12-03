@@ -151,7 +151,7 @@ export default function StaffActivities() {
             {filtered.map(a => (
               <div key={a.id} className="card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-sm leading-snug text-left hover:text-blue-600 hover:underline">{a.title}</button> {a.online && <span className="ml-1.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700">Online</span>}
+                  <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-sm leading-snug text-left hover:text-blue-600 hover:underline">{a.title}</button> <span className={`ml-1.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${a.online ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>{a.online ? 'Online' : 'Offline'}</span>
                   <div className="shrink-0">{statusBadge(a.status)}</div>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs text-slate-500">
@@ -195,7 +195,7 @@ export default function StaffActivities() {
                               🖼️
                             </div>
                           )}
-                          <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-left hover:text-blue-600 hover:underline">{a.title}</button> {a.online && <span className="ml-1.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700">Online</span>}
+                          <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-left hover:text-blue-600 hover:underline">{a.title}</button> <span className={`ml-1.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${a.online ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>{a.online ? 'Online' : 'Offline'}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-slate-600 text-xs">{a.category}</td>
