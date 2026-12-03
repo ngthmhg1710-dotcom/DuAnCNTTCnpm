@@ -169,7 +169,7 @@ export default function StaffActivities() {
           {/* Desktop Table View */}
           <div className="hidden md:block card overflow-hidden">
             <div className="table-responsive-wrapper">
-              <table className="w-full min-w-[750px] text-sm">
+              <table className="w-full min-w-[900px] text-sm">
                 <thead>
                   <tr className="table-header">
                     <th className="text-left px-4 py-3">Tên hoạt động</th>
@@ -178,7 +178,7 @@ export default function StaffActivities() {
                     <th className="text-left px-4 py-3">Thời gian</th>
                     <th className="text-left px-4 py-3">Đăng ký</th>
                     <th className="text-left px-4 py-3">Trạng thái</th>
-                    <th className="text-right px-4 py-3">Thao tác</th>
+                    <th className="text-right px-4 py-3 whitespace-nowrap">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -201,7 +201,7 @@ export default function StaffActivities() {
                       <td className="px-4 py-3 text-slate-600 text-xs">{new Date(a.startAt).toLocaleDateString('vi-VN')}</td>
                       <td className="px-4 py-3 text-slate-600">{a.registered}/{a.capacity ?? '—'}</td>
                       <td className="px-4 py-3">{statusBadge(a.status)}</td>
-                      <td className="px-4 py-3"><div className="flex justify-end gap-1 flex-wrap">{buttons(a, false)}</div></td>
+                      <td className="px-4 py-3"><div className="flex justify-end gap-1 flex-nowrap whitespace-nowrap">{buttons(a, false)}</div></td>
                     </tr>
                   ))}
                   {filtered.length === 0 && (
