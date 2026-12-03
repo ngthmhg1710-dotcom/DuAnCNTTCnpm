@@ -70,6 +70,8 @@ export class MockPartnerController {
       data: [
         { externalId: 'DOAN-001', title: 'Hiến máu nhân đạo', category: 'Cộng đồng tình nguyện', unit: 'Đoàn trường', location: 'Hội trường A', startAt: at(14), endAt: at(14.2), capacity: 100 },
         { externalId: 'DOAN-002', title: 'Hội thảo Kỹ năng nghề nghiệp', category: 'Học tập & Học thuật', unit: 'Khoa CNTT', location: 'Phòng B1.02', startAt: at(21), capacity: 150 },
+        { externalId: 'DOAN-004', title: 'Chiến dịch Mùa hè xanh (đã diễn ra)', category: 'Cộng đồng & Tình nguyện', unit: 'Đoàn trường', location: 'Quận 7', startAt: at(-10), endAt: at(-9.8), capacity: 200 },
+        { externalId: 'DOAN-005', title: 'Tọa đàm Khởi nghiệp (đã diễn ra)', category: 'Học tập & Học thuật', unit: 'Khoa CNTT', location: 'Hội trường B', startAt: at(-5), endAt: at(-4.9) },
         { externalId: 'DOAN-003', title: 'Giải bóng đá sinh viên', category: 'Chính trị xã hội văn hóa thể thao', unit: 'Hội sinh viên', location: 'Sân vận động', startAt: at(30) },
       ],
     };
@@ -97,7 +99,10 @@ export class MockPartnerController {
       data: [
         { mssv: '521H0001', activityExternalId: 'DOAN-001', status: 'REGISTERED' },
         { mssv: '521H0002', activityExternalId: 'DOAN-002', status: 'REGISTERED' },
-        { mssv: '521H0003', activityExternalId: 'DOAN-001', status: 'REGISTERED' },
+        { mssv: '52300095', activityExternalId: 'DOAN-001', status: 'REGISTERED' },
+        { mssv: '521H0001', activityExternalId: 'DOAN-004', status: 'ATTENDED' }, // đã diễn ra: ghi nhận tham gia, cộng điểm sau khi công bố
+        { mssv: '521H0002', activityExternalId: 'DOAN-004', status: 'ATTENDED' },
+        { mssv: '52300095', activityExternalId: 'DOAN-005', status: 'ABSENT' },
         { mssv: 'KHONGCO', activityExternalId: 'DOAN-001', status: 'REGISTERED' }, // lỗi cố ý: MSSV không tồn tại
         { mssv: '521H0001', activityExternalId: 'KHONG-CO-999', status: 'REGISTERED' }, // lỗi cố ý: hoạt động không tìm thấy
       ],
