@@ -117,29 +117,27 @@ export default function StaffActivities() {
         <button onClick={() => navigate('/staff/activities/create')} className="btn-primary self-start sm:self-auto">+ Tạo hoạt động</button>
       </div>
 
-      <div className="card mb-5 p-4 flex flex-col sm:flex-row gap-3 flex-wrap items-stretch sm:items-center">
-        <input className="input w-full sm:w-auto sm:max-w-[16rem]" placeholder="Tìm theo tên..." value={search} onChange={e => setSearch(e.target.value)} />
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo mục" value={category} onChange={e => setCategory(e.target.value)}>
+      <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <input className="input sm:col-span-2" placeholder="Tìm theo tên..." aria-label="Tìm hoạt động" value={search} onChange={e => setSearch(e.target.value)} />
+        <select className="select w-full" aria-label="Lọc theo mục" value={category} onChange={e => setCategory(e.target.value)}>
           <option value="">Tất cả loại</option>
           {categories.map(c => <option key={c}>{c}</option>)}
         </select>
-        <select className="select w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
+        <select className="select w-full" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
           <option value="">Tất cả trạng thái</option>
           {['Nháp', 'Đang mở', 'Đóng đăng ký', 'Đã kết thúc', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}
         </select>
-        <div className="flex flex-wrap items-center gap-3 w-full">
-          <select className="select w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
-            <option value="">Tất cả học kỳ</option>
-            {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
-          </select>
-          <label className="flex items-center gap-2 text-xs text-slate-500">Từ
-            <input type="date" className="input !w-auto" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
-          </label>
-          <label className="flex items-center gap-2 text-xs text-slate-500">đến
-            <input type="date" className="input !w-auto" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
-          </label>
-          {hasFilter && <button onClick={clearFilters} className="btn-secondary text-xs">Xóa bộ lọc</button>}
-        </div>
+        <select className="select w-full" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
+          <option value="">Tất cả học kỳ</option>
+          {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
+        </select>
+        <label className="block text-xs text-slate-500">Từ ngày
+          <input type="date" className="input mt-1" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
+        </label>
+        <label className="block text-xs text-slate-500">Đến ngày
+          <input type="date" className="input mt-1" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
+        </label>
+        {hasFilter ? <button onClick={clearFilters} className="btn-secondary text-sm justify-center">Xóa bộ lọc</button> : <div className="hidden lg:block" />}
       </div>
 
       {loading ? (
