@@ -65,7 +65,9 @@ export default function StaffActivityDetail() {
       {tab === 0 && (
         <div className="card p-5">
           <dl className="grid grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-            {[['Đơn vị tổ chức', a.unit ?? '—'], ['Thời gian bắt đầu', new Date(a.startAt).toLocaleString('vi-VN')], ['Thời gian kết thúc', a.endAt ? new Date(a.endAt).toLocaleString('vi-VN') : '—'], ['Địa điểm', a.location ?? '—'], ['Số lượng', `${a.registered}/${a.capacity ?? '—'}`]].map(([k, v]) => (
+            {(!a.location // dán nội dung: chỉ hiện thời gian
+              ? [['Thời gian bắt đầu', new Date(a.startAt).toLocaleString('vi-VN')], ...(a.endAt ? [['Thời gian kết thúc', new Date(a.endAt).toLocaleString('vi-VN')]] : [])]
+              : [['Đơn vị tổ chức', a.unit ?? '—'], ['Thời gian bắt đầu', new Date(a.startAt).toLocaleString('vi-VN')], ['Thời gian kết thúc', a.endAt ? new Date(a.endAt).toLocaleString('vi-VN') : '—'], ['Địa điểm', a.location ?? '—'], ['Số lượng', `${a.registered}/${a.capacity ?? '—'}`]]).map(([k, v]) => (
               <div key={k}><dt className="text-slate-500 text-xs">{k}</dt><dd className="text-slate-800 font-medium mt-0.5">{v}</dd></div>
             ))}
             <div className="col-span-2 lg:col-span-3"><dt className="text-slate-500 text-xs mb-1">Mô tả</dt><dd className="text-slate-600 text-sm whitespace-pre-wrap break-words">{a.description ? <Linkify text={a.description} /> : '—'}</dd></div>
