@@ -30,7 +30,7 @@ services:
       MOCK_API_KEY: mock-partner-key
     depends_on:
       db: { condition: service_healthy }
-    command: sh -c "npx prisma db push && node dist/src/main.js"
+    command: sh -c "npx prisma migrate deploy && node dist/src/main.js"
     expose: ["3000"]
 
   web:

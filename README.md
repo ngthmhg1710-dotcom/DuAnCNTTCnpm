@@ -46,7 +46,7 @@ cd backend
 cp .env.example .env
 npm install
 npx prisma generate
-npx prisma db push
+npx prisma migrate deploy
 npm run prisma:seed
 npm run start:dev
 ```
