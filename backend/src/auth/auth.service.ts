@@ -8,6 +8,10 @@ import { clearAuthCache } from './session-auth.guard';
 
 @Injectable()
 export class AuthService {
+  studentInfo(userId: number) {
+    return this.prisma.student.findUnique({ where: { userId }, select: { className: true, major: true, cohort: true } });
+  }
+
   async getAllUsers() {
     const [users, last] = await Promise.all([
       this.prisma.user.findMany({ orderBy: { id: 'asc' } }),

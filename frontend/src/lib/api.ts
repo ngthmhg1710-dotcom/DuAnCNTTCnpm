@@ -35,6 +35,9 @@ export type CurrentUser = {
   name: string;
   email: string;
   role: 'STUDENT' | 'STAFF' | 'ADMIN';
+  className?: string | null; // chỉ có với sinh viên
+  major?: string | null;
+  cohort?: string | null;
 };
 
 // Người dùng chỉ giữ trong bộ nhớ (không dùng localStorage); nguồn sự thật là cookie HttpOnly + /auth/me.

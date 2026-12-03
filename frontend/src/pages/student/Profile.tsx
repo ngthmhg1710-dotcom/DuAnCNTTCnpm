@@ -44,6 +44,8 @@ export default function StudentProfile() {
           ['Họ và tên', user?.name || '—'],
           ['Email trường', user?.email || '—'],
           ['Vai trò', ROLE_LABEL[user?.role ?? ''] ?? user?.role ?? '—'],
+          ['Lớp', user?.className || ''],
+          ['Ngành', user?.major || ''],
           ['Khoa', 'Công nghệ Thông tin'],
           ['Học kỳ hiện tại', semester || '—'],
         ]} />

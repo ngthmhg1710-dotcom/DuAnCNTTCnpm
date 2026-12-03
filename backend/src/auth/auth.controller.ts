@@ -57,8 +57,11 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(SessionAuthGuard)
-  me(@Req() req: any) {
-    return req.user;
+  async me(@Req() req: any) {
+    // Sinh viên: kèm lớp, ngành, khóa (null nếu chưa có) để hiện ở hồ sơ.
+    if (req.user.role !== 'STUDENT') return req.user;
+    const s = await this.auth.studentInfo(req.user.id);
+    return { ...req.user, className: s?.className ?? null, major: s?.major ?? null, cohort: s?.cohort ?? null };
   }
 
   @Get('users')
