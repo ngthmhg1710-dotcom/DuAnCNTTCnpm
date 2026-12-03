@@ -38,7 +38,7 @@ export class StudentsService {
   async importRows(rows: any[]) {
     if (!Array.isArray(rows) || rows.length === 0) throw new BadRequestException('File không có dữ liệu.');
     if (rows.length > 2000) throw new BadRequestException('Tối đa 2000 dòng mỗi lần import.');
-    let created = 0;
+    let created = 0, updated = 0;
     const errors: string[] = [];
     for (const [i, r] of rows.entries()) {
       const mssv = String(r.mssv ?? '').trim().toUpperCase();
@@ -46,7 +46,23 @@ export class StudentsService {
       if (!mssv || !name) { errors.push(`Dòng ${i + 2}: thiếu MSSV hoặc họ tên`); continue; }
       const email = String(r.email ?? '').trim().toLowerCase() || `${mssv.toLowerCase()}@student.tdtu.edu.vn`;
       const info = { className: r.className?.trim() || null, cohort: r.cohort?.trim() || cohortFromMssv(mssv), major: r.major?.trim() || null };
-      const dup = await this.prisma.user.findFirst({ where: { OR: [{ username: mssv }, { email }] } });
+      const dup = await this.prisma.user.findFirst({ where: { OR: [{ username: mssv }, { email }] }, include: { student: true } });
+      if (dup && dup.username.toUpperCase() === mssv) {
+        // MSSV đã có (vd. tạo khi đăng nhập Google): chỉ điền các trường còn trống, không đè dữ liệu đã có.
+        const s = dup.student;
+        const fill = Object.fromEntries(Object.entries(info).filter(([k, v]) => v && !(s as any)?.[k]));
+        const n = (dup.name ?? '').trim().toLowerCase();
+        const placeholder = !n || n === dup.username.toLowerCase() || n === dup.email.toLowerCase() || n === dup.email.split('@')[0].toLowerCase();
+        try {
+          if (s && Object.keys(fill).length) await this.prisma.student.update({ where: { id: s.id }, data: fill });
+          if (!s) await this.prisma.student.create({ data: { userId: dup.id, mssv, ...info } });
+          if (placeholder && name) await this.prisma.user.update({ where: { id: dup.id }, data: { name } });
+          updated++;
+        } catch {
+          errors.push(`Dòng ${i + 2}: không cập nhật được ${mssv}`);
+        }
+        continue;
+      }
       if (dup) { errors.push(`Dòng ${i + 2}: ${dup.username.toUpperCase() === mssv ? `MSSV ${mssv}` : `email ${email}`} đã tồn tại`); continue; }
       try {
         await this.prisma.user.create({ data: { username: mssv, email, name, student: { create: { mssv, ...info } } } });
@@ -55,7 +71,7 @@ export class StudentsService {
         errors.push(`Dòng ${i + 2}: không thêm được ${mssv}`);
       }
     }
-    return { created, errors };
+    return { created, updated, errors };
   }
 
   async detail(id: number) {
