@@ -76,6 +76,7 @@ export class ActivitiesService {
         endAt: dto.endAt ? new Date(dto.endAt) : null,
         capacity: dto.capacity,
         published: dto.published ?? true,
+        online: dto.online ?? false,
         targetClasses: dto.targetClasses ?? [],
         targetCohorts: dto.targetCohorts ?? [],
         ruleCode: dto.ruleCode,

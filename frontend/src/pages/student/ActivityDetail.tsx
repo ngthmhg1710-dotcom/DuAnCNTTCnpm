@@ -6,6 +6,7 @@ import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
 import { findDrlOption } from '../../data/drl'
+import Linkify from '../../components/ui/Linkify'
 import { BackLink, Chip, DetailList, Section, StateCard } from '../../components/ui/PageParts'
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
@@ -104,13 +105,14 @@ export default function StudentActivityDetail() {
             <h1 className="text-2xl font-bold text-slate-800 leading-snug">{act.title}</h1>
             <div className="flex flex-wrap items-center gap-2 mt-3">
               {statusBadge(act.status)}
+              <Chip tone={act.online ? 'blue' : undefined}>{act.online ? 'Online' : 'Offline'}</Chip>
               <Chip>{act.category}</Chip>
               {full && <Chip tone="amber">Đã đủ số lượng</Chip>}
             </div>
           </div>
 
           <div className="flex flex-col items-stretch md:items-end gap-2 shrink-0">
-            {!registered ? (
+            {act.online ? null : !registered ? (
               <button onClick={() => setShowModal(true)} disabled={!!closedReason} title={closedReason} className="btn-primary justify-center font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
                 {closedReason ?? 'Đăng ký tham gia'}
               </button>
@@ -133,15 +135,15 @@ export default function StudentActivityDetail() {
           <Section title="Thông tin hoạt động">
             <DetailList items={[
               ['Đơn vị tổ chức', act.unit ?? 'Chưa xác định'],
-              ['Địa điểm', act.location ?? 'Chưa xác định'],
+              ...(act.online ? [] : [['Địa điểm', act.location ?? 'Chưa xác định'] as [string, string]]),
               ['Bắt đầu', fmt(act.startAt)],
               ['Kết thúc', act.endAt ? fmt(act.endAt) : 'Chưa xác định'],
-              ['Số lượng', `${act.registered}/${act.capacity ?? '—'} người`],
+              ...(act.online ? [] : [['Số lượng', `${act.registered}/${act.capacity ?? '—'} người`] as [string, string]]),
               ['Đối tượng', audience],
             ]} />
           </Section>
           <Section title="Mô tả">
-            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{act.description ?? 'Không có mô tả.'}</p>
+            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{act.description ? <Linkify text={act.description} /> : 'Không có mô tả.'}</p>
           </Section>
         </div>
 

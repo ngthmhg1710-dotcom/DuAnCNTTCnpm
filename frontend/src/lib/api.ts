@@ -219,6 +219,7 @@ export type Activity = {
   endAt: string | null;
   capacity: number | null;
   published: boolean;
+  online?: boolean;
   ruleCode?: string | null;
   points?: number;
   closed?: boolean;

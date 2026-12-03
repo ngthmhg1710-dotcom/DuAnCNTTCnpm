@@ -37,7 +37,7 @@ export default function StaffActivityCreate() {
   const isEdit = !!id
   const [toast, setToast] = useState('')
   const [loading, setLoading] = useState(isEdit)
-  const [form, setForm] = useState({ title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
+  const [form, setForm] = useState({ online: false, title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
   // Lớp do admin nhập ở Admin → Danh mục. Khóa tự tính: MSSV 5xx → K(2000+xx-1996), nên liệt kê các khóa đang học quanh năm nay.
   const [classOptions, setClassOptions] = useState<string[]>([])
   const thisK = new Date().getFullYear() - 1996
@@ -59,6 +59,7 @@ export default function StaffActivityCreate() {
     if (!id) return
     getActivity(id).then(a => {
       setForm({
+        online: !!a.online,
         title: a.title,
         category: a.category,
         ruleCode: a.ruleCode ?? '',
@@ -135,18 +136,19 @@ export default function StaffActivityCreate() {
         ruleCode: form.ruleCode,
         points: form.points,
         unit: form.unit.trim() || undefined,
-        location: form.location.trim() || undefined,
+        location: form.online ? undefined : form.location.trim() || undefined,
         description: form.description.trim() || undefined,
         imageUrl: form.imageUrl.trim(), // '' = không có ảnh / xóa ảnh cũ
         targetClasses: form.targetClasses, // [] = mọi lớp
         targetCohorts: form.targetCohorts, // [] = mọi khóa
         startAt: parseIso(form.startAt)!,
         endAt: parseIso(form.endAt),
-        capacity: form.capacity ? Number(form.capacity) : undefined,
-        remindBeforeHours: form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
+        capacity: !form.online && form.capacity ? Number(form.capacity) : undefined,
+        remindBeforeHours: !form.online && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
         remindEmail: form.remindEmail,
         remindMessage: form.remindMessage.trim(),
         published: publish,
+        online: form.online,
       }
       if (isEdit) await updateActivity(id!, payload)
       else await createActivity(payload)
@@ -167,6 +169,16 @@ export default function StaffActivityCreate() {
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-4">
+          <div className="col-span-2">
+            <div className="block text-sm font-medium text-slate-700 mb-1.5">Hình thức hoạt động</div>
+            <div className="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50" role="group" aria-label="Hình thức hoạt động">
+              {([[false, 'Offline (đăng ký tại hệ thống)'], [true, 'Online (form có link)']] as const).map(([v, label]) => (
+                <button key={label} type="button" aria-pressed={form.online === v} onClick={() => setForm(f => ({ ...f, online: v }))}
+                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${form.online === v ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`}>{label}</button>
+              ))}
+            </div>
+            {form.online && <p className="text-xs text-slate-500 mt-2">Hoạt động online không có đăng ký trên hệ thống: dán nội dung bài đăng vào ô Nội dung, sinh viên chỉ xem thông tin và bấm vào các link trong đó.</p>}
+          </div>
           <div className="col-span-2">
             <label htmlFor="activitycreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Tên hoạt động <span className="text-red-500">*</span></label>
             <input id="activitycreate-f1" className="input" placeholder="Nhập tên hoạt động" value={form.title} onChange={set('title')} />
@@ -260,10 +272,10 @@ export default function StaffActivityCreate() {
             )}
           </div>
 
-          <div>
+          {!form.online && <div>
             <label htmlFor="activitycreate-f4" className="block text-sm font-medium text-slate-700 mb-1.5">Số lượng tối đa</label>
             <input id="activitycreate-f4" type="number" min={1} className="input" placeholder="Để trống nếu không giới hạn" value={form.capacity} onChange={set('capacity')} />
-          </div>
+          </div>}
           <div className="col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="activitycreate-classes" className="block text-sm font-medium text-slate-700 mb-1.5">Đối tượng: lớp</label>
@@ -282,10 +294,10 @@ export default function StaffActivityCreate() {
               {!classOptions.length && ' Chưa có lớp nào: nhờ admin thêm ở Admin → Danh mục → Lớp.'}
             </p>
           </div>
-          <div>
+          {!form.online && <div>
             <label htmlFor="activitycreate-f5" className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>
             <input id="activitycreate-f5" className="input" placeholder="Địa điểm tổ chức" value={form.location} onChange={set('location')} />
-          </div>
+          </div>}
           <div>
             <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ) <span className="text-red-500">*</span></label>
             <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" placeholder="Chọn ngày giờ bắt đầu"
@@ -300,10 +312,10 @@ export default function StaffActivityCreate() {
               onChange={d => setForm(f => ({ ...f, endAt: d ? d.format(LOCAL) : '' }))} />
           </div>
           <div className="col-span-2">
-            <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">Mô tả hoạt động</label>
-            <textarea id="activitycreate-f8" className="input min-h-[100px] resize-none" placeholder="Nội dung, mục tiêu hoạt động..." value={form.description} onChange={set('description')} />
+            <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{form.online ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
+            <textarea id="activitycreate-f8" className={`input resize-y ${form.online ? 'min-h-[320px]' : 'min-h-[100px] resize-none'}`} placeholder={form.online ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
           </div>
-          <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+          {!form.online && <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
             <div className="font-medium text-slate-800 text-sm">🔔 Tự động nhắc sinh viên đã đăng ký</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -325,7 +337,7 @@ export default function StaffActivityCreate() {
                 <p className="text-xs text-slate-400 mt-1">Biến tự điền: {'{ten}'} {'{hoatdong}'} {'{thoigian}'} {'{diadiem}'}. Đổi giờ bắt đầu thì hệ thống sẽ nhắc lại.</p>
               </div>
             )}
-          </div>
+          </div>}
         </div>
 
         <div className="flex gap-3 justify-end pt-2 border-t border-slate-100">

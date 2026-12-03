@@ -70,6 +70,7 @@ model Activity {
   startAt     DateTime
   endAt       DateTime?
   capacity    Int?
+  online      Boolean  @default(false) // true = hoạt động online (form có link): chỉ đăng thông tin, không đăng ký
   published   Boolean  @default(true)
   closed      Boolean  @default(false) // đóng đăng ký (hoạt động vẫn diễn ra)
   cancelled   Boolean  @default(false) // hủy hoạt động: giữ lại lịch sử, không tính điểm

@@ -45,6 +45,7 @@ export default function StudentActivities() {
   const [search, setSearch] = useState('')
   const [filterType, setFilterType] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
+  const [filterMode, setFilterMode] = useState('') // '', 'online', 'offline'
   const [page, setPage] = useState(1)
   const [semesters, setSemesters] = useState<Semester[]>([])
   const [semesterId, setSemesterId] = useState('')
@@ -68,13 +69,14 @@ export default function StudentActivities() {
   }, [])
 
   // Đổi bộ lọc thì về trang 1.
-  useEffect(() => { setPage(1) }, [search, filterType, filterStatus, semesterId, from, to])
+  useEffect(() => { setPage(1) }, [search, filterType, filterStatus, filterMode, semesterId, from, to])
 
   const filtered = activities
     .filter(a =>
       a.title.toLowerCase().includes(search.toLowerCase()) &&
       (!filterType || a.category === filterType) &&
       (!filterStatus || a.status === filterStatus) &&
+      (!filterMode || !!a.online === (filterMode === 'online')) &&
       (!semesterId || semesterOf(semesters, a.startAt)?.id === Number(semesterId)) &&
       (!from || a.startAt.slice(0, 10) >= from) &&
       (!to || a.startAt.slice(0, 10) <= to)
@@ -82,8 +84,8 @@ export default function StudentActivities() {
     // Đang diễn ra và sắp diễn ra (gần nhất trước) lên đầu, đã kết thúc (mới nhất trước) xuống cuối.
     .sort((x, y) => phase(x) - phase(y) || (phase(x) === 2 ? +new Date(y.startAt) - +new Date(x.startAt) : +new Date(x.startAt) - +new Date(y.startAt)))
   const shown = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  const hasFilter = !!(search || filterType || filterStatus || semesterId || from || to)
-  const clearFilters = () => { setSearch(''); setFilterType(''); setFilterStatus(''); setSemesterId(''); setFrom(''); setTo('') }
+  const hasFilter = !!(search || filterType || filterStatus || filterMode || semesterId || from || to)
+  const clearFilters = () => { setSearch(''); setFilterType(''); setFilterStatus(''); setFilterMode(''); setSemesterId(''); setFrom(''); setTo('') }
 
   return (
     <div className="page-container">
@@ -100,6 +102,11 @@ export default function StudentActivities() {
           <select className="select w-full lg:w-56" aria-label="Lọc theo mục điểm" value={filterType} onChange={e => setFilterType(e.target.value)}>
             <option value="">Tất cả mục điểm</option>
             {DRL_SECTIONS.map(s => <option key={s.name} value={s.name}>{s.article}. {s.name}</option>)}
+          </select>
+          <select className="select w-full lg:w-40" aria-label="Lọc theo hình thức" value={filterMode} onChange={e => setFilterMode(e.target.value)}>
+            <option value="">Online + Offline</option>
+            <option value="offline">Offline</option>
+            <option value="online">Online</option>
           </select>
           <select className="select w-full lg:w-48" aria-label="Lọc theo trạng thái" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
             <option value="">Tất cả trạng thái</option>
@@ -157,6 +164,7 @@ export default function StudentActivities() {
                       <h3 className="text-base font-bold leading-snug line-clamp-2">
                         <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`text-left text-slate-800 hover:text-blue-700 ${CLICKABLE}`} title={a.title}>{a.title}</button>
                       </h3>
+                      {a.online && <div className="mb-2"><Chip tone="blue">Online · làm qua form, không đăng ký tại đây</Chip></div>}
                       {a.unit && <p className="text-xs text-slate-500 mt-1 truncate" title={a.unit}>{a.unit}</p>}
                     </div>
 
@@ -170,11 +178,11 @@ export default function StudentActivities() {
 
                     <ul className="space-y-1.5 text-xs text-slate-600 pt-3 border-t border-slate-100 mt-auto">
                       <li className="flex gap-2"><CalendarOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span>{fmtTime(a.startAt)}{a.endAt ? ` → ${fmtTime(a.endAt)}` : ''}</span></li>
-                      <li className="flex gap-2"><EnvironmentOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span className="truncate" title={a.location ?? undefined}>{a.location ?? 'Chưa xác định'}</span></li>
+                      {!a.online && <li className="flex gap-2"><EnvironmentOutlined className="mt-0.5 text-slate-400" aria-hidden="true" /><span className="truncate" title={a.location ?? undefined}>{a.location ?? 'Chưa xác định'}</span></li>}
                     </ul>
 
                     {/* Số chỗ: thanh tiến độ kèm chữ, không chỉ dựa vào màu */}
-                    {a.capacity ? (
+                    {a.online ? null : a.capacity ? (
                       <div>
                         <div className="flex items-center justify-between text-xs mb-1.5">
                           <span className="text-slate-600">{a.registered}/{a.capacity} người</span>
@@ -188,8 +196,8 @@ export default function StudentActivities() {
                       <div className="text-xs text-slate-600">{a.registered} người đăng ký · không giới hạn số lượng</div>
                     )}
 
-                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full ? 'bg-gradient-to-r from-blue-200 to-sky-200 text-blue-900 hover:from-blue-300 hover:to-sky-300 border border-blue-300/60' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
-                      {myStatus ? 'Xem chi tiết' : open && !full ? 'Xem chi tiết & Đăng ký' : 'Xem chi tiết'}
+                    <button onClick={() => navigate(`/student/activities/${a.id}`)} className={`${open && !myStatus && !full && !a.online ? 'bg-gradient-to-r from-blue-200 to-sky-200 text-blue-900 hover:from-blue-300 hover:to-sky-300 border border-blue-300/60' : 'btn-secondary'} inline-flex items-center justify-center rounded-lg min-h-[44px] px-4 text-sm w-full font-semibold transition-colors`}>
+                      {myStatus || a.online ? 'Xem chi tiết' : open && !full ? 'Xem chi tiết & Đăng ký' : 'Xem chi tiết'}
                     </button>
                   </div>
                 </article>
