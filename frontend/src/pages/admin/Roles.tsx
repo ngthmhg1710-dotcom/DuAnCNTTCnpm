@@ -44,14 +44,14 @@ export default function AdminRoles() {
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="table-header">
                 <th className="text-left px-4 py-3">Vai trò</th>
-                <th className="text-left px-4 py-3">Mô tả</th>
+                <th className="text-left px-4 py-3 min-w-[220px]">Mô tả</th>
                 <th className="text-center px-4 py-3">Người dùng</th>
                 <th className="text-center px-4 py-3">Trạng thái</th>
-                <th className="text-right px-4 py-3 w-64">Thao tác</th>
+                <th className="text-right px-4 py-3 w-32">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -63,7 +63,7 @@ export default function AdminRoles() {
                       <span className="font-medium text-slate-800">{r.name}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-500 max-w-xs">{r.desc}</td>
+                  <td className="px-4 py-3 text-slate-500 min-w-[220px] max-w-xs">{r.desc}</td>
                   <td className="px-4 py-3 text-center font-semibold text-slate-700">{countUsers(r.name).toLocaleString()}</td>
                   <td className="px-4 py-3 text-center">
                     <span className={`badge border ${r.status === 'Hoạt động' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>{r.status}</span>
