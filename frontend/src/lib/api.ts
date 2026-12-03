@@ -352,7 +352,7 @@ export async function getStudents() {
 }
 
 export async function importStudents(rows: Record<string, string>[]) {
-  const { data } = await api.post<{ created: number; updated?: number; errors: string[] }>('/students/import', { rows });
+  const { data } = await api.post<{ created: number; updated?: number; errors: string[]; warnings?: string[] }>('/students/import', { rows });
   return data;
 }
 

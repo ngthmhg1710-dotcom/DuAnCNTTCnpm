@@ -1,9 +1,9 @@
 import { Modal } from './Modal'
 
-export type ImportResultData = { created: number; updated?: number; errors: string[] }
+export type ImportResultData = { created: number; updated?: number; errors: string[]; warnings?: string[] }
 
 export default function ImportResult({ result, onClose }: { result: ImportResultData; onClose: () => void }) {
-  const { created, updated, errors } = result
+  const { created, updated, errors, warnings = [] } = result
   return (
     <Modal title="Kết quả import" onClose={onClose}>
       <div className="flex gap-3 mb-4">
@@ -22,6 +22,11 @@ export default function ImportResult({ result, onClose }: { result: ImportResult
           <div className="text-xs">Dòng lỗi</div>
         </div>
       </div>
+      {warnings.length > 0 && (
+        <ul className="text-sm text-amber-700 space-y-1 max-h-40 overflow-y-auto mb-3">
+          {warnings.map(w => <li key={w}>⚠️ {w}</li>)}
+        </ul>
+      )}
       {errors.length > 0 && (
         <ul className="text-sm text-red-700 space-y-1 max-h-60 overflow-y-auto">
           {errors.map(e => <li key={e}>• {e}</li>)}
