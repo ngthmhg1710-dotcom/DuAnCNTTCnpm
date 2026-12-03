@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getDeclarations, type DeclarationRow } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
+import { usePaged } from '../../components/ui/Pagination'
 
 const statusTabs = ['Tất cả', 'Chờ xử lý', 'Cần bổ sung', 'Đã xác minh', 'Từ chối']
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN')
@@ -30,6 +31,7 @@ export default function StaffVerifications() {
   }, [verifications, tab, search])
 
   const open = (code: string) => navigate(`/staff/verifications/${code}`)
+  const { rows: pageRows, pager } = usePaged(filtered, `${tab}|${search}`)
 
   return (
     <div className="page-container">
@@ -68,7 +70,7 @@ export default function StaffVerifications() {
         <>
           {/* Điện thoại: thẻ */}
           <div className="md:hidden space-y-3">
-            {filtered.map(v => (
+            {pageRows.map(v => (
               <button key={v.code} type="button" onClick={() => open(v.code)} className="card w-full p-4 text-left space-y-2 focus-visible:outline-2 focus-visible:outline-blue-600">
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-mono text-xs font-semibold text-blue-600">{v.code}</span>
@@ -96,7 +98,7 @@ export default function StaffVerifications() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
-                  {filtered.map(v => (
+                  {pageRows.map(v => (
                     <tr key={v.code} className="table-row cursor-pointer" onClick={() => open(v.code)}>
                       <td className="px-4 py-3 font-mono text-xs text-blue-600 font-semibold whitespace-nowrap">{v.code}</td>
                       <td className="px-4 py-3">
@@ -121,6 +123,7 @@ export default function StaffVerifications() {
           </div>
         </>
       )}
+      {(filtered).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

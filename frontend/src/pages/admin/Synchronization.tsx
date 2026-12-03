@@ -3,6 +3,7 @@ import { DATA_TYPE_LABEL, getSyncErrors, getSyncHistory, retrySyncError, retrySy
 import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
+import { usePaged } from '../../components/ui/Pagination'
 
 export default function AdminSynchronization() {
   const [history, setHistory] = useState<SyncLog[]>([])
@@ -66,6 +67,7 @@ export default function AdminSynchronization() {
     ['Records lỗi còn lại', history.reduce((n, s) => n + (s.openErrors ?? 0), 0), 'bg-amber-50'],
   ]
   const open_ = errors.filter(e => !e.resolved)
+  const { rows: pageRows, pager } = usePaged(history, '')
 
   return (
     <div className="page-container">
@@ -101,7 +103,7 @@ export default function AdminSynchronization() {
             </thead>
             <tbody className="divide-y divide-slate-50">
               {loading && <tr><td colSpan={9} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
-              {history.map(s => (
+              {pageRows.map(s => (
                 <tr key={s.id} className="table-row cursor-pointer hover:bg-slate-50" onClick={() => open(s)} tabIndex={0} onKeyDown={e => e.key === 'Enter' && open(s)}>
                   <td className="px-4 py-3 font-medium text-slate-800">{s.integration}</td>
                   <td className="px-4 py-3 text-slate-600 text-xs">{DATA_TYPE_LABEL[s.dataType ?? ''] ?? '—'}</td>
@@ -178,6 +180,7 @@ export default function AdminSynchronization() {
       )}
 
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
+      {(history).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

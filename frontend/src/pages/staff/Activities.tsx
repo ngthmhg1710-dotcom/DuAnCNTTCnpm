@@ -6,6 +6,7 @@ import { DRL_SECTIONS } from '../../data/drl'
 import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
 import { Toast } from '../../components/ui/Toast'
+import { usePaged } from '../../components/ui/Pagination'
 
 type Action = 'publish' | 'cancel' | 'restore' | 'delete'
 
@@ -106,6 +107,7 @@ export default function StaffActivities() {
   }
 
   const target = pending && activities.find(a => a.id === pending.id)
+  const { rows: pageRows, pager } = usePaged(filtered, [search, category, status, semesterId, from, to].join("|"))
 
   return (
     <div className="page-container">
@@ -146,7 +148,7 @@ export default function StaffActivities() {
         <>
           {/* Mobile Card View */}
           <div className="block md:hidden space-y-3">
-            {filtered.map(a => (
+            {pageRows.map(a => (
               <div key={a.id} className="card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <button onClick={() => navigate(`/staff/activities/${a.id}`)} className="font-semibold text-slate-800 text-sm leading-snug text-left hover:text-blue-600 hover:underline">{a.title}</button> <span className={`ml-1.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${a.online ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>{a.online ? 'Online' : 'Offline'}</span>
@@ -182,7 +184,7 @@ export default function StaffActivities() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
-                  {filtered.map(a => (
+                  {pageRows.map(a => (
                     <tr key={a.id} className="table-row">
                       <td className="px-4 py-3 font-medium text-slate-800 min-w-[240px] max-w-md whitespace-normal leading-snug">
                         <div className="flex items-center gap-3">
@@ -227,6 +229,7 @@ export default function StaffActivities() {
       )}
 
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
+      {(filtered).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

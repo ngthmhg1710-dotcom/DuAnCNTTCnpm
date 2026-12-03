@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { getActivities, getParticipations, importAttendanceFile, updateParticipationStatus, type Activity, type ParticipationRow } from '../../lib/api'
+import { usePaged } from '../../components/ui/Pagination'
 
 const STATUS_LABEL: Record<string, string> = {
   REGISTERED: 'Đã đăng ký',
@@ -60,6 +61,7 @@ export default function StaffParticipations() {
     (!status || r.status === status)
   )
   const count = (s: string) => rows.filter(r => r.status === s).length
+  const { rows: pageRows, pager } = usePaged(filtered, `${activityId}|${status}|${search}`)
 
   return (
     <div className="page-container">
@@ -142,7 +144,7 @@ export default function StaffParticipations() {
             {loading && (
               <tr><td colSpan={5} className="text-center py-10 text-slate-400">Đang tải...</td></tr>
             )}
-            {!loading && filtered.map(r => (
+            {!loading && pageRows.map(r => (
               <tr key={r.id} className="table-row">
                 <td className="px-4 py-3 font-mono text-xs text-slate-600">{r.mssv}</td>
                 <td className="px-4 py-3 font-medium text-slate-800">{r.name}</td>
@@ -170,6 +172,7 @@ export default function StaffParticipations() {
       </div>
 
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
+      {(filtered).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

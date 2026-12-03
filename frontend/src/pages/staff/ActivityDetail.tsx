@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getActivity, type ActivityDetail as ActivityDetailType } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 import { BackLink } from '../../components/ui/PageParts'
+import { usePaged } from '../../components/ui/Pagination'
 
 const tabs = ['Tổng quan', 'Người đăng ký / tham gia']
 
@@ -21,6 +22,7 @@ export default function StaffActivityDetail() {
 
   useEffect(() => { if (id) getActivity(id).then(setA) }, [id])
 
+  const { rows: pageRows, pager } = usePaged(a?.participants ?? [], id)
 
   if (!a) return <div className="page-container"><div className="card p-8 text-center text-slate-400 text-sm">Đang tải...</div></div>
 
@@ -81,7 +83,7 @@ export default function StaffActivityDetail() {
 <table className="w-full text-sm">
             <thead><tr className="table-header"><th className="text-left px-4 py-3">MSSV</th><th className="text-left px-4 py-3">Họ tên</th><th className="text-left px-4 py-3">Lớp</th><th className="text-left px-4 py-3">Ngày đăng ký</th><th className="text-left px-4 py-3">Giờ điểm danh</th><th className="text-left px-4 py-3">Trạng thái</th></tr></thead>
             <tbody className="divide-y divide-slate-50">
-              {a.participants.map(p => (
+              {pageRows.map(p => (
                 <tr key={p.id} className="table-row">
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{p.mssv}</td>
                   <td className="px-4 py-3 text-slate-700">{p.name}</td>
@@ -99,6 +101,7 @@ export default function StaffActivityDetail() {
 </div>
         </div>
       )}
+      {tab === 1 && (a?.participants ?? []).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

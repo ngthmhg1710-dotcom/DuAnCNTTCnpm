@@ -8,6 +8,7 @@ import { statusBadge } from '../../components/ui/Badge'
 import IconButton from '../../components/ui/IconButton'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
+import { usePaged } from '../../components/ui/Pagination'
 
 export default function StudentDeclarations() {
   const navigate = useNavigate()
@@ -42,6 +43,7 @@ export default function StudentDeclarations() {
 
   const create = () => navigate('/student/declarations/create')
   const open = (code: string) => navigate(`/student/declarations/${code}`)
+  const { rows: pageRows, pager } = usePaged(declarations, '')
 
   return (
     <div className="page-container">
@@ -59,7 +61,7 @@ export default function StudentDeclarations() {
         <>
           {/* Điện thoại: dạng thẻ */}
           <ul className="md:hidden space-y-3">
-            {declarations.map(d => (
+            {pageRows.map(d => (
               <li key={d.code}>
                 <button onClick={() => open(d.code)} className={`card w-full p-4 text-left space-y-3 hover:shadow-md ${CLICKABLE}`}>
                   <span className="flex items-start justify-between gap-2">
@@ -95,7 +97,7 @@ export default function StudentDeclarations() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {declarations.map(d => (
+                  {pageRows.map(d => (
                     <tr key={d.code} className="table-row">
                       <td className="px-4 py-3 font-mono text-xs text-blue-700 font-semibold">{d.code}</td>
                       <td className="px-4 py-3 font-medium text-slate-800">
@@ -134,6 +136,7 @@ export default function StudentDeclarations() {
         </Modal>
       )}
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
+      {(declarations).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

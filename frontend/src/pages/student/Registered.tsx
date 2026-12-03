@@ -15,6 +15,7 @@ import { cancelRegisterActivity, getSemesters, getStudentRegistrations, semester
 import { drlPointsLabel } from '../../data/drl'
 import { EmptyState } from '../../components/ui/DashboardParts'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
+import { usePaged } from '../../components/ui/Pagination'
 
 const shownStatus = (r: RegisteredActivityItem) => (r.cancelled ? 'Đã hủy' : r.status)
 
@@ -68,6 +69,7 @@ export default function StudentRegistered() {
 
   const cancelButton = (r: RegisteredActivityItem, className: string) =>
     r.canCancel ? <button onClick={() => setToCancel(r)} className={`${className} text-red-600 border-red-200 hover:bg-red-50`}>Hủy đăng ký</button> : null
+  const { rows: pageRows, pager } = usePaged(filtered, `${search}|${filterStatus}|${semesterId}`)
 
   return (
     <div className="page-container">
@@ -125,7 +127,7 @@ export default function StudentRegistered() {
           {filtered.length === 0 ? (
             <div className="col-span-full card"><EmptyState text="Chưa có hoạt động nào được đăng ký." actionLabel="Tìm hoạt động" onAction={() => navigate('/student/activities')} /></div>
           ) : (
-            filtered.map((r) => (
+            pageRows.map((r) => (
               <div
                 key={r.id}
                 className="bg-white rounded-lg overflow-hidden border border-slate-200/80 hover:shadow-md transition-all group flex flex-col justify-between"
@@ -216,7 +218,7 @@ export default function StudentRegistered() {
                     <td colSpan={7}><EmptyState text="Chưa có hoạt động nào được đăng ký." actionLabel="Tìm hoạt động" onAction={() => navigate('/student/activities')} /></td>
                   </tr>
                 ) : (
-                  filtered.map(r => (
+                  pageRows.map(r => (
                     <tr key={r.id} className="table-row">
                       <td className="px-4 py-3 font-medium text-slate-800 whitespace-normal">
                         <div className="flex items-center gap-3">
@@ -257,6 +259,7 @@ export default function StudentRegistered() {
       )}
 
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
+      {(filtered).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

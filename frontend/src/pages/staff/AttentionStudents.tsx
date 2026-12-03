@@ -7,6 +7,7 @@ import {
 import StatFilterBar from '../../components/ui/StatFilterBar'
 import { Toast } from '../../components/ui/Toast'
 import { Modal } from '../../components/ui/Modal'
+import { usePaged } from '../../components/ui/Pagination'
 
 const PRIORITY_STYLE = {
   Cao: 'bg-red-50 text-red-700 border border-red-200',
@@ -81,6 +82,8 @@ export default function StaffAttentionStudents() {
   const resetConfig = () => getAlertConfig().then(setConfig)
 
   const students = data?.students ?? []
+  const { rows: pageRows, pager } = usePaged(students, data)
+
   return (
     <div className="page-container">
       <div className="mb-5 flex items-center justify-between gap-3 flex-wrap">
@@ -156,7 +159,7 @@ export default function StaffAttentionStudents() {
             </thead>
             <tbody className="divide-y divide-slate-50">
               {loading && <tr><td colSpan={9} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
-              {!loading && students.map(s => (
+              {!loading && pageRows.map(s => (
                 <tr key={s.id} className="table-row align-top">
                   <td className="px-4 py-3 font-mono text-xs text-slate-600">{s.mssv}</td>
                   <td className="px-4 py-3 font-medium text-slate-800">{s.name}</td>
@@ -199,6 +202,7 @@ export default function StaffAttentionStudents() {
         </Modal>
       )}
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
+      {(students).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }

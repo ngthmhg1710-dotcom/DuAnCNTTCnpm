@@ -6,6 +6,7 @@ import { getStudentRegistrations, type RegisteredActivityItem } from '../../lib/
 import { drlPointsLabel } from '../../data/drl'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
+import { usePaged } from '../../components/ui/Pagination'
 
 export default function StudentParticipations() {
   const navigate = useNavigate()
@@ -22,6 +23,7 @@ export default function StudentParticipations() {
 
   const filtered = rows.filter(p => p.activity.toLowerCase().includes(search.toLowerCase()))
   const total = filtered.reduce((sum, p) => sum + (p.points ?? 0), 0)
+  const { rows: pageRows, pager } = usePaged(filtered, search)
 
   return (
     <div className="page-container">
@@ -60,7 +62,7 @@ export default function StudentParticipations() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map(p => (
+                {pageRows.map(p => (
                   <tr key={p.id} className="table-row">
                     <td className="px-4 py-3 font-medium text-slate-800 whitespace-normal leading-snug">
                       <button onClick={() => navigate(`/student/activities/${p.activityId}`)} className={`text-left hover:text-blue-700 hover:underline rounded ${CLICKABLE}`}>{p.activity}</button>
@@ -77,6 +79,7 @@ export default function StudentParticipations() {
           </div>
         </section>
       )}
+      {(filtered).length > 10 && <div className="card mt-4">{pager}</div>}
     </div>
   )
 }
