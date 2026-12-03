@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { statusBadge } from '../../components/ui/Badge'
 import { Toast } from '../../components/ui/Toast'
+import { Pagination } from '../../components/ui/Pagination'
 import { deleteCriteria, getCriteria, getCriteriaSummary, getSemesters, type CriteriaRow, type CriteriaSummary, type Semester } from '../../lib/api'
 
+const PER_PAGE = 10
 const iconBtn = 'w-9 h-9 inline-flex items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-blue-600'
 
 export default function StaffCriteria() {
@@ -15,6 +17,7 @@ export default function StaffCriteria() {
   const [summary, setSummary] = useState<CriteriaSummary | null>(null)
   const [tab, setTab] = useState<'list' | 'score'>('list')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
 
   const load = () => getCriteria().then(setItems).catch(() => setToast('Không tải được danh sách tiêu chí.'))
   useEffect(() => { load(); getSemesters().then(setSemesters).catch(() => {}) }, [])
@@ -26,6 +29,9 @@ export default function StaffCriteria() {
     const q = search.trim().toLowerCase()
     return (summary?.students ?? []).filter(x => !q || x.name.toLowerCase().includes(q) || x.mssv.toLowerCase().includes(q))
   }, [summary, search])
+
+  useEffect(() => { setPage(1) }, [search, semesterId])
+  const shown = students.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const remove = async (c: CriteriaRow) => {
     if (!confirm(`Xóa tiêu chí "${c.name}"?`)) return
@@ -131,7 +137,7 @@ export default function StaffCriteria() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
-                {students.map(s => {
+                {shown.map(s => {
                   const pct = summary && summary.maxTotal ? Math.min(Math.round((s.estimated / summary.maxTotal) * 100), 100) : 0
                   return (
                     <tr key={s.id} className="table-row">
@@ -161,6 +167,7 @@ export default function StaffCriteria() {
               </tbody>
             </table>
           </div>
+          <Pagination page={page} total={students.length} perPage={PER_PAGE} onChange={setPage} />
           {summary && summary.criteria.length > 0 && summary.maxTotal === 0 && (
             <p className="px-4 py-3 text-xs text-slate-500 border-t border-slate-100">Các tiêu chí chưa đặt điểm tối đa nên tổng đều bằng 0. Bấm "Sửa" từng tiêu chí để nhập điểm.</p>
           )}
