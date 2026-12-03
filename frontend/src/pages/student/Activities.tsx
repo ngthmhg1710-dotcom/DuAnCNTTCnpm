@@ -52,6 +52,7 @@ export default function StudentActivities() {
   const [semesterId, setSemesterId] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [showDates, setShowDates] = useState(false)
 
   useEffect(() => {
     getSemesters().then(list => {
@@ -103,32 +104,41 @@ export default function StudentActivities() {
       </div>
 
       {/* Bộ lọc */}
-      <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-        <label className="relative sm:col-span-2 lg:col-span-6">
-          <span className="sr-only">Tìm hoạt động</span>
-          <SearchOutlined className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-          <input className="input w-full !pl-9" placeholder="Tìm kiếm hoạt động..." value={search} onChange={e => setSearch(e.target.value)} />
-        </label>
-        <select className="select w-full lg:col-span-3" aria-label="Lọc theo mục điểm" value={filterType} onChange={e => setFilterType(e.target.value)}>
-          <option value="">Tất cả mục điểm</option>
-          {DRL_SECTIONS.map(s => <option key={s.name} value={s.name}>{s.article}. {s.name}</option>)}
-        </select>
-        <select className="select w-full lg:col-span-3" aria-label="Lọc theo hình thức" value={filterMode} onChange={e => setFilterMode(e.target.value)}>
-          <option value="">Online + Offline</option>
-          <option value="offline">Offline</option>
-          <option value="online">Online</option>
-        </select>
-        <select className="select w-full lg:col-span-3" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
-          <option value="">Tất cả học kỳ</option>
-          {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
-        </select>
-        <label className="block text-xs text-slate-500 lg:col-span-3">Từ ngày
-          <input type="date" className="input mt-1" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
-        </label>
-        <label className="block text-xs text-slate-500 lg:col-span-3">Đến ngày
-          <input type="date" className="input mt-1" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
-        </label>
-        {hasFilter ? <button onClick={clearFilters} className="btn-secondary text-sm justify-center w-full lg:col-span-3">Xóa bộ lọc</button> : <div className="hidden lg:block lg:col-span-3" />}
+      <div className="card mb-5 p-3 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative flex-1 min-w-[220px]">
+            <span className="sr-only">Tìm hoạt động</span>
+            <SearchOutlined className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input className="input w-full !pl-9 !min-h-[40px] !py-1.5" placeholder="Tìm kiếm hoạt động..." value={search} onChange={e => setSearch(e.target.value)} />
+          </label>
+          <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo mục điểm" value={filterType} onChange={e => setFilterType(e.target.value)}>
+            <option value="">Tất cả mục điểm</option>
+            {DRL_SECTIONS.map(s => <option key={s.name} value={s.name}>{s.article}. {s.name}</option>)}
+          </select>
+          <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo hình thức" value={filterMode} onChange={e => setFilterMode(e.target.value)}>
+            <option value="">Online + Offline</option>
+            <option value="offline">Offline</option>
+            <option value="online">Online</option>
+          </select>
+          <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
+            <option value="">Tất cả học kỳ</option>
+            {semesters.map(s => <option key={s.id} value={s.id}>{s.name} {s.year}</option>)}
+          </select>
+          <button type="button" onClick={() => setShowDates(v => !v)} aria-expanded={showDates} className={`btn-secondary !min-h-[40px] !py-1.5 text-sm gap-1.5 ${(from || to) ? '!border-blue-600 !text-blue-700' : ''}`}>
+            <CalendarOutlined aria-hidden="true" /> Ngày{(from || to) ? ' •' : ''}
+          </button>
+          {hasFilter && <button onClick={clearFilters} className="btn-secondary !min-h-[40px] !py-1.5 text-sm">Xóa lọc</button>}
+        </div>
+        {showDates && (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+            <label className="flex items-center gap-2">Từ
+              <input type="date" className="input !w-auto !min-h-[36px] !py-1" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
+            </label>
+            <label className="flex items-center gap-2">đến
+              <input type="date" className="input !w-auto !min-h-[36px] !py-1" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
+            </label>
+          </div>
+        )}
       </div>
 
       {loading ? (
