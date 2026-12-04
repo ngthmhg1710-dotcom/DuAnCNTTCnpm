@@ -304,12 +304,6 @@ export class AnalyticsService {
     const emailErrors: string[] = [];
     const canEmail = withEmail && !!this.mail.provider();
     const now = new Date();
-    const formatActivityTime = (startAt: Date, endAt: Date | null) => {
-      const start = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(startAt);
-      if (!endAt) return start;
-      const end = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(endAt);
-      return `${start} - ${end}`;
-    };
     const tz = 'Asia/Ho_Chi_Minh';
     const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('vi-VN', { timeZone: tz, ...o }).format(d);
     const hm = (d: Date) => fmt(d, { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -346,13 +340,6 @@ export class AnalyticsService {
         `Tình trạng: ${r.count} hoạt động đã tham gia; điểm ước tính ${r.score}/${target || 100}; thiếu ${r.missing.length} nhóm tiêu chí`,
         ...r.flags.map((f) => `- ${f.label}: ${f.reason}`),
       ];
-      const suggestionLines = uniqueSuggestions.length
-        ? [
-            `Hoạt động đề xuất trong tương lai (${uniqueSuggestions.length}):`,
-            ...uniqueSuggestions.map((a) => `- ${a.title} | ${a.category}${a.location ? ` | Địa điểm: ${a.location}` : ''} | ${formatActivityTime(a.startAt, a.endAt)} | ${a.points} điểm${a.ruleCode ? ` | Quy chế: ${a.ruleCode}` : ''}`),
-          ]
-        : ['Hoạt động đề xuất trong tương lai: Hiện chưa có hoạt động phù hợp.'];
-      const appMessage = `${statusLines.join('\n')}\n\n${suggestionLines.join('\n')}\n\nĐiểm hiển thị chỉ để tham khảo.`;
       const programs = uniqueSuggestions.length
         ? uniqueSuggestions.map((a, i) => [
             `${i + 1}. ${a.title}`,
@@ -362,6 +349,7 @@ export class AnalyticsService {
             `Điểm rèn luyện: ${a.points} điểm`,
           ].join('\n')).join('\n\n')
         : 'Hiện chưa có hoạt động phù hợp. Sinh viên vui lòng theo dõi thông tin Hoạt động/Sự kiện của Khoa tại Fanpage.';
+      const appMessage = `${statusLines.join('\n')}\n\n${uniqueSuggestions.length ? `Hoạt động đề xuất trong tương lai (${uniqueSuggestions.length}):\n\n` : ''}${programs}\n\nĐiểm hiển thị chỉ để tham khảo.`;
       const emailMessage = [
         `Thân gửi sinh viên ${r.student.user.name},`,
         `Căn cứ vào tình trạng điểm rèn luyện của sinh viên đến thời điểm hiện tại:\n${statusLines.join('\n')}`,
