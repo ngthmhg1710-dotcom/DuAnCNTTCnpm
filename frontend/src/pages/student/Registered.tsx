@@ -202,7 +202,7 @@ export default function StudentRegistered() {
                   <th className="text-left px-4 py-3">Thời gian</th>
                   <th className="text-left px-4 py-3">Địa điểm</th>
                   <th className="text-left px-4 py-3">Học kỳ</th>
-                  <th className="text-left px-4 py-3">Ngày đăng ký</th>
+                  <th className="text-left px-4 py-3 whitespace-nowrap">Ngày đăng ký</th>
                   <th className="text-left px-4 py-3">Trạng thái</th>
                   <th className="px-4 py-3 text-right">Thao tác</th>
                 </tr>
