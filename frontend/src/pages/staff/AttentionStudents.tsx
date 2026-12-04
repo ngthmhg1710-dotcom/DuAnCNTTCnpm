@@ -84,7 +84,8 @@ export default function StaffAttentionStudents() {
     setSending(true)
     try {
       const r = await sendReminders(filters.semesterId, forceRemind, remindStudentIds ?? undefined)
-      setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}.` : 'Không có sinh viên nào cần nhắc.')
+      const emailText = r.emailed ? `, gửi email cho ${r.emailed} sinh viên` : ''
+      setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}${emailText}.` : 'Không có sinh viên nào cần nhắc.')
     } catch (e: any) {
       setToast(e?.response?.data?.message?.toString() || 'Không gửi được nhắc nhở.')
     } finally {
