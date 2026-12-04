@@ -10,7 +10,7 @@ const declAction: Record<string, string> = { receive: 'RECEIVE', approve: 'APPRO
 
 const PART_LABEL: Record<string, string> = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng', CANCELLED: 'Hủy đăng ký' };
 
-// Đổi trạng thái hoạt động (chỉ gửi cờ trạng thái) được ghi riêng để nhìn log biết ngay là công bố/đóng/hủy.
+// Đổi trạng thái hoạt động (chỉ gửi cờ trạng thái) được ghi riêng để audit dễ đọc.
 const SECRET = ['apiKey', 'password'];
 const STATE_KEYS = ['published', 'closed', 'cancelled'];
 const isStateOnly = (b: any) => b && Object.keys(b).length > 0 && Object.keys(b).every((k) => STATE_KEYS.includes(k));
@@ -36,6 +36,7 @@ const RULES: Record<string, Rule> = {
   'POST /auth/logout': { action: 'REVOKE_TOKEN', object: 'Tài khoản', detail: () => 'Đăng xuất, thu hồi token' },
   'POST /activities': { action: 'CREATE', object: 'Hoạt động', detail: (req) => String(req.body?.title ?? '') },
   'PATCH /activities/:id': { model: 'activity', action: activityAction, object: 'Hoạt động', detail: activityDetail },
+  'PATCH /activities/:id/visibility': { model: 'activity', action: (req) => req.body?.hidden ? 'HIDE' : 'UNHIDE', object: 'Hoạt động', detail: (req) => req.body?.hidden ? 'Ẩn khỏi sinh viên' : 'Hiện cho sinh viên' },
   'DELETE /activities/:id': { action: 'DELETE', object: 'Hoạt động' },
   'POST /semesters': { action: 'CREATE', object: 'Học kỳ', detail: (req) => `${req.body?.name ?? ''} ${req.body?.year ?? ''}` },
   'PATCH /semesters/:id': { model: 'semester', action: 'UPDATE', object: 'Học kỳ' },

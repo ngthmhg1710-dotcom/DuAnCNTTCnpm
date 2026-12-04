@@ -27,8 +27,8 @@ const countBy = <T,>(list: T[], key: (x: T) => string | null | undefined) => {
   return [...m].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
 };
 // Trạng thái hoạt động suy ra từ cờ + ngày, trùng với ActivitiesService.present.
-const activityStatus = (a: { cancelled: boolean; published: boolean; endAt: Date | null; closed: boolean }, now: Date) =>
-  a.cancelled ? 'Đã hủy' : !a.published ? 'Nháp' : a.endAt && a.endAt < now ? 'Đã kết thúc' : a.closed ? 'Đóng đăng ký' : 'Đang mở';
+const activityStatus = (a: { cancelled: boolean; published: boolean; hidden: boolean; endAt: Date | null; closed: boolean }, now: Date) =>
+  a.cancelled ? 'Đã hủy' : !a.published ? 'Nháp' : a.hidden ? 'Đã ẩn' : a.endAt && a.endAt < now ? 'Đã kết thúc' : a.closed ? 'Đóng đăng ký' : 'Đang mở';
 
 @Injectable()
 export class AnalyticsService {
@@ -357,6 +357,7 @@ export class AnalyticsService {
           where: {
             category: m.group,
             published: true,
+            hidden: false,
             startAt: { gte: now },
             cancelled: false,
             participations: { none: { studentId: student.id } }, // đã đăng ký/tham gia rồi thì không gợi ý lại

@@ -54,3 +54,7 @@ export class UpdateActivityDto {
   @IsOptional() @IsBoolean() remindEmail?: boolean;
   @IsOptional() @IsString() @MaxLength(3000) remindMessage?: string;
 }
+
+export class SetActivityVisibilityDto {
+  @IsBoolean() hidden!: boolean;
+}

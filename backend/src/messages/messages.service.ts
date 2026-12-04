@@ -122,7 +122,7 @@ export class MessagesService {
   async runDue() {
     const now = new Date();
     const candidates = await this.prisma.activity.findMany({
-      where: { published: true, cancelled: false, remindBeforeHours: { not: null }, remindedAt: null, startAt: { gt: now } },
+      where: { published: true, hidden: false, cancelled: false, remindBeforeHours: { not: null }, remindedAt: null, startAt: { gt: now } },
       include: { participations: { where: { status: 'REGISTERED' }, include: { student: { include: { user: { select: { id: true, name: true, email: true, status: true } } } } } } },
     });
     const activities: { id: number; title: string; students: number; emailed: number }[] = [];

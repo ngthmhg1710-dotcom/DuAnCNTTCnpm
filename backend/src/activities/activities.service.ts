@@ -14,18 +14,20 @@ export class ActivitiesService {
       ? 'Đã hủy'
       : !activity.published
         ? 'Nháp'
-        : activity.endAt && activity.endAt < now
-          ? 'Đã kết thúc'
-          : activity.closed
-            ? 'Đóng đăng ký'
-            : 'Đang mở';
+        : activity.hidden
+          ? 'Đã ẩn'
+          : activity.endAt && activity.endAt < now
+            ? 'Đã kết thúc'
+            : activity.closed
+              ? 'Đóng đăng ký'
+              : 'Đang mở';
     const { _count, participations, ...rest } = activity;
     return { ...rest, registered, status };
   }
 
   async list(publishedOnly = false) {
     const activities = await this.prisma.activity.findMany({
-      where: publishedOnly ? { published: true } : undefined,
+      where: publishedOnly ? { published: true, hidden: false } : undefined,
       include: { _count: { select: { participations: true } } },
       orderBy: { startAt: 'desc' },
     });
@@ -43,7 +45,7 @@ export class ActivitiesService {
         },
       },
     });
-    if (!activity || (publishedOnly && !activity.published)) throw new NotFoundException('Không tìm thấy hoạt động.');
+    if (!activity || (publishedOnly && (!activity.published || activity.hidden))) throw new NotFoundException('Không tìm thấy hoạt động.');
     return {
       ...this.present(activity),
       participants: activity.participations.map((p) => ({
@@ -104,6 +106,24 @@ export class ActivitiesService {
         // Đổi giờ bắt đầu hoặc giờ nhắc thì cho phép nhắc lại (đặt lại mốc đã nhắc).
         remindedAt: dto.startAt || dto.remindBeforeHours !== undefined ? null : undefined,
       },
+    });
+  }
+
+  async setHidden(id: number, hidden: boolean) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Activity" WHERE id = ${id} FOR UPDATE`;
+      const activity = await tx.activity.findUnique({ where: { id } });
+      if (!activity) throw new NotFoundException('Không tìm thấy hoạt động.');
+      if (hidden) {
+        if (!activity.published || activity.cancelled) {
+          throw new BadRequestException('Chỉ có thể ẩn hoạt động đã công bố và chưa bị hủy.');
+        }
+        const registered = await tx.participation.count({ where: { activityId: id } });
+        if (registered > 0) {
+          throw new BadRequestException(`Không thể ẩn hoạt động vì đã có ${registered} lượt đăng ký/tham gia.`);
+        }
+      }
+      return tx.activity.update({ where: { id }, data: { hidden } });
     });
   }
 

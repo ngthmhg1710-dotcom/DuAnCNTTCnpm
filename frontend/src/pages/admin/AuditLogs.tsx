@@ -6,7 +6,7 @@ import { statusBadge } from '../../components/ui/Badge'
 export const actionLabel: Record<string, string> = {
   LOGIN: 'Đăng nhập', CREATE: 'Tạo mới', UPDATE: 'Cập nhật', LOCK: 'Khóa tài khoản', DELETE: 'Xóa', IMPORT: 'Import',
   REGISTER: 'Đăng ký', CANCEL: 'Hủy', RECEIVE: 'Tiếp nhận', APPROVE: 'Duyệt', REJECT: 'Từ chối', REQUEST_INFO: 'Yêu cầu bổ sung',
-  PUBLISH: 'Công bố', UNPUBLISH: 'Chuyển về nháp', CLOSE: 'Đóng đăng ký', REOPEN: 'Mở lại đăng ký', RESTORE: 'Khôi phục', CHANGE_ROLE: 'Đổi vai trò',
+  PUBLISH: 'Công bố', UNPUBLISH: 'Chuyển về nháp', HIDE: 'Ẩn hoạt động', UNHIDE: 'Hiện hoạt động', CLOSE: 'Đóng đăng ký', REOPEN: 'Mở lại đăng ký', RESTORE: 'Khôi phục', CHANGE_ROLE: 'Đổi vai trò',
   REVOKE_TOKEN: 'Đăng xuất', SET_CURRENT: 'Đặt học kỳ hiện tại', REMIND: 'Nhắc nhở', AUTO_REMIND: 'Nhắc tự động', SEND: 'Gửi thông báo',
   SYNC: 'Đồng bộ', PUSH: 'Hệ thống bên ngoài đẩy dữ liệu', RETRY: 'Thử lại', TEST: 'Kiểm tra kết nối',
 }

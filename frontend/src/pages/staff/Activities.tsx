@@ -2,7 +2,7 @@ import { AppstoreOutlined, CalendarOutlined, TeamOutlined, UnorderedListOutlined
 import IconButton from '../../components/ui/IconButton'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { getActivities, getSemesters, semesterOf, updateActivity, deleteActivity, type Activity, type Semester } from '../../lib/api'
+import { getActivities, getSemesters, semesterOf, updateActivity, setActivityHidden, deleteActivity, type Activity, type Semester } from '../../lib/api'
 import { DRL_SECTIONS } from '../../data/drl'
 import { statusBadge } from '../../components/ui/Badge'
 import { Modal } from '../../components/ui/Modal'
@@ -10,10 +10,12 @@ import { Toast } from '../../components/ui/Toast'
 import { usePaged } from '../../components/ui/Pagination'
 import { has } from '../../lib/text'
 
-type Action = 'publish' | 'cancel' | 'restore' | 'delete'
+type Action = 'publish' | 'hide' | 'show' | 'cancel' | 'restore' | 'delete'
 
 const ACTIONS: Record<Action, { title: string; confirm: string; done: string; danger?: boolean; text: (t: string) => string }> = {
   publish: { title: 'Xác nhận công bố hoạt động', confirm: 'Xác nhận công bố', done: 'Đã công bố hoạt động!', text: t => `Công bố hoạt động "${t}" cho sinh viên đăng ký?` },
+  hide: { title: 'Ẩn hoạt động', confirm: 'Ẩn hoạt động', done: 'Đã ẩn hoạt động khỏi sinh viên.', text: t => `Ẩn "${t}" khỏi danh sách sinh viên? Hoạt động chỉ có thể ẩn khi chưa có lượt đăng ký.` },
+  show: { title: 'Hiện lại hoạt động', confirm: 'Hiện hoạt động', done: 'Đã hiện hoạt động cho sinh viên.', text: t => `Cho phép sinh viên thấy lại hoạt động "${t}"?` },
   cancel: { title: 'Hủy hoạt động', confirm: 'Xác nhận hủy', done: 'Đã hủy hoạt động.', danger: true, text: t => `Hủy hoạt động "${t}"? Lịch sử đăng ký được giữ lại nhưng hoạt động sẽ không được tính điểm rèn luyện.` },
   restore: { title: 'Khôi phục hoạt động', confirm: 'Khôi phục', done: 'Đã khôi phục hoạt động.', text: t => `Khôi phục hoạt động "${t}"?` },
   delete: { title: 'Xác nhận xóa hoạt động', confirm: 'Xác nhận xóa', done: 'Đã xóa hoạt động!', danger: true, text: t => `Xóa vĩnh viễn "${t}"? Chỉ xóa được khi chưa có sinh viên đăng ký.` },
@@ -64,6 +66,7 @@ export default function StaffActivities() {
     setBusy(true)
     try {
       if (action === 'delete') await deleteActivity(id)
+      else if (action === 'hide' || action === 'show') await setActivityHidden(id, action === 'hide')
       else await updateActivity(id, {
         publish: { published: true }, cancel: { cancelled: true }, restore: { cancelled: false },
       }[action])
@@ -88,6 +91,8 @@ export default function StaffActivities() {
           <IconButton icon="view" label="Xem" onClick={() => navigate(`/staff/activities/${a.id}`)} />
           <IconButton icon="edit" label="Sửa" onClick={() => navigate(`/staff/activities/${a.id}/edit`)} />
           {a.status === 'Nháp' && <IconButton icon="publish" tone="primary" label="Công bố" onClick={go('publish')} />}
+          {a.hidden && <IconButton icon="show" tone="success" label="Hiện" onClick={go('show')} />}
+          {!a.hidden && a.published && !a.cancelled && a.registered === 0 && <IconButton icon="hide" label="Ẩn" onClick={go('hide')} />}
           {a.status === 'Đã hủy'
             ? <IconButton icon="restore" label="Khôi phục" onClick={go('restore')} />
             : a.registered > 0 || a.status !== 'Nháp'
@@ -101,6 +106,8 @@ export default function StaffActivities() {
         <button onClick={() => navigate(`/staff/activities/${a.id}`)} className={sm}>Xem</button>
         <button onClick={() => navigate(`/staff/activities/${a.id}/edit`)} className={sm}>Sửa</button>
         {a.status === 'Nháp' && <button onClick={go('publish')} className={primary}>Công bố</button>}
+        {a.hidden && <button onClick={go('show')} className={primary}>Hiện</button>}
+        {!a.hidden && a.published && !a.cancelled && a.registered === 0 && <button onClick={go('hide')} className={sm}>Ẩn</button>}
         {a.status === 'Đã hủy'
           ? <button onClick={go('restore')} className={sm}>Khôi phục</button>
           : a.registered > 0 || a.status !== 'Nháp'
@@ -142,7 +149,7 @@ export default function StaffActivities() {
           </select>
           <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo trạng thái" value={status} onChange={e => setStatus(e.target.value)}>
             <option value="">Tất cả trạng thái</option>
-            {['Nháp', 'Đang mở', 'Đóng đăng ký', 'Đã kết thúc', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}
+            {['Nháp', 'Đã ẩn', 'Đang mở', 'Đóng đăng ký', 'Đã kết thúc', 'Đã hủy'].map(s => <option key={s}>{s}</option>)}
           </select>
           <select className="select !min-h-[40px] !py-1.5 w-full sm:w-auto" aria-label="Lọc theo học kỳ" value={semesterId} onChange={e => setSemesterId(e.target.value)}>
             <option value="">Tất cả học kỳ</option>

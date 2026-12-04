@@ -178,7 +178,7 @@ export class ParticipationsService {
         where: { id: activityId },
         include: { _count: { select: { participations: true } } },
       });
-      if (!activity || !activity.published) throw new NotFoundException('Không tìm thấy hoạt động.');
+      if (!activity || !activity.published || activity.hidden) throw new NotFoundException('Không tìm thấy hoạt động.');
       if (!activity.registrable) throw new BadRequestException('Hoạt động này không đăng ký trên hệ thống, hãy làm theo hướng dẫn trong nội dung.');
       if (activity.cancelled) throw new BadRequestException('Hoạt động đã bị hủy.');
       if (activity.closed) throw new BadRequestException('Hoạt động đã đóng đăng ký.');

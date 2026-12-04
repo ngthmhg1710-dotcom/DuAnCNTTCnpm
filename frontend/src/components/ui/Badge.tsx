@@ -27,6 +27,7 @@ export function statusBadge(status: string) {
     'Đang xác minh': 'warning',
     'Đã xác minh': 'success',
     'Nháp': 'neutral',
+    'Đã ẩn': 'neutral',
     'Đã gửi': 'info',
     'Đang xử lý': 'warning',
     'Cần bổ sung': 'warning',

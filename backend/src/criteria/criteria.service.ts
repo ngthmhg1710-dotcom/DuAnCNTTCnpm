@@ -150,6 +150,7 @@ export class CriteriaService {
           where: {
             category: item.group,
             published: true,
+            hidden: false,
             cancelled: false,
             startAt: { gte: new Date() },
             participations: { none: { studentId: student!.id } },

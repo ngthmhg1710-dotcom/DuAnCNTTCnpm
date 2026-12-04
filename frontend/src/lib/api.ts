@@ -222,6 +222,7 @@ export type Activity = {
   endAt: string | null;
   capacity: number | null;
   published: boolean;
+  hidden: boolean;
   online?: boolean;
   registrable?: boolean;
   ruleCode?: string | null;
@@ -265,6 +266,11 @@ export const semesterOf = (semesters: Semester[], iso: string) => {
 
 export async function updateActivity(id: number | string, payload: Partial<Activity>) {
   const { data } = await api.patch<Activity>(`/activities/${id}`, payload);
+  return data;
+}
+
+export async function setActivityHidden(id: number | string, hidden: boolean) {
+  const { data } = await api.patch<Activity>(`/activities/${id}/visibility`, { hidden });
   return data;
 }
 

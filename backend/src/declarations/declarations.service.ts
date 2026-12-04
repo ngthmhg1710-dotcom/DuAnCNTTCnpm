@@ -47,7 +47,7 @@ export class DeclarationsService {
       const activityId = Number(dto.activityId);
       if (!Number.isInteger(activityId) || activityId < 1) throw new BadRequestException('Hoạt động không hợp lệ.');
       const activity = await this.prisma.activity.findUnique({ where: { id: activityId } });
-      if (!activity || !activity.published || activity.cancelled) throw new BadRequestException('Hoạt động không tồn tại hoặc đã bị hủy.');
+      if (!activity || !activity.published || activity.hidden || activity.cancelled) throw new BadRequestException('Hoạt động không tồn tại hoặc đã bị hủy.');
       if (await this.prisma.participation.count({ where: { studentId, activityId, status: 'ATTENDED' } })) {
         throw new BadRequestException('Bạn đã được ghi nhận tham gia hoạt động này, không cần khai báo.');
       }

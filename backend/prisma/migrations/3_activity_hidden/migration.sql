@@ -1,0 +1,1 @@
+ALTER TABLE "Activity" ADD COLUMN "hidden" BOOLEAN NOT NULL DEFAULT false;
