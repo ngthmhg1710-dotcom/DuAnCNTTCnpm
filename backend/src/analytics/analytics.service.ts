@@ -291,7 +291,7 @@ export class AnalyticsService {
 
   // Nhắc nhở theo luật, do cán bộ bấm gửi. Sinh viên bị gắn cờ "thiếu nhóm tiêu chí" hoặc "nguy cơ không đạt" nhận 1 nhắc nhở;
   // mỗi sinh viên không bị nhắc lại trong 7 ngày. Cán bộ nhận 1 thông báo tổng hợp (cập nhật tại chỗ nếu chưa đọc).
-  async sendReminders(semesterId?: number, withEmail = false, force = false, studentIds?: number[]) {
+  async sendReminders(semesterId?: number, withEmail = false, force = false, studentIds?: number[], manual = false) {
     const { semester, flagged, target } = await this.evaluate(semesterId);
     if (!semester) throw new BadRequestException('Chưa có học kỳ để đánh giá.');
     const selected = Array.isArray(studentIds) && studentIds.length
@@ -312,7 +312,8 @@ export class AnalyticsService {
     };
     for (const r of selected) {
       if (r.student.user.status !== 'ACTIVE') continue;
-      if (!force && (await this.notifications.receivedWithin(r.student.userId, key, 7))) { skipped++; continue; } // force: cán bộ chủ động gửi lại, bỏ qua giới hạn 7 ngày
+      const recent = !force && (await this.notifications.receivedWithin(r.student.userId, key, 7));
+      if (recent) { skipped++; if (!(manual && canEmail)) continue; } // thủ công + tick email: vẫn gửi mail, chỉ không tạo lại thông báo trong app // force: cán bộ chủ động gửi lại, bỏ qua giới hạn 7 ngày
       const missingGroups = r.missing.map((m) => m.group);
       const suggestions = missingGroups.length
         ? await this.prisma.activity.findMany({
@@ -343,13 +344,15 @@ export class AnalyticsService {
         : ['Hoạt động đề xuất trong tương lai: Hiện chưa có hoạt động phù hợp.'];
       const appMessage = `${statusLines.join('\n')}\n\n${suggestionLines.join('\n')}\n\nĐiểm hiển thị chỉ để tham khảo.`;
       const emailMessage = `Chào ${r.student.user.name},\n\n${statusLines.join('\n')}\n\n${suggestionLines.join('\n')}\n\nHãy đăng ký hoạt động phù hợp trên hệ thống. Điểm hiển thị chỉ để tham khảo.`;
-      await this.notifications.upsertUnread(r.student.userId, key, {
-        title: 'Nhắc nhở hoàn thành tiêu chí rèn luyện',
-        message: appMessage,
-        type: 'Nhắc nhở',
-        link: '/student/criteria',
-      });
-      sent++;
+      if (!recent) {
+        await this.notifications.upsertUnread(r.student.userId, key, {
+          title: 'Nhắc nhở hoàn thành tiêu chí rèn luyện',
+          message: appMessage,
+          type: 'Nhắc nhở',
+          link: '/student/criteria',
+        });
+        sent++;
+      }
       if (canEmail && r.student.user.email) {
         const m = await this.mail.send(r.student.user.email, 'Nhắc nhở hoàn thành tiêu chí rèn luyện',
           emailMessage);

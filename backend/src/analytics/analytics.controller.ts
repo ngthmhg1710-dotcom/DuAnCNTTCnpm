@@ -29,7 +29,7 @@ export class AnalyticsController {
     try {
       const setting = await this.alerts.getReminders();
       const withEmail = typeof body?.email === 'boolean' ? body.email : setting.email;
-      return await this.service.sendReminders(semesterId, withEmail, force === 'true', Array.isArray(body?.studentIds) ? body.studentIds : undefined);
+      return await this.service.sendReminders(semesterId, withEmail, force === 'true', Array.isArray(body?.studentIds) ? body.studentIds : undefined, true);
     } catch (e: any) {
       if (e?.getStatus) throw e; // lỗi nghiệp vụ (400...) giữ nguyên
       new Logger('Reminders').error(e?.stack ?? String(e));
