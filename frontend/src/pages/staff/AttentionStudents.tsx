@@ -258,7 +258,7 @@ export default function StaffAttentionStudents() {
             <input type="checkbox" className="mt-1" checked={emailRemind} disabled={!emailOn} onChange={e => setEmailRemind(e.target.checked)} />
             <span>
               Gửi kèm email
-              {!emailOn ? ' (chưa cấu hình email trên server)' : !auto?.email ? ' (đang tắt)' : ''}
+              {!emailOn ? ' (chưa cấu hình email trên server)' : ''}
             </span>
           </label>
           <div className="flex justify-end gap-2 pt-4">
