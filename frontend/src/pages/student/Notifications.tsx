@@ -10,6 +10,7 @@ import {
 import { getNotifications, markAllNotificationsRead, markNotificationRead, type NotificationItem } from '../../lib/api'
 import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
 import { Pagination } from '../../components/ui/Pagination'
+import { Modal } from '../../components/ui/Modal'
 import { Chip, PageHeader, StateCard } from '../../components/ui/PageParts'
 
 // Biểu tượng và màu theo loại thông báo (mỗi thông báo còn có tiêu đề bằng chữ nên không phụ thuộc vào màu).
@@ -47,6 +48,7 @@ export default function StudentNotifications() {
   const [loading, setLoading] = useState(true)
   const [onlyUnread, setOnlyUnread] = useState(false)
   const [page, setPage] = useState(1)
+  const [detail, setDetail] = useState<NotificationItem | null>(null)
   useEffect(() => { getNotifications().then(setItems).catch(() => {}).finally(() => setLoading(false)) }, [])
   const unread = items.filter(n => !n.read).length
   const shown = onlyUnread ? items.filter(n => !n.read) : items
@@ -58,7 +60,7 @@ export default function StudentNotifications() {
 
   const markRead = (id: number) => { markNotificationRead(id).catch(() => {}); setItems(prev => prev.map(n => n.id === id ? { ...n, read: true } : n)) }
   // Bấm vào thông báo: đánh dấu đã đọc và chuyển tới trang liên quan (nếu có).
-  const open = (n: NotificationItem) => { if (!n.read) markRead(n.id); if (n.link) navigate(n.link) }
+  const open = (n: NotificationItem) => { if (!n.read) markRead(n.id); setDetail(n) }
   const markAllRead = () => { markAllNotificationsRead().catch(() => {}); setItems(prev => prev.map(n => ({ ...n, read: true }))) }
 
   // Gom theo ngày trong trang hiện tại (mới nhất trước, server đã sắp xếp).
@@ -108,10 +110,10 @@ export default function StudentNotifications() {
                             <span className={`text-sm ${n.read ? 'font-medium text-slate-700' : 'font-semibold text-slate-900'}`}>{n.title}</span>
                             {!n.read && <Chip tone="blue">Mới</Chip>}
                           </span>
-                          <span className="block text-sm text-slate-600 mt-1 leading-relaxed max-w-[70ch]">{n.message}</span>
+                          <span className="block text-sm text-slate-600 mt-1 leading-relaxed max-w-[70ch] line-clamp-2">{n.message}</span>
                           <span className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs">
                             <time className="text-slate-500" title={n.time}>{relative(n)}</time>
-                            {n.link && <span className="text-blue-700 font-semibold">Xem chi tiết →</span>}
+                            <span className="text-blue-700 font-semibold">Xem chi tiết →</span>
                           </span>
                         </span>
                       </button>
@@ -129,6 +131,15 @@ export default function StudentNotifications() {
         </div>
       )}
       {shown.length > PER_PAGE && <div className="card mt-4"><Pagination page={current} total={shown.length} perPage={PER_PAGE} onChange={setPage} /></div>}
+      {detail && (
+        <Modal title={detail.title} onClose={() => setDetail(null)} width="max-w-lg">
+          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line max-h-[60vh] overflow-y-auto">{detail.message}</p>
+          <div className="flex items-center justify-between mt-4 text-xs text-slate-500">
+            <span>{detail.time}</span>
+            {detail.link && <button onClick={() => navigate(detail.link!)} className="btn-primary text-sm">Đi tới trang liên quan →</button>}
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

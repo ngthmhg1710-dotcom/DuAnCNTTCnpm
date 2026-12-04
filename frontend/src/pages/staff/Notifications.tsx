@@ -11,6 +11,7 @@ export default function StaffNotifications() {
   const [inbox, setInbox] = useState<NotificationItem[]>([])
   const [tab, setTab] = useState<'inbox' | 'sent'>('inbox')
   const [form, setForm] = useState<typeof empty | null>(null)
+  const [detail, setDetail] = useState<NotificationItem | null>(null)
   const [toast, setToast] = useState('')
 
   const load = () => getSentNotifications().then(setItems).catch(() => setToast('Không tải được danh sách thông báo.'))
@@ -58,15 +59,15 @@ export default function StaffNotifications() {
             <div className="px-5 py-2 text-right"><button onClick={markAllRead} className="text-xs text-blue-600 hover:underline">Đánh dấu đã đọc tất cả</button></div>
           )}
           {inbox.map(n => (
-            <button key={n.id} onClick={() => { if (!n.read) markRead(n.id); if (n.link) navigate(n.link) }} className="w-full text-left px-5 py-4 hover:bg-slate-50 flex gap-3">
+            <button key={n.id} onClick={() => { if (!n.read) markRead(n.id); setDetail(n) }} className="w-full text-left px-5 py-4 hover:bg-slate-50 flex gap-3">
               <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${n.read ? 'bg-transparent' : 'bg-blue-500'}`} aria-label={n.read ? 'Đã đọc' : 'Chưa đọc'} />
               <span className="min-w-0">
                 <span className={`block text-sm text-slate-800 ${n.read ? '' : 'font-semibold'}`}>{n.title}</span>
-                <span className="block text-sm text-slate-500 mt-1">{n.message}</span>
+                <span className="block text-sm text-slate-500 mt-1 line-clamp-2">{n.message}</span>
                 <span className="flex gap-3 mt-2 items-center">
                   <span className="badge bg-slate-100 text-slate-500 border border-slate-200 text-xs">{n.type}</span>
                   <span className="text-xs text-slate-400">{n.time}</span>
-                  {n.link && <span className="text-xs text-blue-600 font-medium">Xem chi tiết →</span>}
+                  <span className="text-xs text-blue-600 font-medium">Xem chi tiết →</span>
                 </span>
               </span>
             </button>
@@ -88,6 +89,16 @@ export default function StaffNotifications() {
         ))}
         {items.length === 0 && <div className="px-5 py-10 text-center text-sm text-slate-500">Chưa gửi thông báo nào</div>}
       </div>}
+
+      {detail && (
+        <Modal title={detail.title} onClose={() => setDetail(null)} width="max-w-lg">
+          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line max-h-[60vh] overflow-y-auto">{detail.message}</p>
+          <div className="flex items-center justify-between mt-4 text-xs text-slate-500">
+            <span>{detail.time}</span>
+            {detail.link && <button onClick={() => navigate(detail.link!)} className="btn-primary text-sm">Đi tới trang liên quan →</button>}
+          </div>
+        </Modal>
+      )}
 
       {form && (
         <Modal title="Tạo thông báo mới" onClose={() => setForm(null)} width="max-w-lg">
