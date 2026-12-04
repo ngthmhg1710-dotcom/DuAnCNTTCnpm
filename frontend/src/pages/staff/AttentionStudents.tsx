@@ -72,11 +72,18 @@ export default function StaffAttentionStudents() {
   const [confirmRemind, setConfirmRemind] = useState(false)
   const [forceRemind, setForceRemind] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+  const [remindStudentIds, setRemindStudentIds] = useState<number[] | null>(null)
+
+  const openRemindConfirm = () => {
+    setRemindStudentIds(selectedIds.size ? Array.from(selectedIds) : null)
+    setConfirmRemind(true)
+  }
+
   const remind = async () => {
     setConfirmRemind(false)
     setSending(true)
     try {
-      const r = await sendReminders(filters.semesterId, forceRemind, Array.from(selectedIds))
+      const r = await sendReminders(filters.semesterId, forceRemind, remindStudentIds ?? undefined)
       setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}.` : 'Không có sinh viên nào cần nhắc.')
     } catch (e: any) {
       setToast(e?.response?.data?.message?.toString() || 'Không gửi được nhắc nhở.')
@@ -129,7 +136,7 @@ export default function StaffAttentionStudents() {
           <p className="text-slate-500 text-sm mt-1">{data?.semester ?? '...'} · {students.length} sinh viên bị gắn cờ theo các ngưỡng cảnh báo</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setConfirmRemind(true)} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : selectedIds.size ? `Gửi nhắc nhở (${selectedIds.size})` : 'Gửi nhắc nhở'}</button>
+          <button onClick={openRemindConfirm} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : selectedIds.size ? `Gửi nhắc nhở (${selectedIds.size})` : 'Gửi nhắc nhở'}</button>
           {selectedIds.size > 0 && <button onClick={() => setSelectedIds(new Set())} className="btn-secondary">Bỏ chọn</button>}
           <button onClick={() => setShowConfig(s => !s)} aria-expanded={showConfig} className="btn-secondary">Cài đặt</button>
           <button onClick={() => downloadReport('low-participation', filters).catch(() => setToast('Không xuất được Excel.'))} className="btn-secondary">Xuất Excel</button>
@@ -234,8 +241,8 @@ export default function StaffAttentionStudents() {
       {confirmRemind && (
         <Modal title="Gửi nhắc nhở" onClose={() => setConfirmRemind(false)}>
           <p className="text-sm text-slate-600">
-            {selectedIds.size
-              ? `Gửi nhắc nhở tới ${selectedIds.size} sinh viên đã chọn?`
+            {remindStudentIds?.length
+              ? `Gửi nhắc nhở tới ${remindStudentIds.length} sinh viên đã chọn?`
               : 'Gửi nhắc nhở tới tất cả sinh viên đang thiếu nhóm tiêu chí hoặc có nguy cơ không đạt mục tiêu?'}
             {' '}Mỗi sinh viên chỉ được nhắc lại sau 7 ngày.
           </p>
