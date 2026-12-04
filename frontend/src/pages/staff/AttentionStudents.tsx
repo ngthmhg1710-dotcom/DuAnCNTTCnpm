@@ -71,11 +71,13 @@ export default function StaffAttentionStudents() {
   const [sending, setSending] = useState(false)
   const [confirmRemind, setConfirmRemind] = useState(false)
   const [forceRemind, setForceRemind] = useState(false)
+  const [emailRemind, setEmailRemind] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [remindStudentIds, setRemindStudentIds] = useState<number[] | null>(null)
 
   const openRemindConfirm = () => {
     setRemindStudentIds(selectedIds.size ? Array.from(selectedIds) : null)
+    setEmailRemind(false)
     setConfirmRemind(true)
   }
 
@@ -83,7 +85,7 @@ export default function StaffAttentionStudents() {
     setConfirmRemind(false)
     setSending(true)
     try {
-      const r = await sendReminders(filters.semesterId, forceRemind, remindStudentIds ?? undefined, emailOn ? !!auto?.email : false)
+      const r = await sendReminders(filters.semesterId, forceRemind, remindStudentIds ?? undefined, emailRemind)
       const emailText = r.emailed ? `, gửi email cho ${r.emailed} sinh viên` : ''
       const emailErrorText = r.emailErrors?.length ? `; email lỗi: ${r.emailErrors.join('; ')}` : ''
       setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}${emailText}${emailErrorText}.` : 'Không có sinh viên nào cần nhắc.')
@@ -253,7 +255,7 @@ export default function StaffAttentionStudents() {
             <span>Gửi lại cả những sinh viên đã được nhắc trong 7 ngày gần đây</span>
           </label>
           <label className={`flex items-start gap-2 text-sm mt-3 ${emailOn ? 'text-slate-700' : 'text-slate-400'}`}>
-            <input type="checkbox" className="mt-1" disabled={!emailOn || !auto} checked={emailOn && !!auto?.email} onChange={e => changeAuto({ email: e.target.checked })} />
+            <input type="checkbox" className="mt-1" checked={emailRemind} disabled={!emailOn} onChange={e => setEmailRemind(e.target.checked)} />
             <span>
               Gửi kèm email
               {!emailOn ? ' (chưa cấu hình email trên server)' : !auto?.email ? ' (đang tắt)' : ''}
