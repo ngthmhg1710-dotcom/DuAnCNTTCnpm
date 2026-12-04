@@ -43,7 +43,7 @@ const SUMMARY: Record<string, string> = {
   'GET /api/analytics/reports/{type}': '[CB, AD] Báo cáo dạng bảng: students, history, by-semester, low-participation, verification',
   'GET /api/analytics/reports/{type}/export': '[CB, AD] Xuất báo cáo ra Excel (cùng bộ lọc)',
   'GET /api/analytics/attention-students': '[CB, AD] Sinh viên cần quan tâm theo học kỳ (?semesterId, ?className, ?cohort, ?flag)',
-  'POST /api/analytics/reminders': '[CB, AD] Gửi nhắc nhở theo luật cho sinh viên thiếu tiêu chí / có nguy cơ (không nhắc lặp trong 7 ngày)',
+  'POST /api/analytics/reminders': '[CB, AD] Gửi nhắc nhở cho tất cả hoặc danh sách studentIds đã chọn (không nhắc lặp trong 7 ngày)',
   'GET /api/notifications/unread-count': 'Số thông báo chưa đọc của tôi',
   'GET /api/analytics/recommendations': '[CB, AD] Đề xuất hành động cho cán bộ',
   'GET /api/analytics/export': '[CB, AD] Xuất danh sách sinh viên cần quan tâm ra Excel',

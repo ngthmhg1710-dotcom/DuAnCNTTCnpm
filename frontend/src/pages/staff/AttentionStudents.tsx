@@ -52,6 +52,11 @@ export default function StaffAttentionStudents() {
       .finally(() => setLoading(false))
   }, [filters, flag, version])
 
+  useEffect(() => {
+    const availableIds = new Set((data?.students ?? []).map(s => s.id))
+    setSelectedIds(current => new Set([...current].filter(id => availableIds.has(id))))
+  }, [data])
+
   const saveConfig = async () => {
     if (!config) return
     if (config.lowBelow > config.mediumBelow) return setToast('Ngưỡng "Thấp" phải nhỏ hơn hoặc bằng ngưỡng "Cao".')
@@ -66,11 +71,12 @@ export default function StaffAttentionStudents() {
   const [sending, setSending] = useState(false)
   const [confirmRemind, setConfirmRemind] = useState(false)
   const [forceRemind, setForceRemind] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const remind = async () => {
     setConfirmRemind(false)
     setSending(true)
     try {
-      const r = await sendReminders(filters.semesterId, forceRemind)
+      const r = await sendReminders(filters.semesterId, forceRemind, Array.from(selectedIds))
       setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}.` : 'Không có sinh viên nào cần nhắc.')
     } catch (e: any) {
       setToast(e?.response?.data?.message?.toString() || 'Không gửi được nhắc nhở.')
@@ -95,6 +101,25 @@ export default function StaffAttentionStudents() {
   const q = search.trim().toLowerCase()
   const students = (data?.students ?? []).filter(s => !q || has(s.name, q) || has(s.mssv, q))
   const { rows: pageRows, pager } = usePaged(students, `${q}|${flag}|${students.length}`)
+  const allPageSelected = pageRows.length > 0 && pageRows.every(s => selectedIds.has(s.id))
+
+  const toggleStudent = (id: number) => {
+    setSelectedIds(current => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  const togglePage = () => {
+    setSelectedIds(current => {
+      const next = new Set(current)
+      if (allPageSelected) pageRows.forEach(s => next.delete(s.id))
+      else pageRows.forEach(s => next.add(s.id))
+      return next
+    })
+  }
 
   return (
     <div className="page-container">
@@ -104,7 +129,8 @@ export default function StaffAttentionStudents() {
           <p className="text-slate-500 text-sm mt-1">{data?.semester ?? '...'} · {students.length} sinh viên bị gắn cờ theo các ngưỡng cảnh báo</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setConfirmRemind(true)} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : 'Gửi nhắc nhở'}</button>
+          <button onClick={() => setConfirmRemind(true)} disabled={sending} className="btn-primary">{sending ? 'Đang gửi...' : selectedIds.size ? `Gửi nhắc nhở (${selectedIds.size})` : 'Gửi nhắc nhở'}</button>
+          {selectedIds.size > 0 && <button onClick={() => setSelectedIds(new Set())} className="btn-secondary">Bỏ chọn</button>}
           <button onClick={() => setShowConfig(s => !s)} aria-expanded={showConfig} className="btn-secondary">Cài đặt</button>
           <button onClick={() => downloadReport('low-participation', filters).catch(() => setToast('Không xuất được Excel.'))} className="btn-secondary">Xuất Excel</button>
         </div>
@@ -152,6 +178,9 @@ export default function StaffAttentionStudents() {
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="table-header">
+                <th className="w-12 px-4 py-3 text-center">
+                  <input type="checkbox" aria-label="Chọn tất cả sinh viên trên trang" checked={allPageSelected} onChange={togglePage} disabled={pageRows.length === 0} />
+                </th>
                 <th className="text-left px-4 py-3">Sinh viên</th>
                 <th className="text-right px-4 py-3">Số HĐ</th>
                 <th className="text-right px-4 py-3">Điểm ước tính</th>
@@ -161,9 +190,12 @@ export default function StaffAttentionStudents() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-              {loading && <tr><td colSpan={6} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
+              {loading && <tr><td colSpan={7} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
               {!loading && pageRows.map(s => (
                 <tr key={s.id} className="table-row align-top">
+                  <td className="px-4 py-3 text-center">
+                    <input type="checkbox" aria-label={`Chọn ${s.name}`} checked={selectedIds.has(s.id)} onChange={() => toggleStudent(s.id)} />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-slate-800">{s.name}</div>
                     <div className="text-xs text-slate-500"><span className="font-mono">{s.mssv}</span>{s.className ? ` · ${s.className}` : ''}{s.cohort ? ` · K${s.cohort}` : ''}</div>
@@ -192,7 +224,7 @@ export default function StaffAttentionStudents() {
                 </tr>
               ))}
               {!loading && students.length === 0 && (
-                <tr><td colSpan={6} className="text-center py-10 text-slate-400">Không có sinh viên cần quan tâm theo bộ lọc và ngưỡng hiện tại</td></tr>
+                <tr><td colSpan={7} className="text-center py-10 text-slate-400">Không có sinh viên cần quan tâm theo bộ lọc và ngưỡng hiện tại</td></tr>
               )}
             </tbody>
           </table>
@@ -201,10 +233,15 @@ export default function StaffAttentionStudents() {
       <p className="text-xs text-slate-400 mt-3">Thông tin chỉ để cán bộ tham khảo, hệ thống không tự quyết định hay thay đổi kết quả rèn luyện. Mức ưu tiên theo số cờ: 3 cờ trở lên là Cao, 2 cờ là Trung bình, 1 cờ là Thấp. Điểm ước tính tính từ hoạt động đã điểm danh trong học kỳ, chỉ để tham khảo.</p>
       {confirmRemind && (
         <Modal title="Gửi nhắc nhở" onClose={() => setConfirmRemind(false)}>
-          <p className="text-sm text-slate-600">Gửi nhắc nhở tới sinh viên đang thiếu nhóm tiêu chí hoặc có nguy cơ không đạt mục tiêu? Mỗi sinh viên chỉ được nhắc lại sau 7 ngày.</p>
+          <p className="text-sm text-slate-600">
+            {selectedIds.size
+              ? `Gửi nhắc nhở tới ${selectedIds.size} sinh viên đã chọn?`
+              : 'Gửi nhắc nhở tới tất cả sinh viên đang thiếu nhóm tiêu chí hoặc có nguy cơ không đạt mục tiêu?'}
+            {' '}Mỗi sinh viên chỉ được nhắc lại sau 7 ngày.
+          </p>
           <label className="flex items-start gap-2 text-sm text-slate-700 mt-3">
             <input type="checkbox" className="mt-1" checked={forceRemind} onChange={e => setForceRemind(e.target.checked)} />
-            <span>Gửi lại cả những sinh viên đã được nhắc trong 7 ngày gần đây <span className="text-slate-400">(dùng khi thử nghiệm)</span></span>
+            <span>Gửi lại cả những sinh viên đã được nhắc trong 7 ngày gần đây</span>
           </label>
           <div className="flex justify-end gap-2 pt-4">
             <button onClick={() => setConfirmRemind(false)} className="btn-secondary">Hủy</button>
