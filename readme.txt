@@ -49,7 +49,7 @@ Menu: Tổng quan, Sinh viên, Hoạt động, Tham gia, Xác minh, Tiêu chí, 
 1. **Tạo hoạt động** (Hoạt động → Tạo mới). Chọn hình thức:
    - **Offline · Nhập thông tin:** điền tên, địa điểm, thời gian, số lượng tối đa, đối tượng (lớp/khóa), nhắc nhở.
    - **Offline · Dán nội dung** và **Online:** dán nguyên bài đăng, tiêu đề lấy từ dòng đầu, link trong nội dung bấm được.
-   - Bắt buộc chọn mục quy chế và điểm, và có **giờ kết thúc**; hết giờ kết thúc hoạt động tự chuyển "Đã kết thúc" và đóng đăng ký.
+   - Bắt buộc chọn mục quy chế và điểm, và có **giờ kết thúc**; nếu nhập giờ bắt đầu thì thời điểm đó phải ở tương lai, còn để trống hệ thống lấy thời điểm tạo. Hết giờ kết thúc hoạt động tự chuyển "Đã kết thúc" và đóng đăng ký.
    - Công tắc **Cho sinh viên đăng ký tại hệ thống**: tắt thì sinh viên không thấy nút Đăng ký.
    - Lưu nháp để xem lại, hoặc **Công bố** để sinh viên thấy.
    - Chỉ có thể chỉnh sửa trước giờ bắt đầu và phải nhập lý do. Khi cập nhật thời gian, địa điểm hoặc đơn vị tổ chức của hoạt động đã công bố, sinh viên đã đăng ký sẽ nhận thông báo trong ứng dụng kèm lý do. Sửa hoạt động sẽ cập nhật bản ghi hiện tại, không tạo hoạt động mới.

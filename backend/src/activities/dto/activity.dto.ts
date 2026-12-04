@@ -13,7 +13,7 @@ export class CreateActivityDto {
   @IsOptional() @IsString() location?: string;
   @IsOptional() @IsString() description?: string;
   @IsOptional() @IsString() @MaxLength(IMAGE_MAX) imageUrl?: string;
-  @IsDateString() startAt!: string;
+  @IsOptional() @IsDateString() startAt?: string;
   @IsOptional() @IsDateString() endAt?: string;
   @IsOptional() @IsInt() @Min(1) capacity?: number;
   @IsOptional() @IsBoolean() published?: boolean;

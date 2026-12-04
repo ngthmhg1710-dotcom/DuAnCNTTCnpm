@@ -65,7 +65,11 @@ export class ActivitiesService {
   }
 
   create(dto: CreateActivityDto) {
-    this.checkDates(new Date(dto.startAt), dto.endAt ? new Date(dto.endAt) : null);
+    const startAt = dto.startAt ? new Date(dto.startAt) : new Date();
+    if (dto.startAt && startAt <= new Date()) {
+      throw new BadRequestException('Thời gian bắt đầu phải ở tương lai.');
+    }
+    this.checkDates(startAt, dto.endAt ? new Date(dto.endAt) : null);
     return this.prisma.activity.create({
       data: {
         title: dto.title,
@@ -74,7 +78,7 @@ export class ActivitiesService {
         location: dto.location,
         description: dto.description,
         imageUrl: dto.imageUrl || null,
-        startAt: new Date(dto.startAt),
+        startAt,
         endAt: dto.endAt ? new Date(dto.endAt) : null,
         capacity: dto.capacity,
         published: dto.published ?? true,
