@@ -92,20 +92,73 @@ export class ActivitiesService {
   }
 
   async update(id: number, dto: UpdateActivityDto) {
-    const current = await this.ensureExists(id);
-    // So với giá trị mới nếu có gửi lên, không thì so với giá trị đang lưu.
-    this.checkDates(dto.startAt ? new Date(dto.startAt) : current.startAt, dto.endAt ? new Date(dto.endAt) : current.endAt);
-    return this.prisma.activity.update({
-      where: { id },
-      data: {
-        ...dto,
-        imageUrl: dto.imageUrl === undefined ? undefined : dto.imageUrl || null,
-        startAt: dto.startAt ? new Date(dto.startAt) : undefined,
-        endAt: dto.endAt ? new Date(dto.endAt) : undefined,
-        remindMessage: dto.remindMessage === undefined ? undefined : dto.remindMessage.trim() || null,
-        // Đổi giờ bắt đầu hoặc giờ nhắc thì cho phép nhắc lại (đặt lại mốc đã nhắc).
-        remindedAt: dto.startAt || dto.remindBeforeHours !== undefined ? null : undefined,
-      },
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Activity" WHERE id = ${id} FOR UPDATE`;
+      const current = await tx.activity.findUnique({ where: { id } });
+      if (!current) throw new NotFoundException('Không tìm thấy hoạt động.');
+      const { reason, ...activityData } = dto;
+      const fields = Object.keys(activityData);
+      const stateOnly = fields.length > 0 && fields.every((field) => ['published', 'closed', 'cancelled'].includes(field));
+      if (!stateOnly && !reason?.trim()) throw new BadRequestException('Vui lòng nhập lý do cập nhật hoạt động.');
+      const now = new Date();
+      if (!stateOnly && current.startAt <= now) {
+        throw new BadRequestException('Hoạt động đã bắt đầu, không thể chỉnh sửa.');
+      }
+
+      const requestedStartAt = dto.startAt ? new Date(dto.startAt) : null;
+      const requestedEndAt = dto.endAt ? new Date(dto.endAt) : null;
+      if (!stateOnly && requestedStartAt && requestedStartAt <= now) {
+        throw new BadRequestException('Thời gian bắt đầu mới phải ở tương lai.');
+      }
+      const startAt = requestedStartAt ?? current.startAt;
+      const endAt = requestedEndAt ?? current.endAt;
+      this.checkDates(startAt, endAt);
+
+      const logisticsChanges: string[] = [];
+      if (requestedStartAt && requestedStartAt.getTime() !== current.startAt.getTime()) {
+        logisticsChanges.push(`Thời gian bắt đầu mới: ${startAt.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`);
+      }
+      if (requestedEndAt && (!current.endAt || requestedEndAt.getTime() !== current.endAt.getTime())) {
+        logisticsChanges.push(`Thời gian kết thúc mới: ${requestedEndAt.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`);
+      }
+      if (dto.location !== undefined && dto.location !== current.location) {
+        logisticsChanges.push(`Địa điểm mới: ${dto.location || 'Chưa cập nhật'}`);
+      }
+      if (dto.unit !== undefined && dto.unit !== current.unit) {
+        logisticsChanges.push(`Đơn vị tổ chức mới: ${dto.unit || 'Chưa cập nhật'}`);
+      }
+
+      const updated = await tx.activity.update({
+        where: { id },
+        data: {
+          ...activityData,
+          imageUrl: dto.imageUrl === undefined ? undefined : dto.imageUrl || null,
+          startAt: dto.startAt ? new Date(dto.startAt) : undefined,
+          endAt: dto.endAt ? new Date(dto.endAt) : undefined,
+          remindMessage: dto.remindMessage === undefined ? undefined : dto.remindMessage.trim() || null,
+          remindedAt: dto.startAt || dto.remindBeforeHours !== undefined ? null : undefined,
+        },
+      });
+
+      if (current.published && !current.cancelled && logisticsChanges.length) {
+        const participations = await tx.participation.findMany({
+          where: { activityId: id },
+          select: { student: { select: { userId: true } } },
+        });
+        if (participations.length) {
+          await tx.notification.createMany({
+            data: participations.map(({ student }) => ({
+              userId: student.userId,
+              title: 'Hoạt động đã cập nhật',
+              message: `Thông tin hoạt động "${updated.title}" đã được cập nhật: ${logisticsChanges.join('; ')}. Lý do: ${reason}.`,
+              type: 'Cập nhật hoạt động',
+              link: `/student/activities/${id}`,
+            })),
+          });
+        }
+      }
+
+      return updated;
     });
   }
 

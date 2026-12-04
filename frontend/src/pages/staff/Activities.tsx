@@ -85,11 +85,12 @@ export default function StaffActivities() {
     const primary = compact ? 'btn-primary text-xs flex-1 justify-center py-2' : 'btn-primary text-xs py-1 px-2'
     const red = `${sm} text-red-600 border-red-200`
     const go = (action: Action) => () => setPending({ id: a.id, action })
+    const editable = new Date(a.startAt).getTime() > Date.now()
     if (!compact) {
       return (
         <>
           <IconButton icon="view" label="Xem" onClick={() => navigate(`/staff/activities/${a.id}`)} />
-          <IconButton icon="edit" label="Sửa" onClick={() => navigate(`/staff/activities/${a.id}/edit`)} />
+          {editable && <IconButton icon="edit" label="Sửa" onClick={() => navigate(`/staff/activities/${a.id}/edit`)} />}
           {a.status === 'Nháp' && <IconButton icon="publish" tone="primary" label="Công bố" onClick={go('publish')} />}
           {a.hidden && <IconButton icon="show" tone="success" label="Hiện" onClick={go('show')} />}
           {!a.hidden && a.published && !a.cancelled && a.registered === 0 && <IconButton icon="hide" label="Ẩn" onClick={go('hide')} />}
@@ -104,7 +105,7 @@ export default function StaffActivities() {
     return (
       <>
         <button onClick={() => navigate(`/staff/activities/${a.id}`)} className={sm}>Xem</button>
-        <button onClick={() => navigate(`/staff/activities/${a.id}/edit`)} className={sm}>Sửa</button>
+        {editable && <button onClick={() => navigate(`/staff/activities/${a.id}/edit`)} className={sm}>Sửa</button>}
         {a.status === 'Nháp' && <button onClick={go('publish')} className={primary}>Công bố</button>}
         {a.hidden && <button onClick={go('show')} className={primary}>Hiện</button>}
         {!a.hidden && a.published && !a.cancelled && a.registered === 0 && <button onClick={go('hide')} className={sm}>Ẩn</button>}

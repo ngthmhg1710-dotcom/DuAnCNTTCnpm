@@ -52,6 +52,7 @@ Menu: Tổng quan, Sinh viên, Hoạt động, Tham gia, Xác minh, Tiêu chí, 
    - Bắt buộc chọn mục quy chế và điểm, và có **giờ kết thúc**; hết giờ kết thúc hoạt động tự chuyển "Đã kết thúc" và đóng đăng ký.
    - Công tắc **Cho sinh viên đăng ký tại hệ thống**: tắt thì sinh viên không thấy nút Đăng ký.
    - Lưu nháp để xem lại, hoặc **Công bố** để sinh viên thấy.
+   - Chỉ có thể chỉnh sửa trước giờ bắt đầu và phải nhập lý do. Khi cập nhật thời gian, địa điểm hoặc đơn vị tổ chức của hoạt động đã công bố, sinh viên đã đăng ký sẽ nhận thông báo trong ứng dụng kèm lý do. Sửa hoạt động sẽ cập nhật bản ghi hiện tại, không tạo hoạt động mới.
 2. **Điểm danh** (Tham gia): chọn hoạt động, đổi trạng thái từng sinh viên sang Đã tham gia hoặc Vắng, hoặc import danh sách MSSV từ file CSV. Chỉ điểm danh được khi hoạt động đã bắt đầu.
 3. **Xác minh** (Xác minh): mở khai báo, kiểm tra minh chứng rồi chọn Xác minh, Yêu cầu bổ sung (kèm lý do) hoặc Từ chối (kèm lý do). Sinh viên nhận thông báo.
 4. **Tiêu chí:** cấu hình tiêu chí theo học kỳ (số hoạt động cần tham gia, điểm tối đa) và xem điểm ước tính của từng sinh viên.

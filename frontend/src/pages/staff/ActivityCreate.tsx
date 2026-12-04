@@ -46,6 +46,8 @@ export default function StaffActivityCreate() {
   const isEdit = !!id
   const [toast, setToast] = useState('')
   const [loading, setLoading] = useState(isEdit)
+  const [activityStarted, setActivityStarted] = useState(false)
+  const [reason, setReason] = useState('')
   const [form, setForm] = useState({ online: false, paste: false, registrable: true, title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
   // Lớp do admin nhập ở Admin → Danh mục. Khóa tự tính: MSSV 5xx → K(2000+xx-1996), nên liệt kê các khóa đang học quanh năm nay.
   const [classOptions, setClassOptions] = useState<string[]>([])
@@ -68,6 +70,10 @@ export default function StaffActivityCreate() {
   useEffect(() => {
     if (!id) return
     getActivity(id).then(a => {
+      if (new Date(a.startAt).getTime() <= Date.now()) {
+        setActivityStarted(true)
+        return
+      }
       setForm({
         online: !!a.online,
         paste: !a.location, // dán nội dung = không có địa điểm
@@ -119,7 +125,7 @@ export default function StaffActivityCreate() {
     return new Date().toISOString()
   }
 
-  const handleSave = async (publish: boolean) => {
+  const handleSave = async (publish?: boolean) => {
     const on = pasted ? parseOnline(form.description) : null
     const title = on ? on.title : form.title.trim()
     // Không nhập ngày bắt đầu thì lấy thời điểm đăng.
@@ -148,6 +154,10 @@ export default function StaffActivityCreate() {
       setToast(`Điểm phải là số nguyên từ 0 đến ${rule.option.points}.`)
       return
     }
+    if (isEdit && !reason.trim()) {
+      setToast('Vui lòng nhập lý do cập nhật hoạt động.')
+      return
+    }
     setSaving(true)
     try {
       const payload = {
@@ -167,13 +177,16 @@ export default function StaffActivityCreate() {
         remindBeforeHours: !pasted && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
         remindEmail: form.remindEmail,
         remindMessage: form.remindMessage.trim(),
-        published: publish,
         online: form.online,
         registrable: form.registrable,
       }
-      if (isEdit) await updateActivity(id!, payload)
-      else await createActivity(payload)
-      setToast(publish ? 'Hoạt động đã được công bố và hiển thị cho sinh viên!' : 'Đã lưu nháp hoạt động thành công.')
+      if (isEdit) {
+        await updateActivity(id!, { ...payload, reason: reason.trim() })
+        setToast('Đã cập nhật hoạt động.')
+      } else {
+        await createActivity({ ...payload, published: publish ?? false })
+        setToast(publish ? 'Hoạt động đã được công bố và hiển thị cho sinh viên!' : 'Đã lưu nháp hoạt động thành công.')
+      }
       setTimeout(() => navigate('/staff/activities'), 600)
     } catch (err: any) {
       setToast('Có lỗi khi lưu hoạt động: ' + (err?.response?.data?.message?.toString() || err?.message || 'Thất bại.'))
@@ -182,6 +195,7 @@ export default function StaffActivityCreate() {
   }
 
   if (loading) return <div className="page-container"><div className="card p-8 text-center text-slate-400 text-sm">Đang tải...</div></div>
+  if (activityStarted) return <div className="page-container max-w-3xl"><BackLink /><div className="card p-6 text-sm text-slate-600">Hoạt động đã bắt đầu nên không thể chỉnh sửa.</div></div>
 
   return (
     <div className="page-container max-w-3xl">
@@ -190,6 +204,22 @@ export default function StaffActivityCreate() {
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-4">
+          {isEdit && (
+            <div className="col-span-2">
+              <label htmlFor="activity-edit-reason" className="block text-sm font-medium text-slate-700 mb-1.5">
+                Lý do cập nhật <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                id="activity-edit-reason"
+                className="input min-h-[80px] resize-y"
+                maxLength={1000}
+                value={reason}
+                onChange={e => setReason(e.target.value)}
+                placeholder="Nêu lý do cần cập nhật hoạt động"
+              />
+              <p className="mt-1 text-xs text-slate-500">Lý do được lưu trong nhật ký; nếu đổi lịch, địa điểm hoặc đơn vị, sinh viên đã đăng ký cũng sẽ thấy lý do này.</p>
+            </div>
+          )}
           <fieldset className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
             <legend className="px-1 text-sm font-semibold text-slate-700">Hình thức hoạt động</legend>
 
@@ -400,12 +430,20 @@ export default function StaffActivityCreate() {
 
         <div className="flex gap-3 justify-end pt-2 border-t border-slate-100">
           <button onClick={() => navigate(-1)} disabled={saving} className="btn-secondary">Hủy</button>
-          <button onClick={() => handleSave(false)} disabled={saving} className="btn-secondary">
-            {saving ? 'Đang lưu...' : 'Lưu nháp'}
-          </button>
-          <button onClick={() => handleSave(true)} disabled={saving} className="btn-primary">
-            {saving ? 'Đang công bố...' : 'Công bố'}
-          </button>
+          {isEdit ? (
+            <button onClick={() => handleSave()} disabled={saving} className="btn-primary">
+              {saving ? 'Đang cập nhật...' : 'Lưu cập nhật'}
+            </button>
+          ) : (
+            <>
+              <button onClick={() => handleSave(false)} disabled={saving} className="btn-secondary">
+                {saving ? 'Đang lưu...' : 'Lưu nháp'}
+              </button>
+              <button onClick={() => handleSave(true)} disabled={saving} className="btn-primary">
+                {saving ? 'Đang công bố...' : 'Công bố'}
+              </button>
+            </>
+          )}
         </div>
       </div>
 

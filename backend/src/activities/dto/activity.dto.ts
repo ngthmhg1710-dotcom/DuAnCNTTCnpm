@@ -31,6 +31,7 @@ export class CreateActivityDto {
 }
 
 export class UpdateActivityDto {
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(1000) reason?: string;
   @IsOptional() @Transform(trim) @IsString() @IsNotEmpty({ message: 'Tên hoạt động không được để trống.' }) title?: string;
   @IsOptional() @Transform(trim) @IsString() @IsNotEmpty({ message: 'Loại hoạt động không được để trống.' }) category?: string;
   @IsOptional() @IsString() unit?: string;

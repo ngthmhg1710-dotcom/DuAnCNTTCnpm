@@ -264,7 +264,7 @@ export const semesterOf = (semesters: Semester[], iso: string) => {
   return semesters.find(s => t >= new Date(s.startDate).getTime() && t <= new Date(s.endDate).getTime() + 86399999);
 };
 
-export async function updateActivity(id: number | string, payload: Partial<Activity>) {
+export async function updateActivity(id: number | string, payload: Partial<Activity> & { reason?: string }) {
   const { data } = await api.patch<Activity>(`/activities/${id}`, payload);
   return data;
 }

@@ -13,7 +13,10 @@ const PART_LABEL: Record<string, string> = { REGISTERED: 'Đã đăng ký', ATTE
 // Đổi trạng thái hoạt động (chỉ gửi cờ trạng thái) được ghi riêng để audit dễ đọc.
 const SECRET = ['apiKey', 'password'];
 const STATE_KEYS = ['published', 'closed', 'cancelled'];
-const isStateOnly = (b: any) => b && Object.keys(b).length > 0 && Object.keys(b).every((k) => STATE_KEYS.includes(k));
+const isStateOnly = (b: any) => {
+  const keys = Object.keys(b ?? {}).filter((k) => k !== 'reason');
+  return keys.length > 0 && keys.every((k) => STATE_KEYS.includes(k));
+};
 function activityAction(req: any) {
   const b = req.body ?? {};
   if (!isStateOnly(b)) return 'UPDATE';
@@ -21,8 +24,11 @@ function activityAction(req: any) {
   if (b.closed !== undefined) return b.closed ? 'CLOSE' : 'REOPEN';
   return b.published ? 'PUBLISH' : 'UNPUBLISH';
 }
-const activityDetail = (req: any) =>
-  ({ CANCEL: 'Hủy hoạt động', RESTORE: 'Khôi phục hoạt động', CLOSE: 'Đóng đăng ký', REOPEN: 'Mở lại đăng ký', PUBLISH: 'Công bố', UNPUBLISH: 'Chuyển về nháp' } as Record<string, string>)[activityAction(req)] ?? String(req.body?.title ?? '');
+const activityDetail = (req: any) => {
+  const detail = ({ CANCEL: 'Hủy hoạt động', RESTORE: 'Khôi phục hoạt động', CLOSE: 'Đóng đăng ký', REOPEN: 'Mở lại đăng ký', PUBLISH: 'Công bố', UNPUBLISH: 'Chuyển về nháp' } as Record<string, string>)[activityAction(req)] ?? String(req.body?.title ?? '');
+  const reason = String(req.body?.reason ?? '').trim();
+  return reason ? `${detail} · Lý do: ${reason}` : detail;
+};
 
 // Chỉ ghi các thao tác làm thay đổi dữ liệu/quyền. Key: "METHOD /đường-dẫn-route" (bỏ tiền tố /api).
 const RULES: Record<string, Rule> = {
