@@ -310,6 +310,16 @@ export class AnalyticsService {
       const end = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(endAt);
       return `${start} - ${end}`;
     };
+    const tz = 'Asia/Ho_Chi_Minh';
+    const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('vi-VN', { timeZone: tz, ...o }).format(d);
+    const hm = (d: Date) => fmt(d, { hour: '2-digit', minute: '2-digit', hour12: false });
+    const dmy = (d: Date) => fmt(d, { day: '2-digit', month: '2-digit', year: 'numeric' });
+    // 08:00 - 12:00, ngày 09/12/2026 (Thứ Ba); nhiều ngày thì ghi cả hai ngày.
+    const formatWhen = (start: Date, end: Date | null) => {
+      const day = `${dmy(start)} (${fmt(start, { weekday: 'long' })})`;
+      if (!end) return `${hm(start)}, ngày ${day}`;
+      return dmy(end) === dmy(start) ? `${hm(start)} - ${hm(end)}, ngày ${day}` : `${hm(start)} ngày ${day} - ${hm(end)} ngày ${dmy(end)}`;
+    };
     for (const r of selected) {
       if (r.student.user.status !== 'ACTIVE') continue;
       const recent = !force && (await this.notifications.receivedWithin(r.student.userId, key, 7));
@@ -343,7 +353,23 @@ export class AnalyticsService {
           ]
         : ['Hoạt động đề xuất trong tương lai: Hiện chưa có hoạt động phù hợp.'];
       const appMessage = `${statusLines.join('\n')}\n\n${suggestionLines.join('\n')}\n\nĐiểm hiển thị chỉ để tham khảo.`;
-      const emailMessage = `Chào ${r.student.user.name},\n\n${statusLines.join('\n')}\n\n${suggestionLines.join('\n')}\n\nHãy đăng ký hoạt động phù hợp trên hệ thống. Điểm hiển thị chỉ để tham khảo.`;
+      const programs = uniqueSuggestions.length
+        ? uniqueSuggestions.map((a, i) => [
+            `${i + 1}. ${a.title}`,
+            `Nhóm tiêu chí: ${a.category}${a.ruleCode ? ` (Quy chế: ${a.ruleCode})` : ''}`,
+            `Thời gian: ${formatWhen(a.startAt, a.endAt)}`,
+            ...(a.location ? [`Địa điểm: ${a.location}`] : []),
+            `Điểm rèn luyện: ${a.points} điểm`,
+          ].join('\n')).join('\n\n')
+        : 'Hiện chưa có hoạt động phù hợp. Sinh viên vui lòng theo dõi thông tin Hoạt động/Sự kiện của Khoa tại Fanpage.';
+      const emailMessage = [
+        `Thân gửi sinh viên ${r.student.user.name},`,
+        `Căn cứ vào tình trạng điểm rèn luyện của sinh viên đến thời điểm hiện tại:\n${statusLines.join('\n')}`,
+        'Khoa CNTT thông tin đến sinh viên các hoạt động sắp diễn ra để sinh viên đăng ký tham gia cải thiện điểm rèn luyện, hỗ trợ cho kế hoạch học tập trong thời gian tới. Sinh viên sắp xếp thời gian tham gia các chương trình sau đây:',
+        programs,
+        'SINH VIÊN LƯU Ý: VUI LÒNG XEM LẠI TÌNH TRẠNG ĐIỂM RÈN LUYỆN TRƯỚC KHI KẾT THÚC HỌC KỲ VÀ ĐĂNG KÝ THAM GIA CÁC HOẠT ĐỘNG TRÊN HỆ THỐNG ĐỂ CẢI THIỆN. Điểm hiển thị chỉ để tham khảo.',
+        'Trân trọng./.',
+      ].join('\n\n');
       if (!recent) {
         await this.notifications.upsertUnread(r.student.userId, key, {
           title: 'Nhắc nhở hoàn thành tiêu chí rèn luyện',
