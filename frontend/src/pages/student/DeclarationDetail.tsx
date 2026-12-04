@@ -10,12 +10,14 @@ import { BackLink, DetailList, PageHeader, Section, StateCard } from '../../comp
 
 type Step = { label: string; note?: string; state: 'done' | 'warn' | 'bad' | 'todo'; time?: string }
 
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+
 // Dòng thời gian suy ra từ dữ liệu thật của khai báo (ngày gửi, người xử lý, kết quả, ghi chú). Hệ thống chưa lưu giờ từng bước nên chỉ hiện ngày gửi.
 function buildSteps(d: DeclarationRow): Step[] {
   if (d.status === 'Nháp') return [{ label: 'Bản nháp, chưa gửi cho cán bộ', state: 'todo', note: 'Gửi khai báo để cán bộ bắt đầu xử lý.' }]
   const handled = !!d.handler && d.handler !== '—'
   const steps: Step[] = [
-    { label: 'Sinh viên gửi khai báo', state: 'done', time: d.submittedDate },
+    { label: 'Sinh viên gửi khai báo', state: 'done', time: fmtDate(d.submittedDate) },
     { label: 'Cán bộ tiếp nhận', state: handled ? 'done' : 'todo', note: handled ? `${d.handler} đã tiếp nhận` : 'Đang chờ cán bộ tiếp nhận' },
   ]
   if (d.status === 'Đã xác minh') steps.push({ label: 'Đã xác minh', state: 'done', note: d.reviewNote ?? undefined })
@@ -131,7 +133,7 @@ export default function DeclarationDetail() {
               ['Loại hoạt động', decl.type ?? '—'],
               ['Ngày tham gia', decl.startDate ?? '—'],
               ['Địa điểm', decl.location ?? '—'],
-              ['Ngày gửi', decl.submittedDate],
+              ['Ngày gửi', fmtDate(decl.submittedDate)],
               ['Người xử lý', decl.handler ?? '—'],
             ]} />
             {(decl.content || decl.description) && (

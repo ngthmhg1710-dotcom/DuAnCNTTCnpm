@@ -10,6 +10,8 @@ import { CLICKABLE, EmptyState } from '../../components/ui/DashboardParts'
 import { PageHeader, StateCard } from '../../components/ui/PageParts'
 import { usePaged } from '../../components/ui/Pagination'
 
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+
 export default function StudentDeclarations() {
   const navigate = useNavigate()
   const [declarations, setDeclarations] = useState<DeclarationRow[]>([])
@@ -73,7 +75,7 @@ export default function StudentDeclarations() {
                   </span>
                   <span className="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-3 border-t border-slate-100">
                     <span><span className="text-slate-500">Đơn vị: </span><span className="font-medium text-slate-800">{d.unit}</span></span>
-                    <span><span className="text-slate-500">Ngày gửi: </span><span className="font-medium text-slate-800">{d.submittedDate}</span></span>
+                    <span><span className="text-slate-500">Ngày gửi: </span><span className="font-medium text-slate-800">{fmtDate(d.submittedDate)}</span></span>
                     <span className="col-span-2"><span className="text-slate-500">Người xử lý: </span><span className="font-medium text-slate-800">{d.handler ?? '—'}</span></span>
                   </span>
                 </button>
@@ -104,7 +106,7 @@ export default function StudentDeclarations() {
                         <button onClick={() => open(d.code)} className={`text-left hover:text-blue-700 hover:underline rounded ${CLICKABLE}`}>{d.activity}</button>
                       </td>
                       <td className="px-4 py-3 text-slate-600">{d.unit}</td>
-                      <td className="px-4 py-3 text-slate-600">{d.submittedDate}</td>
+                      <td className="px-4 py-3 text-slate-600">{fmtDate(d.submittedDate)}</td>
                       <td className="px-4 py-3">{statusBadge(d.status)}</td>
                       <td className="px-4 py-3 text-slate-600">{d.handler ?? '—'}</td>
                       <td className="px-4 py-3">
