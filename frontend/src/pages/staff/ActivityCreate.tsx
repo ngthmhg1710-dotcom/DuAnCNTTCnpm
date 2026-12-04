@@ -386,7 +386,18 @@ export default function StaffActivityCreate() {
           </>}
           <div>
             <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ)</label>
-            <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" minDate={dayjs()} placeholder="Để trống = lấy thời điểm đăng"
+            <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" minDate={dayjs()}
+              disabledTime={date => {
+                const now = dayjs()
+                if (!date?.isSame(now, 'day')) return {}
+                return {
+                  disabledHours: () => Array.from({ length: now.hour() }, (_, hour) => hour),
+                  disabledMinutes: hour => hour === now.hour()
+                    ? Array.from({ length: now.minute() + 1 }, (_, minute) => minute)
+                    : [],
+                }
+              }}
+              placeholder="Để trống = lấy thời điểm đăng"
               value={form.startAt ? dayjs(form.startAt) : null}
               onChange={d => setForm(f => ({ ...f, startAt: d ? d.format(LOCAL) : '' }))} />
           </div>
