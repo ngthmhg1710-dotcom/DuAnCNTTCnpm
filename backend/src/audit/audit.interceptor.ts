@@ -50,7 +50,7 @@ const RULES: Record<string, Rule> = {
   'DELETE /activities/:id': { action: 'DELETE', object: 'Hoạt động' },
   'POST /semesters': { action: 'CREATE', object: 'Học kỳ', detail: (req) => `${req.body?.name ?? ''} ${req.body?.year ?? ''}` },
   'PATCH /semesters/:id': { model: 'semester', action: 'UPDATE', object: 'Học kỳ' },
-  'POST /semesters/:id/current': { action: 'SET_CURRENT', object: 'Học kỳ' },
+  'POST /semesters/:id/current': { action: 'SET_CURRENT', object: 'Học kỳ', detail: (_req, res) => `Đặt học kỳ ${res?.name ?? ''} năm học ${res?.year ?? ''} làm học kỳ hiện tại.` },
   'DELETE /semesters/:id': { action: 'DELETE', object: 'Học kỳ' },
   'POST /criteria': { action: 'CREATE', object: 'Tiêu chí', detail: (req) => String(req.body?.name ?? '') },
   'PATCH /criteria/:id': { model: 'criteria', action: 'UPDATE', object: 'Tiêu chí' },

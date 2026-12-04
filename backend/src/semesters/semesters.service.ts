@@ -35,12 +35,12 @@ export class SemestersService {
   }
 
   async setCurrent(id: number) {
-    await this.ensure(id);
+    const semester = await this.ensure(id);
     await this.prisma.$transaction([
       this.prisma.semester.updateMany({ data: { isCurrent: false } }),
       this.prisma.semester.update({ where: { id }, data: { isCurrent: true } }),
     ]);
-    return { success: true };
+    return { success: true, name: semester.name, year: semester.year };
   }
 
   async remove(id: number) {

@@ -157,7 +157,7 @@ export default function AdminDashboard() {
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-semibold text-slate-800 truncate">{item.user} · {actionLabel[item.action] ?? item.action} {item.object}{item.status === 'Thất bại' ? ' (thất bại)' : ''}</span>
                       <span className="block text-xs text-slate-500 mt-0.5">{fmtTime(item.time)}</span>
-                      {item.detail && <span className="block text-xs text-slate-500 truncate">{formatAuditDetail(item.detail)}</span>}
+                      {(item.detail || item.action === 'SET_CURRENT') && <span className="block text-xs text-slate-500 truncate">{formatAuditDetail(item.detail, item.action, item.objectId)}</span>}
                     </span>
                   </button>
                 </li>

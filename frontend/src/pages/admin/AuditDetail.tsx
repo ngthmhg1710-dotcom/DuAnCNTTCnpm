@@ -81,7 +81,7 @@ export default function AdminAuditDetail() {
               ['Mã đối tượng', log.objectId ?? '—'],
               ['Thời gian', fmtTime(log.time)],
               ['Kết quả', log.status],
-              ['Chi tiết', formatAuditDetail(log.detail)],
+              ['Chi tiết', formatAuditDetail(log.detail, log.action, log.objectId)],
             ].map(([k, v]) => (
               <div key={k}><dt className="text-slate-500 text-xs">{k}</dt><dd className="text-slate-800 font-medium mt-0.5">{v}</dd></div>
             ))}

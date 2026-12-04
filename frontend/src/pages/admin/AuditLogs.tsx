@@ -11,8 +11,8 @@ export const actionLabel: Record<string, string> = {
   SYNC: 'Đồng bộ', PUSH: 'Hệ thống bên ngoài đẩy dữ liệu', RETRY: 'Thử lại', TEST: 'Kiểm tra kết nối',
 }
 export const fmtTime = (t: string) => new Date(t).toLocaleString('vi-VN')
-export const formatAuditDetail = (detail: string | null) => {
-  if (!detail) return '—'
+export const formatAuditDetail = (detail: string | null, action?: string, objectId?: string | null) => {
+  if (!detail) return action === 'SET_CURRENT' && objectId ? `Đặt học kỳ #${objectId} làm học kỳ hiện tại.` : 'Chưa có mô tả bổ sung'
   try {
     const data = JSON.parse(detail) as Record<string, unknown>
     const labels: Record<string, string> = {
@@ -114,7 +114,7 @@ export default function AdminAuditLogs() {
                     <span className={`badge border ${log.action === 'APPROVE' ? 'bg-green-50 text-green-700 border-green-200' : log.action === 'REJECT' || log.action === 'DELETE' ? 'bg-red-50 text-red-700 border-red-200' : log.action === 'CREATE' || log.action === 'IMPORT' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>{actionLabel[log.action] ?? log.action}</span>
                   </td>
                   <td className="px-4 py-3 text-slate-600">{log.object}</td>
-                  <td className="px-4 py-3 text-slate-600 whitespace-normal break-words max-w-sm">{log.detail ? formatAuditDetail(log.detail) : 'Không có mô tả bổ sung'}</td>
+                  <td className="px-4 py-3 text-slate-600 whitespace-normal break-words max-w-sm">{formatAuditDetail(log.detail, log.action, log.objectId)}</td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-500">{log.objectId ?? '—'}</td>
                   <td className="px-4 py-3">{statusBadge(log.status)}</td>
                   <td className="px-4 py-3">
