@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
+import { Modal } from '../../components/ui/Modal'
 import { createActivity, getActivity, getCategories, updateActivity } from '../../lib/api'
 import { DRL_SECTIONS, DRL_SECTION_MAX, findDrlOption } from '../../data/drl'
 import { DatePicker, Select } from 'antd'
@@ -48,6 +49,7 @@ export default function StaffActivityCreate() {
   const [loading, setLoading] = useState(isEdit)
   const [activityStarted, setActivityStarted] = useState(false)
   const [reason, setReason] = useState('')
+  const [showReasonModal, setShowReasonModal] = useState(false)
   const [form, setForm] = useState({ online: false, paste: false, registrable: true, title: '', category: '', ruleCode: '', points: 0, unit: '', location: '', startAt: '', endAt: '', capacity: '', description: '', imageUrl: '', targetClasses: [] as string[], targetCohorts: [] as string[], remindBeforeHours: '', remindEmail: false, remindMessage: '' })
   // Lớp do admin nhập ở Admin → Danh mục. Khóa tự tính: MSSV 5xx → K(2000+xx-1996), nên liệt kê các khóa đang học quanh năm nay.
   const [classOptions, setClassOptions] = useState<string[]>([])
@@ -125,7 +127,7 @@ export default function StaffActivityCreate() {
     return new Date().toISOString()
   }
 
-  const handleSave = async (publish?: boolean) => {
+  const handleSave = async (publish?: boolean, confirmEdit = false) => {
     const on = pasted ? parseOnline(form.description) : null
     const title = on ? on.title : form.title.trim()
     // Không nhập ngày bắt đầu thì lấy thời điểm đăng.
@@ -152,6 +154,10 @@ export default function StaffActivityCreate() {
     }
     if (!Number.isInteger(form.points) || form.points < 0 || form.points > rule.option.points) {
       setToast(`Điểm phải là số nguyên từ 0 đến ${rule.option.points}.`)
+      return
+    }
+    if (isEdit && !confirmEdit) {
+      setShowReasonModal(true)
       return
     }
     if (isEdit && !reason.trim()) {
@@ -182,6 +188,7 @@ export default function StaffActivityCreate() {
       }
       if (isEdit) {
         await updateActivity(id!, { ...payload, reason: reason.trim() })
+        setShowReasonModal(false)
         setToast('Đã cập nhật hoạt động.')
       } else {
         await createActivity({ ...payload, published: publish ?? false })
@@ -204,22 +211,6 @@ export default function StaffActivityCreate() {
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-4">
-          {isEdit && (
-            <div className="col-span-2">
-              <label htmlFor="activity-edit-reason" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Lý do cập nhật <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                id="activity-edit-reason"
-                className="input min-h-[80px] resize-y"
-                maxLength={1000}
-                value={reason}
-                onChange={e => setReason(e.target.value)}
-                placeholder="Nêu lý do cần cập nhật hoạt động"
-              />
-              <p className="mt-1 text-xs text-slate-500">Lý do được lưu trong nhật ký; nếu đổi lịch, địa điểm hoặc đơn vị, sinh viên đã đăng ký cũng sẽ thấy lý do này.</p>
-            </div>
-          )}
           <fieldset className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
             <legend className="px-1 text-sm font-semibold text-slate-700">Hình thức hoạt động</legend>
 
@@ -446,6 +437,30 @@ export default function StaffActivityCreate() {
           )}
         </div>
       </div>
+
+      {isEdit && showReasonModal && (
+        <Modal title="Lý do cập nhật hoạt động" onClose={() => !saving && setShowReasonModal(false)}>
+          <label htmlFor="activity-edit-reason" className="block text-sm font-medium text-slate-700 mb-1.5">
+            Nhập lý do <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            id="activity-edit-reason"
+            autoFocus
+            className="input min-h-[110px] resize-y"
+            maxLength={1000}
+            value={reason}
+            onChange={e => setReason(e.target.value)}
+            placeholder="Nêu lý do cần cập nhật hoạt động"
+          />
+          <p className="mt-1 text-xs text-slate-500">Lý do được lưu trong nhật ký; nếu đổi lịch, địa điểm hoặc đơn vị, sinh viên đã đăng ký cũng sẽ thấy lý do này.</p>
+          <div className="flex justify-end gap-3 mt-5">
+            <button type="button" onClick={() => setShowReasonModal(false)} disabled={saving} className="btn-secondary">Hủy</button>
+            <button type="button" onClick={() => handleSave(undefined, true)} disabled={saving || !reason.trim()} className="btn-primary">
+              {saving ? 'Đang cập nhật...' : 'Xác nhận cập nhật'}
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {toast && <Toast message={toast} onClose={() => setToast('')} />}
     </div>
