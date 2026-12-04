@@ -4,13 +4,33 @@ import { getAuditLogs, type AuditLogItem } from '../../lib/api'
 import { statusBadge } from '../../components/ui/Badge'
 
 export const actionLabel: Record<string, string> = {
-  LOGIN: 'Đăng nhập', CREATE: 'Tạo mới', UPDATE: 'Cập nhật', LOCK: 'Khóa tài khoản', DELETE: 'Xóa', IMPORT: 'Import',
+  LOGIN: 'Đăng nhập', CREATE: 'Tạo mới', UPDATE: 'Cập nhật', LOCK: 'Khóa tài khoản', DELETE: 'Xóa', IMPORT: 'Nhập dữ liệu',
   REGISTER: 'Đăng ký', CANCEL: 'Hủy', RECEIVE: 'Tiếp nhận', APPROVE: 'Duyệt', REJECT: 'Từ chối', REQUEST_INFO: 'Yêu cầu bổ sung',
   PUBLISH: 'Công bố', UNPUBLISH: 'Chuyển về nháp', HIDE: 'Ẩn hoạt động', UNHIDE: 'Hiện hoạt động', CLOSE: 'Đóng đăng ký', REOPEN: 'Mở lại đăng ký', RESTORE: 'Khôi phục', CHANGE_ROLE: 'Đổi vai trò',
   REVOKE_TOKEN: 'Đăng xuất', SET_CURRENT: 'Đặt học kỳ hiện tại', REMIND: 'Nhắc nhở', AUTO_REMIND: 'Nhắc tự động', SEND: 'Gửi thông báo',
   SYNC: 'Đồng bộ', PUSH: 'Hệ thống bên ngoài đẩy dữ liệu', RETRY: 'Thử lại', TEST: 'Kiểm tra kết nối',
 }
 export const fmtTime = (t: string) => new Date(t).toLocaleString('vi-VN')
+export const formatAuditDetail = (detail: string | null) => {
+  if (!detail) return '—'
+  try {
+    const data = JSON.parse(detail) as Record<string, unknown>
+    const labels: Record<string, string> = {
+      lowBelow: 'Ngưỡng hoạt động mức thấp',
+      mediumBelow: 'Ngưỡng hoạt động mức trung bình',
+      targetPoints: 'Mục tiêu điểm rèn luyện',
+      manyPending: 'Số khai báo chờ xử lý để cảnh báo',
+    }
+    if (data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).some(key => key in labels)) {
+      return `Cập nhật cấu hình cảnh báo: ${Object.entries(data)
+        .map(([key, value]) => `${labels[key] ?? key}: ${String(value)}`)
+        .join('; ')}`
+    }
+  } catch {
+    // Chi tiết thông thường không phải JSON.
+  }
+  return detail
+}
 
 export default function AdminAuditLogs() {
   const navigate = useNavigate()
@@ -41,7 +61,7 @@ export default function AdminAuditLogs() {
   return (
     <div className="page-container">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold text-slate-800">Audit Log</h1>
+        <h1 className="text-2xl font-bold text-slate-800">Nhật ký hoạt động</h1>
         <p className="text-slate-500 text-sm mt-1">Nhật ký hoạt động hệ thống{!loading && ` (${rows.length} bản ghi)`}</p>
         {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
       </div>
@@ -77,13 +97,14 @@ export default function AdminAuditLogs() {
                 <th className="text-left px-4 py-3">Vai trò</th>
                 <th className="text-left px-4 py-3">Hành động</th>
                 <th className="text-left px-4 py-3">Đối tượng</th>
+                <th className="text-left px-4 py-3">Diễn giải</th>
                 <th className="text-left px-4 py-3">Mã đối tượng</th>
                 <th className="text-left px-4 py-3">Kết quả</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-              {loading && <tr><td colSpan={8} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
+              {loading && <tr><td colSpan={9} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
               {rows.map(log => (
                 <tr key={log.id} className="table-row">
                   <td className="px-4 py-3 text-slate-600 text-xs font-mono whitespace-nowrap">{fmtTime(log.time)}</td>
@@ -93,6 +114,7 @@ export default function AdminAuditLogs() {
                     <span className={`badge border ${log.action === 'APPROVE' ? 'bg-green-50 text-green-700 border-green-200' : log.action === 'REJECT' || log.action === 'DELETE' ? 'bg-red-50 text-red-700 border-red-200' : log.action === 'CREATE' || log.action === 'IMPORT' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>{actionLabel[log.action] ?? log.action}</span>
                   </td>
                   <td className="px-4 py-3 text-slate-600">{log.object}</td>
+                  <td className="px-4 py-3 text-slate-600 whitespace-normal break-words max-w-sm">{log.detail ? formatAuditDetail(log.detail) : 'Không có mô tả bổ sung'}</td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-500">{log.objectId ?? '—'}</td>
                   <td className="px-4 py-3">{statusBadge(log.status)}</td>
                   <td className="px-4 py-3">
@@ -100,7 +122,7 @@ export default function AdminAuditLogs() {
                   </td>
                 </tr>
               ))}
-              {!loading && rows.length === 0 && <tr><td colSpan={8} className="text-center py-10 text-slate-500">Chưa có dữ liệu</td></tr>}
+              {!loading && rows.length === 0 && <tr><td colSpan={9} className="text-center py-10 text-slate-500">Chưa có dữ liệu</td></tr>}
             </tbody>
           </table>
         </div>

@@ -10,7 +10,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons'
 import { getAccounts, getAuditLogs, getSemesters, type AuditLogItem } from '../../lib/api'
-import { actionLabel, fmtTime } from './AuditLogs'
+import { actionLabel, fmtTime, formatAuditDetail } from './AuditLogs'
 import { CLICKABLE, DashboardHeader, EmptyState, PanelHeading, StatCard, greetingByHour } from '../../components/ui/DashboardParts'
 
 // Màu theo vai trò (kèm số và tên bằng chữ nên không phụ thuộc vào màu đơn thuần).
@@ -121,7 +121,7 @@ export default function AdminDashboard() {
         </section>
       </div>
 
-      {/* Tài khoản mới nhất + Audit log */}
+      {/* Tài khoản mới nhất + nhật ký hệ thống */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="card p-5">
           <PanelHeading title="Tài khoản mới nhất" actionLabel="Xem tất cả" onAction={() => navigate('/admin/accounts')} />
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
         </section>
 
         <section className="card p-5">
-          <PanelHeading title="Audit log" hint="Các thao tác gần đây trên hệ thống." actionLabel="Xem nhật ký" onAction={() => navigate('/admin/audit-logs')} />
+          <PanelHeading title="Nhật ký hệ thống" hint="Các thao tác gần đây trên hệ thống." actionLabel="Xem nhật ký" onAction={() => navigate('/admin/audit-logs')} />
           {audit === null ? <EmptyState text="Đang tải..." /> : audit.length ? (
             <ul className="divide-y divide-slate-100">
               {audit.map(item => (
@@ -157,6 +157,7 @@ export default function AdminDashboard() {
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-semibold text-slate-800 truncate">{item.user} · {actionLabel[item.action] ?? item.action} {item.object}{item.status === 'Thất bại' ? ' (thất bại)' : ''}</span>
                       <span className="block text-xs text-slate-500 mt-0.5">{fmtTime(item.time)}</span>
+                      {item.detail && <span className="block text-xs text-slate-500 truncate">{formatAuditDetail(item.detail)}</span>}
                     </span>
                   </button>
                 </li>

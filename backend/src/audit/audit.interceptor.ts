@@ -5,10 +5,14 @@ import { PrismaService } from '../prisma.service';
 type Rule = { model?: 'activity' | 'criteria' | 'semester' | 'category' | 'integration' | 'roleDef'; setting?: string; action: string | ((req: any) => string); object: string; detail?: (req: any, res: any) => string };
 
 const browser = (ua = '') => (/Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Khác');
-const login: Rule = { action: 'LOGIN', object: 'Tài khoản', detail: (req) => `${req.body?.username ?? req.body?.email ?? req.user?.email ?? ''} · IP ${req.ip ?? '?'} · ${browser(req.headers?.['user-agent'])}` };
+const login: Rule = { action: 'LOGIN', object: 'Tài khoản', detail: (req) => `Đăng nhập tài khoản ${req.body?.username ?? req.body?.email ?? req.user?.email ?? ''} · IP ${req.ip ?? '?'} · Trình duyệt ${browser(req.headers?.['user-agent'])}` };
 const declAction: Record<string, string> = { receive: 'RECEIVE', approve: 'APPROVE', reject: 'REJECT', supplement: 'REQUEST_INFO' };
 
 const PART_LABEL: Record<string, string> = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng', CANCELLED: 'Hủy đăng ký' };
+const alertConfigDetail = (req: any) => {
+  const config = req.body ?? {};
+  return `Cập nhật cấu hình cảnh báo: ngưỡng hoạt động mức thấp dưới ${config.lowBelow}, mức trung bình dưới ${config.mediumBelow}; mục tiêu ${config.targetPoints} điểm rèn luyện; cảnh báo khi có từ ${config.manyPending} khai báo chờ xử lý.`;
+};
 
 // Đổi trạng thái hoạt động (chỉ gửi cờ trạng thái) được ghi riêng để audit dễ đọc.
 const SECRET = ['apiKey', 'password'];
@@ -55,7 +59,7 @@ const RULES: Record<string, Rule> = {
   'PATCH /categories/:id': { model: 'category', action: 'UPDATE', object: 'Danh mục', detail: (req) => `Đổi tên → ${req.body?.name ?? ''}` },
   'DELETE /categories/:id': { action: 'DELETE', object: 'Danh mục' },
   'POST /analytics/recommendations/remind': { action: 'REMIND', object: 'Thông báo', detail: (req) => `Gợi ý hoạt động #${req.body?.activityId} cho ${req.body?.mssv ?? ''}` },
-  'PUT /alert-settings': { setting: 'alerts', action: 'UPDATE', object: 'Cấu hình cảnh báo', detail: (req) => JSON.stringify(req.body ?? {}) },
+  'PUT /alert-settings': { setting: 'alerts', action: 'UPDATE', object: 'Cấu hình cảnh báo', detail: alertConfigDetail },
   'POST /analytics/reminders': { action: 'REMIND', object: 'Thông báo', detail: (req, res) => `Nhắc nhở sinh viên${req.query?.force === 'true' ? ' (gửi lại, bỏ giới hạn 7 ngày)' : ''}: gửi ${res?.sent ?? 0}, bỏ qua ${res?.skipped ?? 0} (đã nhắc trong 7 ngày), ${res?.flagged ?? 0} bị gắn cờ` },
   'POST /messages/send': { action: 'SEND', object: 'Thông báo', detail: (req, res) => `Gửi tới ${res?.students ?? 0} sinh viên của ${req.body?.activityIds?.length ?? 0} hoạt động (hệ thống ${res?.app ?? 0}, email ${res?.email ?? 0}, email lỗi ${res?.emailFailedCount ?? 0}): ${String(req.body?.subject ?? '').slice(0, 80)}` },
   'POST /jobs/run': { action: 'AUTO_REMIND', object: 'Thông báo', detail: (_r, res) => res ? `Tự động: nhắc ${res.activities?.length ?? 0} hoạt động${res.criteria && !res.criteria.error ? `, nhắc tiêu chí ${res.criteria.sent ?? 0} sinh viên` : ''}` : 'Bị từ chối (sai/thiếu khóa)' },

@@ -30,7 +30,7 @@ Sinh viên chọn tab **Sinh viên** và dùng đúng email đã được cấp 
 | Vai trò | Tên tài khoản | Mật khẩu |
 |---|---|---|
 | Quản trị | `admin.it` | `Tdtu@12345` |
-| Cán bộ | `staff.thu` hoặc `staff.quang` | `Tdtu@12345` |
+| Cán bộ | `staff.thu`| `Tdtu@12345` |
 
 Sinh viên **không có mật khẩu**, chỉ đăng nhập bằng tab **Sinh viên**. Cần một tài khoản Google có email trùng với email sinh viên đã được cấp quyền trong hệ thống (ví dụ `52300095@student.tdtu.edu.vn`), hoặc nhờ quản trị thêm email Google của bạn vào danh sách tài khoản với vai trò sinh viên.
 

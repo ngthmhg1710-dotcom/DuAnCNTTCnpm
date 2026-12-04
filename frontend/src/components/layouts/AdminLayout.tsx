@@ -27,7 +27,7 @@ const navItems = [
   { to: '/admin/integrations', icon: <ApiOutlined />, label: 'Tích hợp API' },
   { to: '/admin/synchronization', icon: <SyncOutlined />, label: 'Đồng bộ' },
   { to: '/admin/notifications', icon: <BellOutlined />, label: 'Thông báo' },
-  { to: '/admin/audit-logs', icon: <UnorderedListOutlined />, label: 'Audit Log' },
+  { to: '/admin/audit-logs', icon: <UnorderedListOutlined />, label: 'Nhật ký hoạt động' },
 ]
 
 export default function AdminLayout() {
