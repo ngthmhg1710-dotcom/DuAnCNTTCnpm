@@ -25,9 +25,11 @@ export class AnalyticsController {
     const { className: c, cohort: k } = toFilters(semesterId, className, cohort);
     return this.service.attentionStudents(semesterId, { ...(c ? { className: c } : {}), ...(k ? { cohort: k } : {}) }, opt(flag));
   }
-  @Post('reminders') async sendReminders(@Query('semesterId', semesterPipe) semesterId?: number, @Query('force') force?: string, @Body() body?: { studentIds?: number[] }) {
+  @Post('reminders') async sendReminders(@Query('semesterId', semesterPipe) semesterId?: number, @Query('force') force?: string, @Body() body?: { studentIds?: number[]; email?: boolean }) {
     try {
-      return await this.service.sendReminders(semesterId, (await this.alerts.getReminders()).email, force === 'true', Array.isArray(body?.studentIds) ? body.studentIds : undefined);
+      const setting = await this.alerts.getReminders();
+      const withEmail = typeof body?.email === 'boolean' ? body.email : setting.email;
+      return await this.service.sendReminders(semesterId, withEmail, force === 'true', Array.isArray(body?.studentIds) ? body.studentIds : undefined);
     } catch (e: any) {
       if (e?.getStatus) throw e; // lỗi nghiệp vụ (400...) giữ nguyên
       new Logger('Reminders').error(e?.stack ?? String(e));

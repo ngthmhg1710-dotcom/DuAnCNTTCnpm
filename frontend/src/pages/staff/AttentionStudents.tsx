@@ -83,9 +83,10 @@ export default function StaffAttentionStudents() {
     setConfirmRemind(false)
     setSending(true)
     try {
-      const r = await sendReminders(filters.semesterId, forceRemind, remindStudentIds ?? undefined)
+      const r = await sendReminders(filters.semesterId, forceRemind, remindStudentIds ?? undefined, emailOn ? !!auto?.email : false)
       const emailText = r.emailed ? `, gửi email cho ${r.emailed} sinh viên` : ''
-      setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}${emailText}.` : 'Không có sinh viên nào cần nhắc.')
+      const emailErrorText = r.emailErrors?.length ? `; email lỗi: ${r.emailErrors.join('; ')}` : ''
+      setToast(r.sent || r.skipped ? `Đã nhắc ${r.sent} sinh viên${r.skipped ? `, bỏ qua ${r.skipped} người đã được nhắc trong 7 ngày` : ''}${emailText}${emailErrorText}.` : 'Không có sinh viên nào cần nhắc.')
     } catch (e: any) {
       setToast(e?.response?.data?.message?.toString() || 'Không gửi được nhắc nhở.')
     } finally {
@@ -250,6 +251,13 @@ export default function StaffAttentionStudents() {
           <label className="flex items-start gap-2 text-sm text-slate-700 mt-3">
             <input type="checkbox" className="mt-1" checked={forceRemind} onChange={e => setForceRemind(e.target.checked)} />
             <span>Gửi lại cả những sinh viên đã được nhắc trong 7 ngày gần đây</span>
+          </label>
+          <label className={`flex items-start gap-2 text-sm mt-3 ${emailOn ? 'text-slate-700' : 'text-slate-400'}`}>
+            <input type="checkbox" className="mt-1" disabled={!emailOn || !auto} checked={emailOn && !!auto?.email} onChange={e => changeAuto({ email: e.target.checked })} />
+            <span>
+              Gửi kèm email
+              {!emailOn ? ' (chưa cấu hình email trên server)' : !auto?.email ? ' (đang tắt)' : ''}
+            </span>
           </label>
           <div className="flex justify-end gap-2 pt-4">
             <button onClick={() => setConfirmRemind(false)} className="btn-secondary">Hủy</button>

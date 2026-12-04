@@ -292,7 +292,7 @@ export class AnalyticsService {
   // Nhắc nhở theo luật, do cán bộ bấm gửi. Sinh viên bị gắn cờ "thiếu nhóm tiêu chí" hoặc "nguy cơ không đạt" nhận 1 nhắc nhở;
   // mỗi sinh viên không bị nhắc lại trong 7 ngày. Cán bộ nhận 1 thông báo tổng hợp (cập nhật tại chỗ nếu chưa đọc).
   async sendReminders(semesterId?: number, withEmail = false, force = false, studentIds?: number[]) {
-    const { semester, flagged } = await this.evaluate(semesterId);
+    const { semester, flagged, target } = await this.evaluate(semesterId);
     if (!semester) throw new BadRequestException('Chưa có học kỳ để đánh giá.');
     const selected = Array.isArray(studentIds) && studentIds.length
       ? flagged.filter((r) => studentIds.includes(r.student.id))
@@ -303,20 +303,56 @@ export class AnalyticsService {
     let emailed = 0;
     const emailErrors: string[] = [];
     const canEmail = withEmail && !!this.mail.provider();
+    const now = new Date();
+    const formatActivityTime = (startAt: Date, endAt: Date | null) => {
+      const start = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(startAt);
+      if (!endAt) return start;
+      const end = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(endAt);
+      return `${start} - ${end}`;
+    };
     for (const r of selected) {
-      const reasons = r.flags.filter((f) => f.code === 'MISSING_GROUP');
-      if (!reasons.length || r.student.user.status !== 'ACTIVE') continue;
+      if (r.student.user.status !== 'ACTIVE') continue;
       if (!force && (await this.notifications.receivedWithin(r.student.userId, key, 7))) { skipped++; continue; } // force: cán bộ chủ động gửi lại, bỏ qua giới hạn 7 ngày
+      const missingGroups = r.missing.map((m) => m.group);
+      const suggestions = missingGroups.length
+        ? await this.prisma.activity.findMany({
+            where: {
+              category: { in: missingGroups },
+              published: true,
+              hidden: false,
+              cancelled: false,
+              closed: false,
+              registrable: true,
+              startAt: { gte: now },
+              participations: { none: { studentId: r.student.id } },
+            },
+            orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+            take: 10,
+          })
+        : [];
+      const uniqueSuggestions = suggestions.filter((activity, index, all) => all.findIndex((item) => item.id === activity.id) === index);
+      const statusLines = [
+        `Tình trạng: ${r.count} hoạt động đã tham gia; điểm ước tính ${r.score}/${target || 100}; thiếu ${r.missing.length} nhóm tiêu chí`,
+        ...r.flags.map((f) => `- ${f.label}: ${f.reason}`),
+      ];
+      const suggestionLines = uniqueSuggestions.length
+        ? [
+            `Hoạt động đề xuất trong tương lai (${uniqueSuggestions.length}):`,
+            ...uniqueSuggestions.map((a) => `- ${a.title} | ${a.category}${a.location ? ` | Địa điểm: ${a.location}` : ''} | ${formatActivityTime(a.startAt, a.endAt)} | ${a.points} điểm${a.ruleCode ? ` | Quy chế: ${a.ruleCode}` : ''}`),
+          ]
+        : ['Hoạt động đề xuất trong tương lai: Hiện chưa có hoạt động phù hợp.'];
+      const appMessage = `${statusLines.join('\n')}\n\n${suggestionLines.join('\n')}\n\nĐiểm hiển thị chỉ để tham khảo.`;
+      const emailMessage = `Chào ${r.student.user.name},\n\n${statusLines.join('\n')}\n\n${suggestionLines.join('\n')}\n\nHãy đăng ký hoạt động phù hợp trên hệ thống. Điểm hiển thị chỉ để tham khảo.`;
       await this.notifications.upsertUnread(r.student.userId, key, {
         title: 'Nhắc nhở hoàn thành tiêu chí rèn luyện',
-        message: `${reasons.map((f) => f.reason).join('. ')}. Hãy đăng ký thêm hoạt động phù hợp. Điểm hiển thị chỉ để tham khảo.`,
+        message: appMessage,
         type: 'Nhắc nhở',
         link: '/student/criteria',
       });
       sent++;
       if (canEmail && r.student.user.email) {
         const m = await this.mail.send(r.student.user.email, 'Nhắc nhở hoàn thành tiêu chí rèn luyện',
-          `Chào ${r.student.user.name},\n\n${reasons.map((f) => f.reason).join('. ')}.\nHãy đăng ký thêm hoạt động phù hợp trên hệ thống. Điểm hiển thị chỉ để tham khảo.`);
+          emailMessage);
         if (m.ok) emailed++; else if (emailErrors.length < 5) emailErrors.push(`${r.student.mssv}: ${m.error}`);
       }
     }
