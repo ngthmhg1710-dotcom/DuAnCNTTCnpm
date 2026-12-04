@@ -110,7 +110,7 @@ export default function StudentNotifications() {
                             <span className={`text-sm ${n.read ? 'font-medium text-slate-700' : 'font-semibold text-slate-900'}`}>{n.title}</span>
                             {!n.read && <Chip tone="blue">Mới</Chip>}
                           </span>
-                          <span className="block text-sm text-slate-600 mt-1 leading-relaxed max-w-[70ch] line-clamp-2">{n.message}</span>
+                          <span className="text-sm text-slate-600 mt-1 leading-relaxed max-w-[70ch] line-clamp-2">{n.message}</span>
                           <span className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs">
                             <time className="text-slate-500" title={n.time}>{relative(n)}</time>
                             <span className="text-blue-700 font-semibold">Xem chi tiết →</span>

@@ -49,7 +49,7 @@ Dùng khi trường không cho "mật khẩu ứng dụng" và không cho mở s
      if (!items.length) return;
      const results = items.map(function (m) {
        try {
-         MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.body, name: 'Khoa CNTT - TDTU' });
+         MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.body, htmlBody: m.html, name: 'Khoa CNTT - TDTU' });
          return { id: m.id, ok: true };
        } catch (e) {
          return { id: m.id, ok: false, error: String(e) };

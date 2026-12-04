@@ -63,7 +63,7 @@ export default function StaffNotifications() {
               <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${n.read ? 'bg-transparent' : 'bg-blue-500'}`} aria-label={n.read ? 'Đã đọc' : 'Chưa đọc'} />
               <span className="min-w-0">
                 <span className={`block text-sm text-slate-800 ${n.read ? '' : 'font-semibold'}`}>{n.title}</span>
-                <span className="block text-sm text-slate-500 mt-1 line-clamp-2">{n.message}</span>
+                <span className="text-sm text-slate-500 mt-1 line-clamp-2">{n.message}</span>
                 <span className="flex gap-3 mt-2 items-center">
                   <span className="badge bg-slate-100 text-slate-500 border border-slate-200 text-xs">{n.type}</span>
                   <span className="text-xs text-slate-400">{n.time}</span>

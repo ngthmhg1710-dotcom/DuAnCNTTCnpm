@@ -1,12 +1,13 @@
 import { Body, Controller, Get, Headers, HttpCode, NotFoundException, Post, UnauthorizedException } from '@nestjs/common';
 import { timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma.service';
+import { MailService } from './mail.service';
 
 // Cổng cho Google Apps Script của người dùng: script gọi vào đây (kèm header x-mail-secret) để lấy thư chờ gửi và báo kết quả.
 // Không đăng nhập; chỉ hợp lệ khi biết APPS_SCRIPT_SECRET. Chưa đặt biến này thì cổng coi như không tồn tại.
 @Controller('mail')
 export class MailController {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private mail: MailService) {}
 
   private check(secret?: string) {
     const expected = process.env.APPS_SCRIPT_SECRET;
@@ -19,7 +20,8 @@ export class MailController {
   @Get('outbox')
   async pending(@Headers('x-mail-secret') secret?: string) {
     this.check(secret);
-    return this.prisma.mailOutbox.findMany({ where: { status: 'PENDING' }, orderBy: { id: 'asc' }, take: 20, select: { id: true, to: true, subject: true, body: true } });
+    const rows = await this.prisma.mailOutbox.findMany({ where: { status: 'PENDING' }, orderBy: { id: 'asc' }, take: 20, select: { id: true, to: true, subject: true, body: true } });
+    return rows.map((r) => ({ ...r, html: this.mail.toHtml(r.body) }));
   }
 
   @Post('outbox/ack') @HttpCode(200)

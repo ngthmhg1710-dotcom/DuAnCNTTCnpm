@@ -209,7 +209,7 @@ export default function StaffAttentionStudents() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-slate-800">{s.name}</div>
-                    <div className="text-xs text-slate-500"><span className="font-mono">{s.mssv}</span>{s.className ? ` · ${s.className}` : ''}{s.cohort ? ` · K${s.cohort}` : ''}</div>
+                    <div className="text-xs text-slate-500"><span className="font-mono">{s.mssv}</span>{s.className ? ` · ${s.className}` : ''}{s.cohort ? ` · ${/^K/i.test(s.cohort) ? s.cohort : `K${s.cohort}`}` : ''}</div>
                   </td>
                   <td className="px-4 py-3 text-right text-slate-600">{s.activities}</td>
                   <td className="px-4 py-3 text-right text-slate-600">{s.score}{data?.target ? <span className="text-xs text-slate-400"> /{data.target}</span> : null}</td>

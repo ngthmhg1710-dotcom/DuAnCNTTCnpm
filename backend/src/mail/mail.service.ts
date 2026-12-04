@@ -35,6 +35,13 @@ export class MailService {
     return process.env.MAIL_FROM_NAME || 'Khoa CNTT - TDTU';
   }
 
+  // Văn bản thường -> HTML đơn giản (Gmail hiển thị văn bản thường trong cột hẹp, HTML thì rộng và dễ đọc hơn).
+  toHtml(text: string) {
+    const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const paras = text.split(/\n{2,}/).map((p) => '<p style="margin:0 0 14px">' + p.split('\n').map((l) => (/^\d+\. /.test(l) ? `<b>${esc(l)}</b>` : esc(l))).join('<br>') + '</p>');
+    return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#1f2937">${paras.join('')}</div>`;
+  }
+
   async send(to: string, subject: string, text: string): Promise<MailResult> {
     const provider = this.provider();
     if (!provider) return { ok: false, error: 'Chưa cấu hình gửi email.' };
@@ -52,12 +59,12 @@ export class MailService {
         const r = await fetch('https://api.brevo.com/v3/smtp/email', {
           method: 'POST',
           headers: { 'api-key': process.env.BREVO_API_KEY as string, 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({ sender: { email: this.from(), name: this.fromName() }, to: [{ email: to }], subject, textContent: body }),
+          body: JSON.stringify({ sender: { email: this.from(), name: this.fromName() }, to: [{ email: to }], subject, textContent: body, htmlContent: this.toHtml(body) }),
         });
         if (!r.ok) return { ok: false, error: `Brevo trả lỗi ${r.status}: ${(await r.text()).slice(0, 160)}` };
         return { ok: true };
       }
-      await this.smtp().sendMail({ from: `"${this.fromName()}" <${this.from()}>`, to, subject, text: body });
+      await this.smtp().sendMail({ from: `"${this.fromName()}" <${this.from()}>`, to, subject, text: body, html: this.toHtml(body) });
       return { ok: true };
     } catch (e: any) {
       return { ok: false, error: String(e?.message ?? e).slice(0, 200) };
