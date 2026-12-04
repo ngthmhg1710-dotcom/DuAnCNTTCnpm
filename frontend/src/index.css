@@ -456,6 +456,7 @@ h1, h2, h3, h4, h5, h6 {
   text-transform: uppercase;
   color: #64748b;
 }
+.table-header th { white-space: nowrap; }
 
 .table-row:hover { background: #f8fafc; }
 
