@@ -6,7 +6,7 @@ import { createActivity, getActivity, getCategories, updateActivity } from '../.
 import { DRL_SECTIONS, DRL_SECTION_MAX, findDrlOption } from '../../data/drl'
 import { DatePicker, Select } from 'antd'
 import { EnvironmentOutlined, GlobalOutlined, DeleteOutlined, PictureOutlined, BellOutlined } from '@ant-design/icons'
-import dayjs from 'dayjs'
+import dayjs, { type Dayjs } from 'dayjs'
 import 'dayjs/locale/vi'
 import { BackLink } from '../../components/ui/PageParts'
 
@@ -20,6 +20,16 @@ const pickerProps = {
   format: 'HH:mm DD/MM/YYYY',
   needConfirm: false,
   size: 'large' as const,
+}
+
+const disableTimesAtOrBefore = (date: Dayjs | null, minimum: Dayjs) => {
+  if (!date?.isSame(minimum, 'day')) return {}
+  return {
+    disabledHours: () => Array.from({ length: minimum.hour() }, (_, hour) => hour),
+    disabledMinutes: (hour: number) => hour === minimum.hour()
+      ? Array.from({ length: minimum.minute() + 1 }, (_, minute) => minute)
+      : [],
+  }
 }
 
 // Thu nhỏ ảnh về tối đa 1200px, JPEG 80% -> thường < 300KB, để danh sách hoạt động không nặng.
@@ -387,25 +397,23 @@ export default function StaffActivityCreate() {
           <div>
             <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ)</label>
             <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" minDate={dayjs()}
-              disabledTime={date => {
-                const now = dayjs()
-                if (!date?.isSame(now, 'day')) return {}
-                return {
-                  disabledHours: () => Array.from({ length: now.hour() }, (_, hour) => hour),
-                  disabledMinutes: hour => hour === now.hour()
-                    ? Array.from({ length: now.minute() + 1 }, (_, minute) => minute)
-                    : [],
-                }
-              }}
+              disabledTime={date => disableTimesAtOrBefore(date, dayjs())}
               placeholder="Để trống = lấy thời điểm đăng"
               value={form.startAt ? dayjs(form.startAt) : null}
               onChange={d => setForm(f => ({ ...f, startAt: d ? d.format(LOCAL) : '' }))} />
           </div>
           <div>
             <label htmlFor="activitycreate-f7" className="block text-sm font-medium text-slate-700 mb-1.5">Kết thúc (ngày, giờ) <span className="text-red-500">*</span></label>
-            <DatePicker id="activitycreate-f7" {...pickerProps} className="w-full" placeholder="Chọn ngày giờ kết thúc"
+            <DatePicker id="activitycreate-f7" {...pickerProps} className="w-full"
+              minDate={form.startAt ? dayjs(form.startAt) : dayjs()}
+              disabledTime={date => {
+                const now = dayjs()
+                const startAt = form.startAt ? dayjs(form.startAt) : now
+                const minimum = startAt.isAfter(now) ? startAt : now
+                return disableTimesAtOrBefore(date, minimum)
+              }}
+              placeholder="Chọn ngày giờ kết thúc"
               value={form.endAt ? dayjs(form.endAt) : null}
-              minDate={form.startAt ? dayjs(form.startAt) : undefined}
               onChange={d => setForm(f => ({ ...f, endAt: d ? d.format(LOCAL) : '' }))} />
           </div>
           <div className="col-span-2">
