@@ -82,13 +82,16 @@ export class CategoriesService {
   }
 
   // Lần đầu mở một loại danh mục: lấy các giá trị đang có trong dữ liệu làm danh mục ban đầu.
+  // Riêng lớp/khóa đồng bộ mỗi lần để lớp mới import hiện ra (lớp còn sinh viên vốn không xóa được).
   private async importExisting(type: CategoryType) {
-    // Dòng đánh dấu "đã nhập": thiếu nó thì xóa hết danh mục rồi tải lại sẽ bị nhập lại.
-    const marker = { type: 'IMPORTED', name: type };
-    if (await this.prisma.category.findUnique({ where: { type_name: marker } })) return;
-    const hasRows = await this.prisma.category.count({ where: { type } });
-    await this.prisma.category.createMany({ data: [marker], skipDuplicates: true });
-    if (hasRows) return;
+    if (type !== 'CLASS' && type !== 'COHORT') {
+      // Dòng đánh dấu "đã nhập": thiếu nó thì xóa hết danh mục rồi tải lại sẽ bị nhập lại.
+      const marker = { type: 'IMPORTED', name: type };
+      if (await this.prisma.category.findUnique({ where: { type_name: marker } })) return;
+      const hasRows = await this.prisma.category.count({ where: { type } });
+      await this.prisma.category.createMany({ data: [marker], skipDuplicates: true });
+      if (hasRows) return;
+    }
     const names =
       type === 'CLASS'
         ? (await this.prisma.student.findMany({ select: { className: true }, distinct: ['className'] })).map((r) => r.className)

@@ -1,3 +1,5 @@
+import { ReadOutlined, SafetyCertificateOutlined, SolutionOutlined, UserOutlined } from '@ant-design/icons'
+import type { ReactNode } from 'react'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getAccounts, getRoles, saveRole } from '../../lib/api'
@@ -7,6 +9,7 @@ import { Toast } from '../../components/ui/Toast'
 interface Role { id: number; name: string; desc: string; status: 'Hoạt động' | 'Tạm khóa' }
 
 const colors = ['bg-blue-500', 'bg-emerald-500', 'bg-purple-500', 'bg-amber-500', 'bg-rose-500', 'bg-cyan-500']
+const icons: Record<string, ReactNode> = { 'Sinh viên': <ReadOutlined />, 'Cán bộ': <SolutionOutlined />, 'Admin': <SafetyCertificateOutlined /> }
 
 export default function AdminRoles() {
   const navigate = useNavigate()
@@ -59,7 +62,7 @@ export default function AdminRoles() {
                 <tr key={r.id} className="table-row">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 ${colors[r.id % colors.length]} rounded-lg flex items-center justify-center text-white font-bold shrink-0`}>{r.name[0]}</div>
+                      <div className={`w-9 h-9 ${colors[r.id % colors.length]} rounded-lg flex items-center justify-center text-white text-lg shrink-0`} aria-hidden="true">{icons[r.name] ?? <UserOutlined />}</div>
                       <span className="font-medium text-slate-800">{r.name}</span>
                     </div>
                   </td>
