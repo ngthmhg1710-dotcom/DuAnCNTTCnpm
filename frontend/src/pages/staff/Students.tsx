@@ -78,6 +78,7 @@ export default function StaffStudents() {
           <table className="w-full min-w-[700px] text-sm">
           <thead>
             <tr className="table-header">
+              <th className="text-left px-4 py-3">STT</th>
               <th className="text-left px-4 py-3">MSSV</th>
               <th className="text-left px-4 py-3">Họ tên</th>
               <th className="text-left px-4 py-3">Lớp</th>
@@ -91,10 +92,11 @@ export default function StaffStudents() {
           </thead>
           <tbody className="divide-y divide-slate-50">
             {loading && (
-              <tr><td colSpan={9} className="text-center py-10 text-slate-400">Đang tải...</td></tr>
+              <tr><td colSpan={10} className="text-center py-10 text-slate-400">Đang tải...</td></tr>
             )}
-            {!loading && pageRows.map(s => (
+            {!loading && pageRows.map((s, i) => (
               <tr key={s.id} className="table-row">
+                <td className="px-4 py-3 text-slate-500">{(current - 1) * PAGE_SIZE + i + 1}</td>
                 <td className="px-4 py-3 font-mono text-xs text-slate-600">{s.mssv}</td>
                 <td className="px-4 py-3 font-medium text-slate-800">{s.name}</td>
                 <td className="px-4 py-3 text-slate-600">{s.className ?? '—'}</td>
@@ -109,7 +111,7 @@ export default function StaffStudents() {
               </tr>
             ))}
             {!loading && filtered.length === 0 && (
-              <tr><td colSpan={9} className="text-center py-10 text-slate-400">Không tìm thấy sinh viên</td></tr>
+              <tr><td colSpan={10} className="text-center py-10 text-slate-400">Không tìm thấy sinh viên</td></tr>
             )}
           </tbody>
         </table>
