@@ -42,13 +42,11 @@ export class CategoriesService {
     const c = await this.ensure(id);
     const type = c.type as CategoryType;
     if (type === 'CLASS' || type === 'COHORT') {
-      // Lớp/khóa chỉ là danh sách lựa chọn: sinh viên thuộc lớp đó không bị ảnh hưởng, nhưng không xóa khi còn hoạt động nhắm tới.
       const targeted = await this.targeting(type, c.name);
       if (targeted) throw new BadRequestException(`Có ${targeted} hoạt động đang giới hạn theo ${type === 'CLASS' ? 'lớp' : 'khóa'} này, hãy bỏ khỏi hoạt động trước khi xóa.`);
-    } else {
-      const used = await this.usage(type, c.name);
-      if (used) throw new BadRequestException(`Danh mục đang được dùng ở ${used} mục, hãy đổi sang danh mục khác trước khi xóa.`);
     }
+    const used = await this.usage(type, c.name);
+    if (used) throw new BadRequestException(`Danh mục đang được dùng ở ${used} mục, hãy đổi sang danh mục khác trước khi xóa.`);
     await this.prisma.category.delete({ where: { id } });
     return { success: true };
   }
@@ -85,7 +83,12 @@ export class CategoriesService {
 
   // Lần đầu mở một loại danh mục: lấy các giá trị đang có trong dữ liệu làm danh mục ban đầu.
   private async importExisting(type: CategoryType) {
-    if (await this.prisma.category.count({ where: { type } })) return;
+    // Dòng đánh dấu "đã nhập": thiếu nó thì xóa hết danh mục rồi tải lại sẽ bị nhập lại.
+    const marker = { type: 'IMPORTED', name: type };
+    if (await this.prisma.category.findUnique({ where: { type_name: marker } })) return;
+    const hasRows = await this.prisma.category.count({ where: { type } });
+    await this.prisma.category.createMany({ data: [marker], skipDuplicates: true });
+    if (hasRows) return;
     const names =
       type === 'CLASS'
         ? (await this.prisma.student.findMany({ select: { className: true }, distinct: ['className'] })).map((r) => r.className)

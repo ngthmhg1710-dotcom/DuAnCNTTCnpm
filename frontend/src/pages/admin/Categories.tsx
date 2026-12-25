@@ -28,7 +28,6 @@ export default function AdminCategories() {
   }
   useEffect(load, [active])
 
-  const isAudience = active.type === 'CLASS' // chỉ chặn xóa khi còn hoạt động nhắm tới (backend kiểm tra)
   const message = (e: any, fallback: string) => e?.response?.data?.message?.toString() || fallback
 
   const save = async () => {
@@ -98,7 +97,7 @@ export default function AdminCategories() {
                     <button onClick={() => setForm({ id: c.id, name: c.name })} aria-label={`Sửa ${c.name}`} title="Sửa" className={iconBtn}>
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
                     </button>
-                    <button onClick={() => remove(c)} disabled={c.usage > 0 && !isAudience} aria-label={`Xóa ${c.name}`} title={c.usage > 0 && !isAudience ? 'Đang được dùng, không xóa được' : 'Xóa'}
+                    <button onClick={() => remove(c)} disabled={c.usage > 0} aria-label={`Xóa ${c.name}`} title={c.usage > 0 ? 'Đang được dùng, không xóa được' : 'Xóa'}
                       className={`${iconBtn} hover:!bg-red-50 hover:text-red-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:!bg-transparent disabled:hover:text-slate-500`}>
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></svg>
                     </button>
