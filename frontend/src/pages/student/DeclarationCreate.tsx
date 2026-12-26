@@ -161,7 +161,7 @@ export default function DeclarationCreate() {
                             <span className="block text-sm font-medium text-slate-800">{a.title}</span>
                             <span className="block text-xs text-slate-500">{fmt(a.startAt)}</span>
                           </span>
-                          <span className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${on ? 'bg-green-700 text-white' : 'bg-amber-400 text-slate-900'}`}>{on ? '✓ Đã chọn' : 'Chọn'}</span>
+                          <span className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${on ? 'bg-green-700 text-white' : 'bg-red-600 text-white'}`}>{on ? '✓ Đã chọn' : 'Chọn'}</span>
                         </button>
                       </li>
                     )
