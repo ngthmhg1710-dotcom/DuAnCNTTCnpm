@@ -150,7 +150,7 @@ export default function DeclarationCreate() {
                     <p className="text-xs text-slate-500">Nếu thực tế có tham gia, hãy chọn và khai báo kèm minh chứng.</p>
                   </div>
                 </header>
-                <ul className="divide-y divide-slate-100 max-h-56 overflow-y-auto">
+                <ul className="!mb-0 divide-y divide-slate-100 max-h-56 overflow-y-auto">
                   {absent.map(a => {
                     const on = form.activityId === a.id
                     return (
@@ -161,7 +161,7 @@ export default function DeclarationCreate() {
                             <span className="block text-sm font-medium text-slate-800">{a.title}</span>
                             <span className="block text-xs text-slate-500">{fmt(a.startAt)}</span>
                           </span>
-                          <span className={`shrink-0 text-xs font-semibold ${on ? 'text-blue-700' : 'text-blue-600'}`}>{on ? '✓ Đã chọn' : 'Chọn'}</span>
+                          <span className={`shrink-0 rounded-lg border border-red-600 px-3 py-1.5 text-xs font-semibold ${on ? 'bg-red-600 text-white' : 'text-red-600'}`}>{on ? '✓ Đã chọn' : 'Chọn'}</span>
                         </button>
                       </li>
                     )
