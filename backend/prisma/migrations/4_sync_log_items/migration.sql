@@ -1,0 +1,1 @@
+ALTER TABLE "SyncLog" ADD COLUMN "items" TEXT[] DEFAULT ARRAY[]::TEXT[];

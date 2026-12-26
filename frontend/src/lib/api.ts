@@ -180,6 +180,7 @@ export type SyncLog = {
   error: string | null;
   dataType?: string;
   source?: string; // Kéo: hệ thống gọi hệ thống bên ngoài | Đẩy: hệ thống bên ngoài gọi vào
+  items?: string[]; // mô tả các dòng đồng bộ thành công
   openErrors?: number; // số bản ghi lỗi chưa xử lý
 };
 export type SyncError = {

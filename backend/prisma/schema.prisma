@@ -210,6 +210,7 @@ model SyncLog {
   error         String?
   startedAt     DateTime @default(now())
   durationMs    Int      @default(0)
+  items         String[] @default([])  // mô tả các dòng đồng bộ thành công
   errors        SyncError[]
 }
 

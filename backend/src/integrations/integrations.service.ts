@@ -119,11 +119,11 @@ export class IntegrationsService {
       map: (r) => ({ mssv: text(r.mssv).toUpperCase(), name: text(r.name), email: text(r.email).toLowerCase(), className: text(r.className) || undefined, major: text(r.major) || undefined }),
       decide: async (m) => {
         const student = await this.prisma.student.findUnique({ where: { mssv: m.mssv } });
-        if (student) return { kind: 'update', id: student.id, data: { className: m.className, major: m.major } };
+        if (student) return { kind: 'update', id: student.id, data: { className: m.className, major: m.major }, label: `${[m.mssv, m.name].filter(Boolean).join(' - ')}: cập nhật lớp/ngành` };
         if (!m.name) return fail(`MSSV ${m.mssv} chưa có trong hệ thống và dòng dữ liệu thiếu họ tên nên không tạo mới được`);
         const email = m.email || `${m.mssv.toLowerCase()}@student.tdtu.edu.vn`;
         if (await this.prisma.user.findFirst({ where: { OR: [{ username: m.mssv }, { email }] } })) return fail(`Email ${email} hoặc tên đăng nhập ${m.mssv} đã thuộc tài khoản khác`);
-        return { kind: 'create', m, email };
+        return { kind: 'create', m, email, label: `${m.mssv} - ${m.name}: tạo tài khoản mới` };
       },
       write: async (op) => {
         if (op.kind === 'update') await this.prisma.student.update({ where: { id: op.id }, data: op.data });
@@ -151,7 +151,9 @@ export class IntegrationsService {
       decide: async (m) => {
         const existing = await this.prisma.activity.findUnique({ where: { externalId: m.externalId } });
         const { externalId, category, ...partnerOwned } = m;
-        return existing ? { kind: 'update', id: existing.id, data: partnerOwned } : { kind: 'create', data: { externalId, category, ...partnerOwned, published: false } };
+        return existing
+          ? { kind: 'update', id: existing.id, data: partnerOwned, label: `${m.title} (${externalId}): cập nhật` }
+          : { kind: 'create', data: { externalId, category, ...partnerOwned, published: false }, label: `${m.title} (${externalId}): tạo mới (nháp)` };
       },
       write: async (op) => {
         if (op.kind === 'update') await this.prisma.activity.update({ where: { id: op.id }, data: op.data });
@@ -177,11 +179,12 @@ export class IntegrationsService {
         const attending = m.status === 'ATTENDED' || m.status === 'ABSENT';
         if (attending) { const blocked = attendanceBlocked(activity); if (blocked) return fail(blocked); }
         const existing = await this.prisma.participation.findUnique({ where: { studentId_activityId: { studentId: student.id, activityId: activity.id } } });
-        if (existing) return { kind: 'update', existing, status: m.status };
+        const label = `${m.mssv} - ${activity.title}: ${{ REGISTERED: 'đã đăng ký', ATTENDED: 'đã tham gia', ABSENT: 'vắng' }[m.status as string]}`;
+        if (existing) return { kind: 'update', existing, status: m.status, label };
         const notInAudience = audienceError(activity, student);
         if (notInAudience) return fail(`${m.mssv} không thuộc đối tượng. ${notInAudience}`);
         if (activity.capacity && activity._count.participations >= activity.capacity) return fail(`Hoạt động đã đủ ${activity.capacity} người`);
-        return { kind: 'create', studentId: student.id, activityId: activity.id, status: m.status };
+        return { kind: 'create', studentId: student.id, activityId: activity.id, status: m.status, label };
       },
       write: async (op) => {
         if (op.kind === 'update') {
@@ -206,7 +209,7 @@ export class IntegrationsService {
         if (!decl) return fail(`Không tìm thấy khai báo ${m.code}`);
         if (decl.status === 'DRAFT') return fail('Khai báo chưa được sinh viên gửi');
         if ((m.status === 'REJECTED' || m.status === 'NEEDS_MORE_INFO') && !m.note) return fail('Cần ghi chú (note) khi từ chối hoặc yêu cầu bổ sung');
-        return { kind: 'update', decl, m, handler: `Hệ thống bên ngoài: ${ctx.integration}` };
+        return { kind: 'update', decl, m, handler: `Hệ thống bên ngoài: ${ctx.integration}`, label: `${decl.code} - ${decl.activityName}: ${({ PROCESSING: 'đang xử lý', VERIFIED: 'đã xác minh', NEEDS_MORE_INFO: 'cần bổ sung', REJECTED: 'từ chối' } as Row)[m.status]}` };
       },
       write: async (op) => {
         if (op.decl.status === op.m.status) return; // gửi lại cùng trạng thái: không đổi gì
@@ -215,17 +218,17 @@ export class IntegrationsService {
     },
   };
 
-  // Chạy một dòng qua 4 bước. Trả về lý do lỗi, hoặc null nếu thành công.
-  private async runRow(type: string, integrationName: string, row: Row): Promise<string | null> {
+  // Chạy một dòng qua 4 bước. Trả về lý do lỗi (error), hoặc mô tả dòng đã ghi (label) nếu thành công.
+  private async runRow(type: string, integrationName: string, row: Row): Promise<{ error?: string; label?: string }> {
     const p = this.pipelines[type as DataType] ?? this.pipelines.STUDENTS;
     try {
       if (row == null || typeof row !== 'object' || Array.isArray(row)) fail('Bản ghi phải là một đối tượng JSON');
       p.validate(row);
       const op = await p.decide(p.map(row), { integration: integrationName });
       await p.write(op);
-      return null;
+      return { label: op.label };
     } catch (e: any) {
-      return e instanceof RowError ? e.message : `Lỗi hệ thống: ${String(e?.message ?? e).split('\n').pop()?.slice(0, 160)}`;
+      return { error: e instanceof RowError ? e.message : `Lỗi hệ thống: ${String(e?.message ?? e).split('\n').pop()?.slice(0, 160)}` };
     }
   }
 
@@ -285,12 +288,17 @@ export class IntegrationsService {
     const t0 = Date.now();
     let records = 0, success = 0, failed = 0, error: string | null = null;
     const rowErrors: { rowIndex: number; key: string | null; reason: string; raw: any }[] = [];
+    const items: string[] = []; // ponytail: giới hạn như rowErrors, đủ cho dữ liệu cấp khoa
     try {
       const rows = await getRows();
       records = rows.length;
       for (const [idx, r] of rows.entries()) {
-        const reason = await this.runRow(i.dataType, i.name, r);
-        if (!reason) { success++; continue; }
+        const { error: reason, label } = await this.runRow(i.dataType, i.name, r);
+        if (!reason) {
+          success++;
+          if (label && items.length < MAX_STORED_ERRORS) items.push(label);
+          continue;
+        }
         failed++;
         if (rowErrors.length < MAX_STORED_ERRORS) rowErrors.push({ rowIndex: idx + 1, key: this.keyOf(i.dataType, r), reason, raw: r ?? null });
       }
@@ -299,7 +307,7 @@ export class IntegrationsService {
     }
     const status = this.statusOf(error, failed);
     const log = await this.prisma.syncLog.create({
-      data: { integrationId: id, source, records, success, failed, status, error, durationMs: Date.now() - t0 },
+      data: { integrationId: id, source, records, success, failed, status, error, items, durationMs: Date.now() - t0 },
     });
     if (rowErrors.length) await this.prisma.syncError.createMany({ data: rowErrors.map((e) => ({ ...e, syncLogId: log.id })) });
     if (!error) await this.prisma.integration.update({ where: { id }, data: { lastSyncAt: log.startedAt } });
@@ -347,10 +355,10 @@ export class IntegrationsService {
     if (!err) throw new NotFoundException('Không tìm thấy bản ghi lỗi.');
     if (err.resolved) return { resolved: true, reason: null, message: 'Bản ghi này đã được xử lý.' };
     const { integration } = err.syncLog;
-    const reason = await this.runRow(integration.dataType, integration.name, err.raw as Row);
+    const { error: reason, label } = await this.runRow(integration.dataType, integration.name, err.raw as Row);
     if (!reason) {
       await this.prisma.syncError.update({ where: { id: errorId }, data: { resolved: true, attempts: { increment: 1 } } });
-      const log = await this.prisma.syncLog.update({ where: { id: err.syncLogId }, data: { failed: { decrement: 1 }, success: { increment: 1 } } });
+      const log = await this.prisma.syncLog.update({ where: { id: err.syncLogId }, data: { failed: { decrement: 1 }, success: { increment: 1 }, items: label ? { push: label } : undefined } });
       await this.prisma.syncLog.update({ where: { id: log.id }, data: { status: this.statusOf(log.error, log.failed) } });
       return { resolved: true, reason: null, message: 'Đã xử lý thành công.' };
     }

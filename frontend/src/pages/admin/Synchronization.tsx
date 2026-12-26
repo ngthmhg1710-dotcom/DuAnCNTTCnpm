@@ -75,7 +75,7 @@ export default function AdminSynchronization() {
     <div className="page-container">
       <div className="mb-5">
         <h1 className="text-2xl font-bold text-slate-800">Đồng bộ dữ liệu</h1>
-        <p className="text-slate-500 text-sm mt-1">Lịch sử 200 lần đồng bộ gần nhất. Bấm vào một dòng để xem lỗi từng bản ghi và thử lại.</p>
+        <p className="text-slate-500 text-sm mt-1">Lịch sử 200 lần đồng bộ gần nhất. Bấm vào một dòng để xem dữ liệu đã đồng bộ, lỗi từng bản ghi và thử lại.</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
@@ -138,6 +138,15 @@ export default function AdminSynchronization() {
               <span>{detail.records} bản ghi · <b className="text-green-600">{detail.success} thành công</b> · <b className="text-red-500">{detail.failed} lỗi</b></span>
             </div>
             {detail.error && <div className="rounded-lg bg-red-50 border border-red-100 text-red-700 text-sm px-3 py-2">Lỗi cả lần đồng bộ: {detail.error}. Kiểm tra API key và địa chỉ của kết nối, rồi bấm "Sync Now" ở mục Tích hợp API.</div>}
+
+            {!!detail.items?.length && (
+              <div>
+                <div className="text-sm font-semibold text-slate-700 mb-2">Đồng bộ thành công ({detail.items.length})</div>
+                <ol className="list-decimal list-inside border border-slate-100 rounded-lg divide-y divide-slate-100 max-h-[30vh] overflow-y-auto text-sm text-slate-700">
+                  {detail.items.map((t, i) => <li key={i} className="px-3 py-2">{t}</li>)}
+                </ol>
+              </div>
+            )}
 
             {errors.length > 0 ? (
               <>
