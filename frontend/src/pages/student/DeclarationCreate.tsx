@@ -47,7 +47,7 @@ export default function DeclarationCreate() {
   const [groups, setGroups] = useState<string[]>(() => DRL_SECTIONS.map(d => d.name))
   const [activities, setActivities] = useState<Activity[]>([])
   useEffect(() => { getCategories('CRITERIA_GROUP').then(l => { if (l.length) setGroups(l.map(c => c.name)) }).catch(() => {}) }, [])
-  useEffect(() => { getActivities().then(list => setActivities(list.filter(a => a.status !== 'Đã hủy'))).catch(() => setToast('Không tải được danh sách hoạt động.')) }, [])
+  useEffect(() => { getActivities().then(list => setActivities(list.filter(a => a.status !== 'Đã hủy' && new Date(a.startAt) <= new Date()))).catch(() => setToast('Không tải được danh sách hoạt động.')) }, [])
   // Thông tin hoạt động lấy từ hoạt động đã chọn, sinh viên không sửa được.
   const picked = useMemo(() => activities.find(a => a.id === form.activityId), [activities, form.activityId])
   const [errors, setErrors] = useState<Record<string, string>>({})
