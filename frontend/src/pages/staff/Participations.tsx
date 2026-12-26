@@ -105,12 +105,16 @@ export default function StaffParticipations() {
         <div className="lg:w-52 shrink-0">
           <SearchSelect block label="Lọc theo đơn vị tổ chức" placeholder="Tất cả đơn vị" value={unit} onChange={v => { setUnit(v); dropActivity() }} options={units} />
         </div>
-        <select className="select w-full lg:w-44 shrink-0 !min-h-[40px] !py-1.5" aria-label="Lọc theo hình thức" value={mode} onChange={e => { setMode(e.target.value); dropActivity() }}>
-          <option value="">Mọi hình thức</option>
-          <option value="offline">Offline</option>
-          <option value="online">Online</option>
-        </select>
-        <input className="input w-full lg:w-60 shrink-0 !min-h-[40px] !py-1.5" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
+        <div className="lg:w-44 shrink-0">
+          <select className="select w-full !min-h-[40px] !py-1.5" aria-label="Lọc theo hình thức" value={mode} onChange={e => { setMode(e.target.value); dropActivity() }}>
+            <option value="">Mọi hình thức</option>
+            <option value="offline">Offline</option>
+            <option value="online">Online</option>
+          </select>
+        </div>
+        <div className="lg:w-60 shrink-0">
+          <input className="input !min-h-[40px] !py-1.5" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
         {(activityId || status || search || unit || mode)
           ? <button onClick={() => { pickActivity(''); setStatus(''); setSearch(''); setUnit(''); setMode('') }} className="btn-secondary text-sm justify-center shrink-0 whitespace-nowrap">Xóa bộ lọc</button>
           : null}

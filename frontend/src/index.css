@@ -506,8 +506,12 @@ h1, h2, h3, h4, h5, h6 {
   gap: 6px;
 }
 
+/* Độ rộng mặc định đặt trong layer để class w-*, sm:w-* trên từng ô ghi đè được. */
+@layer components {
+  .input { width: 100%; }
+}
+
 .input {
-  width: 100%;
   padding: 8px 12px;
   border: 1px solid #d1d5db;
   border-radius: 7px;
