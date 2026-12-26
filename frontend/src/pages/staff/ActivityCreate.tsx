@@ -68,6 +68,7 @@ export default function StaffActivityCreate() {
   useEffect(() => {
     getCategories('CLASS').then(list => setClassOptions(list.map(c => c.name))).catch(() => {})
   }, [])
+  const [writing, setWriting] = useState(false) // cửa sổ lớn để soạn mô tả
   const pasted = form.paste // dán nội dung: không có ô ngày/địa điểm/số lượng
   const section = DRL_SECTIONS.find(s => s.name === form.category)
   const rule = findDrlOption(form.ruleCode)
@@ -281,7 +282,10 @@ export default function StaffActivityCreate() {
               onChange={d => setForm(f => ({ ...f, endAt: d ? d.format(LOCAL) : '' }))} />
           </div>
           <div className="col-span-2">
-            <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{pasted ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
+            <div className="flex items-center justify-between gap-3 mb-1.5">
+              <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700">{pasted ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
+              <button type="button" onClick={() => setWriting(true)} className="btn-secondary text-xs py-1 px-3 shrink-0">Mở khung soạn lớn</button>
+            </div>
             <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[220px] resize-y'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
           </div>
           <div className="col-span-2">
@@ -416,6 +420,16 @@ export default function StaffActivityCreate() {
           )}
         </div>
       </div>
+
+      {writing && (
+        <Modal title={pasted ? 'Nội dung hoạt động' : 'Mô tả hoạt động'} onClose={() => setWriting(false)} width="max-w-4xl">
+          <textarea autoFocus aria-label="Nội dung hoạt động" className="input h-[65vh] resize-none text-[15px] leading-relaxed" value={form.description} onChange={set('description')}
+            placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} />
+          <div className="flex justify-end mt-4">
+            <button type="button" onClick={() => setWriting(false)} className="btn-primary">Xong</button>
+          </div>
+        </Modal>
+      )}
 
       {isEdit && showReasonModal && (
         <Modal title="Lý do cập nhật hoạt động" onClose={() => !saving && setShowReasonModal(false)}>
