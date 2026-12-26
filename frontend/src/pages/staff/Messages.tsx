@@ -24,7 +24,8 @@ export default function StaffMessages() {
   const [audience, setAudience] = useState<AudienceStudent[]>([])
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [stuSearch, setStuSearch] = useState('')
-  const [partStatus, setPartStatus] = useState('')
+  const [actStatus, setActStatus] = useState('')
+  const [actUnit, setActUnit] = useState('')
   const [className, setClassName] = useState('')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
@@ -51,16 +52,17 @@ export default function StaffMessages() {
 
   const visibleActs = useMemo(() => {
     const q = actSearch.trim().toLowerCase()
-    return activities.filter(a => !q || has(a.title, q)).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
-  }, [activities, actSearch])
+    return activities.filter(a => (!q || has(a.title, q)) && (!actStatus || a.status === actStatus) && (!actUnit || a.unit === actUnit)).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
+  }, [activities, actSearch, actStatus, actUnit])
+  const actUnits = [...new Set(activities.map(a => a.unit).filter(Boolean) as string[])].sort()
+  const actStatuses = [...new Set(activities.map(a => a.status))].sort()
 
   const visibleStudents = useMemo(() => {
     const q = stuSearch.trim().toLowerCase()
     return audience.filter(s =>
-      (!partStatus || s.activities.some(a => a.status === partStatus)) &&
       (!className || s.className === className) &&
       (!q || has(s.mssv, q) || has(s.name, q) || has(s.className ?? '', q)))
-  }, [audience, stuSearch, partStatus, className])
+  }, [audience, stuSearch, className])
   const classOptions = [...new Set(audience.map(s => s.className).filter(Boolean) as string[])].sort()
 
   const toggleAct = (id: number) => setActIds(ids => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]))
@@ -134,7 +136,14 @@ export default function StaffMessages() {
       {/* Bước 1 */}
       <section className="card p-5 mb-5">
         <StepHeader n={1} title="Chọn hoạt động" hint="Có thể chọn nhiều hoạt động cùng lúc." right={<Count n={actIds.length} />} />
-        <input className="input w-full mb-3" placeholder="Tìm hoạt động..." value={actSearch} onChange={e => setActSearch(e.target.value)} aria-label="Tìm hoạt động" />
+        <div className="flex flex-col sm:flex-row gap-3 mb-3">
+          <input className="input flex-1" placeholder="Tìm hoạt động..." value={actSearch} onChange={e => setActSearch(e.target.value)} aria-label="Tìm hoạt động" />
+          <SearchSelect label="Lọc theo đơn vị tổ chức" placeholder="Tất cả đơn vị" value={actUnit} onChange={setActUnit} options={actUnits} width={200} />
+          <select className="select sm:w-48" aria-label="Lọc theo trạng thái hoạt động" value={actStatus} onChange={e => setActStatus(e.target.value)}>
+            <option value="">Mọi trạng thái</option>
+            {actStatuses.map(v => <option key={v}>{v}</option>)}
+          </select>
+        </div>
         <div className="max-h-60 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100">
           {visibleActs.map(a => (
             <label key={a.id} className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${actIds.includes(a.id) ? 'bg-blue-50/70' : 'hover:bg-slate-50'}`}>
@@ -156,10 +165,6 @@ export default function StaffMessages() {
         <div className="flex flex-col sm:flex-row gap-3 mb-3">
           <input className="input flex-1" placeholder="Tìm MSSV, tên, lớp..." value={stuSearch} onChange={e => setStuSearch(e.target.value)} aria-label="Tìm sinh viên" />
           <SearchSelect label="Lọc theo lớp" placeholder="Tất cả lớp" value={className} onChange={setClassName} options={classOptions} />
-          <select className="select sm:w-48" aria-label="Lọc theo trạng thái" value={partStatus} onChange={e => setPartStatus(e.target.value)}>
-            <option value="">Mọi trạng thái</option>
-            {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
         </div>
         {!actIds.length ? (
           <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">Chọn hoạt động ở bước 1 để xem danh sách sinh viên.</div>
