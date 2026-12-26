@@ -26,6 +26,7 @@ export default function StaffMessages() {
   const [stuSearch, setStuSearch] = useState('')
   const [actStatus, setActStatus] = useState('')
   const [actUnit, setActUnit] = useState('')
+  const [actMode, setActMode] = useState('') // '' | 'online' | 'offline'
   const [className, setClassName] = useState('')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
@@ -52,8 +53,8 @@ export default function StaffMessages() {
 
   const visibleActs = useMemo(() => {
     const q = actSearch.trim().toLowerCase()
-    return activities.filter(a => (!q || has(a.title, q)) && (!actStatus || a.status === actStatus) && (!actUnit || a.unit === actUnit)).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
-  }, [activities, actSearch, actStatus, actUnit])
+    return activities.filter(a => (!q || has(a.title, q)) && (!actStatus || a.status === actStatus) && (!actUnit || a.unit === actUnit) && (!actMode || !!a.online === (actMode === 'online'))).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
+  }, [activities, actSearch, actStatus, actUnit, actMode])
   const actUnits = [...new Set(activities.map(a => a.unit).filter(Boolean) as string[])].sort()
   const actStatuses = [...new Set(activities.map(a => a.status))].sort()
 
@@ -139,6 +140,11 @@ export default function StaffMessages() {
         <div className="flex flex-col sm:flex-row gap-3 mb-3">
           <input className="input flex-1" placeholder="Tìm hoạt động..." value={actSearch} onChange={e => setActSearch(e.target.value)} aria-label="Tìm hoạt động" />
           <SearchSelect label="Lọc theo đơn vị tổ chức" placeholder="Tất cả đơn vị" value={actUnit} onChange={setActUnit} options={actUnits} width={200} />
+          <select className="select sm:w-40" aria-label="Lọc theo hình thức" value={actMode} onChange={e => setActMode(e.target.value)}>
+            <option value="">Mọi hình thức</option>
+            <option value="offline">Offline</option>
+            <option value="online">Online</option>
+          </select>
           <select className="select sm:w-48" aria-label="Lọc theo trạng thái hoạt động" value={actStatus} onChange={e => setActStatus(e.target.value)}>
             <option value="">Mọi trạng thái</option>
             {actStatuses.map(v => <option key={v}>{v}</option>)}
