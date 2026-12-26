@@ -92,32 +92,32 @@ export default function AdminAuditLogs() {
           <table className="w-full min-w-[700px] text-sm">
             <thead>
               <tr className="table-header">
-                <th className="text-left px-4 py-3">Thời gian</th>
-                <th className="text-left px-4 py-3">Người dùng</th>
-                <th className="text-left px-4 py-3">Vai trò</th>
-                <th className="text-left px-4 py-3">Hành động</th>
-                <th className="text-left px-4 py-3">Đối tượng</th>
-                <th className="text-left px-4 py-3">Diễn giải</th>
-                <th className="text-left px-4 py-3">Mã đối tượng</th>
-                <th className="text-left px-4 py-3">Kết quả</th>
-                <th className="px-4 py-3"></th>
+                <th className="text-left px-3 py-3">Thời gian</th>
+                <th className="text-left px-3 py-3">Người dùng</th>
+                <th className="text-left px-3 py-3">Vai trò</th>
+                <th className="text-left px-3 py-3">Hành động</th>
+                <th className="text-left px-3 py-3">Đối tượng</th>
+                <th className="text-left px-3 py-3">Diễn giải</th>
+                <th className="text-left px-3 py-3">Mã đối tượng</th>
+                <th className="text-left px-3 py-3">Kết quả</th>
+                <th className="sticky right-0 bg-slate-50 px-3 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
               {loading && <tr><td colSpan={9} className="text-center py-10 text-slate-400">Đang tải...</td></tr>}
               {rows.map(log => (
                 <tr key={log.id} className="table-row">
-                  <td className="px-4 py-3 text-slate-600 text-xs font-mono whitespace-nowrap">{fmtTime(log.time)}</td>
-                  <td className="px-4 py-3 font-medium text-slate-800">{log.user}</td>
-                  <td className="px-4 py-3 text-slate-600">{log.role}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3 text-slate-600 text-xs font-mono whitespace-nowrap">{fmtTime(log.time)}</td>
+                  <td className="px-3 py-3 font-medium text-slate-800">{log.user}</td>
+                  <td className="px-3 py-3 text-slate-600">{log.role}</td>
+                  <td className="px-3 py-3">
                     <span className={`badge border ${log.action === 'APPROVE' ? 'bg-green-50 text-green-700 border-green-200' : log.action === 'REJECT' || log.action === 'DELETE' ? 'bg-red-50 text-red-700 border-red-200' : log.action === 'CREATE' || log.action === 'IMPORT' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>{actionLabel[log.action] ?? log.action}</span>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{log.object}</td>
-                  <td className="px-4 py-3 text-slate-600 whitespace-normal break-words max-w-sm">{formatAuditDetail(log.detail, log.action, log.objectId)}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{log.objectId ?? '—'}</td>
-                  <td className="px-4 py-3">{statusBadge(log.status)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3 text-slate-600">{log.object}</td>
+                  <td className="px-3 py-3 text-slate-600 whitespace-normal break-words max-w-sm">{formatAuditDetail(log.detail, log.action, log.objectId)}</td>
+                  <td className="px-3 py-3 font-mono text-xs text-slate-500">{log.objectId ?? '—'}</td>
+                  <td className="px-3 py-3">{statusBadge(log.status)}</td>
+                  <td className="sticky right-0 bg-white px-3 py-3">
                     <button onClick={() => navigate(`/admin/audit-logs/${log.id}`)} className="btn-secondary text-xs py-1">Xem</button>
                   </td>
                 </tr>
