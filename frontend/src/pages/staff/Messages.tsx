@@ -1,3 +1,4 @@
+import SearchSelect from '../../components/ui/SearchSelect'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -8,7 +9,7 @@ import { Toast } from '../../components/ui/Toast'
 import { Modal } from '../../components/ui/Modal'
 import { has } from '../../lib/text'
 
-const STATUS_LABEL = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng' } as const
+const STATUS_LABEL = { REGISTERED: 'Đã đăng ký', ATTENDED: 'Đã tham gia', ABSENT: 'Vắng', ONLINE: 'Online' } as const
 const PROVIDER_LABEL = { smtp: 'Gmail/SMTP', brevo: 'Brevo', 'apps-script': 'Google Apps Script', 'dry-run': 'Chạy thử (không gửi thật)' } as const
 const VARS = ['{ten}', '{hoatdong}', '{thoigian}', '{diadiem}']
 const when = (iso: string) => new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })
@@ -24,6 +25,7 @@ export default function StaffMessages() {
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [stuSearch, setStuSearch] = useState('')
   const [partStatus, setPartStatus] = useState('')
+  const [className, setClassName] = useState('')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [templateId, setTemplateId] = useState('')
@@ -43,6 +45,7 @@ export default function StaffMessages() {
   // Đổi hoạt động đã chọn: tải lại danh sách sinh viên, chọn sẵn tất cả.
   useEffect(() => {
     if (!actIds.length) { setAudience([]); setPicked(new Set()); return }
+    setClassName('')
     getAudience(actIds).then(a => { setAudience(a); setPicked(new Set(a.filter(s => s.active).map(s => s.studentId))) }).catch(() => setToast('Không tải được danh sách sinh viên.'))
   }, [actIds])
 
@@ -55,8 +58,10 @@ export default function StaffMessages() {
     const q = stuSearch.trim().toLowerCase()
     return audience.filter(s =>
       (!partStatus || s.activities.some(a => a.status === partStatus)) &&
+      (!className || s.className === className) &&
       (!q || has(s.mssv, q) || has(s.name, q) || has(s.className ?? '', q)))
-  }, [audience, stuSearch, partStatus])
+  }, [audience, stuSearch, partStatus, className])
+  const classOptions = [...new Set(audience.map(s => s.className).filter(Boolean) as string[])].sort()
 
   const toggleAct = (id: number) => setActIds(ids => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]))
   const toggleStu = (id: number) => setPicked(p => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -147,9 +152,10 @@ export default function StaffMessages() {
 
       {/* Bước 2 */}
       <section className="card p-5 mb-5">
-        <StepHeader n={2} title="Chọn sinh viên" hint="Mặc định chọn tất cả sinh viên của các hoạt động đã chọn." right={<Count n={picked.size} total={audience.length} />} />
+        <StepHeader n={2} title="Chọn sinh viên" hint="Mặc định chọn tất cả. Hoạt động online gồm mọi sinh viên thuộc đối tượng." right={<Count n={picked.size} total={audience.length} />} />
         <div className="flex flex-col sm:flex-row gap-3 mb-3">
           <input className="input flex-1" placeholder="Tìm MSSV, tên, lớp..." value={stuSearch} onChange={e => setStuSearch(e.target.value)} aria-label="Tìm sinh viên" />
+          <SearchSelect label="Lọc theo lớp" placeholder="Tất cả lớp" value={className} onChange={setClassName} options={classOptions} />
           <select className="select sm:w-48" aria-label="Lọc theo trạng thái" value={partStatus} onChange={e => setPartStatus(e.target.value)}>
             <option value="">Mọi trạng thái</option>
             {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

@@ -5,16 +5,20 @@ import { MailService } from '../mail/mail.service';
 import { AlertsService } from '../alerts/alerts.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { SendMessageDto } from './messages.dto';
+import { audienceError } from '../common/participation-rules';
 
 const when = (d: Date) => d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
 
 export const DEFAULT_SUBJECT = 'Nhắc tham gia: {hoatdong}';
 export const DEFAULT_BODY = 'Chào {ten},\n\nBạn đã đăng ký hoạt động "{hoatdong}".\nThời gian: {thoigian}\nĐịa điểm: {diadiem}\n\nVui lòng có mặt đúng giờ để được điểm danh và ghi nhận điểm rèn luyện.';
 
+export const ONLINE_BODY = 'Chào {ten},\n\nHoạt động online "{hoatdong}" đang mở, hạn thực hiện: {thoigian}.\n\nBạn vào trang hoạt động để xem link và hoàn thành trước hạn.';
+
 export const TEMPLATES = [
   { id: 'upcoming', name: 'Nhắc tham gia hoạt động sắp diễn ra', subject: DEFAULT_SUBJECT, body: DEFAULT_BODY },
   { id: 'attendance', name: 'Nhắc điểm danh', subject: 'Nhắc điểm danh: {hoatdong}', body: 'Chào {ten},\n\nHoạt động "{hoatdong}" diễn ra lúc {thoigian}. Bạn nhớ đến sớm và điểm danh với cán bộ để được ghi nhận điểm rèn luyện.' },
   { id: 'change', name: 'Thông báo thay đổi hoạt động', subject: 'Thay đổi thông tin: {hoatdong}', body: 'Chào {ten},\n\nHoạt động "{hoatdong}" có thay đổi: [ghi nội dung thay đổi ở đây].\nThời gian: {thoigian}\nĐịa điểm: {diadiem}' },
+  { id: 'online', name: 'Nhắc làm hoạt động online', subject: 'Nhắc hoạt động online: {hoatdong}', body: ONLINE_BODY },
   { id: 'free', name: 'Tự soạn nội dung', subject: '', body: '' },
 ];
 
@@ -54,11 +58,7 @@ export class MessagesService {
   // Sinh viên của các hoạt động đã chọn (mọi trạng thái đăng ký), kèm hoạt động họ tham gia trong số đó.
   async audience(activityIds: number[]) {
     if (!activityIds.length) return [];
-    const parts = await this.prisma.participation.findMany({
-      where: { activityId: { in: activityIds } },
-      include: { activity: { select: { id: true, title: true, startAt: true, location: true } }, student: { include: { user: { select: { name: true, email: true, status: true } } } } },
-      orderBy: { student: { mssv: 'asc' } },
-    });
+    const parts = await this.rows(activityIds);
     const byStudent = new Map<number, any>();
     for (const p of parts) {
       const cur = byStudent.get(p.studentId) ?? {
@@ -71,6 +71,36 @@ export class MessagesService {
     return [...byStudent.values()];
   }
 
+  // Sinh viên đang hoạt động thuộc đối tượng của hoạt động.
+  private async eligible(activity: { targetClasses: string[]; targetCohorts: string[] }) {
+    const students = await this.prisma.student.findMany({
+      where: { user: { status: 'ACTIVE' } },
+      include: { user: { select: { id: true, name: true, email: true, status: true } } },
+      orderBy: { mssv: 'asc' },
+    });
+    return students.filter((s) => !audienceError(activity, s));
+  }
+
+  // Người nhận theo hoạt động: người đã đăng ký; hoạt động online (không đăng ký) thì mọi sinh viên thuộc đối tượng, mốc giờ là hạn kết thúc.
+  private async rows(activityIds: number[]) {
+    const activities = await this.prisma.activity.findMany({ where: { id: { in: activityIds } } });
+    const parts = await this.prisma.participation.findMany({
+      where: { activityId: { in: activityIds } },
+      include: { student: { include: { user: { select: { id: true, name: true, email: true, status: true } } } } },
+      orderBy: { student: { mssv: 'asc' } },
+    });
+    const out: { studentId: number; status: string; student: (typeof parts)[number]['student']; activity: Act }[] = [];
+    for (const a of activities) {
+      const activity = { id: a.id, title: a.title, location: a.online ? 'Online' : a.location, startAt: a.online ? a.endAt ?? a.startAt : a.startAt };
+      const joined = parts.filter((p) => p.activityId === a.id);
+      for (const p of joined) out.push({ studentId: p.studentId, status: p.status, student: p.student, activity });
+      if (!a.online) continue;
+      const seen = new Set(joined.map((p) => p.studentId));
+      for (const s of await this.eligible(a)) if (!seen.has(s.id)) out.push({ studentId: s.id, status: 'ONLINE', student: s, activity });
+    }
+    return out;
+  }
+
   // Gửi theo lựa chọn của cán bộ: nhiều hoạt động, nhiều sinh viên. Chỉ gửi cho sinh viên thật sự thuộc các hoạt động đã chọn.
   async send(dto: SendMessageDto, senderId: number) {
     if (!dto.app && !dto.email) throw new BadRequestException('Chọn ít nhất một kênh gửi: thông báo trong hệ thống hoặc email.');
@@ -78,10 +108,8 @@ export class MessagesService {
 
     const activityIds = [...new Set(dto.activityIds)];
     const studentIds = [...new Set(dto.studentIds)];
-    const parts = await this.prisma.participation.findMany({
-      where: { activityId: { in: activityIds }, studentId: { in: studentIds } },
-      include: { activity: { select: { id: true, title: true, startAt: true, location: true } }, student: { include: { user: { select: { id: true, name: true, email: true, status: true } } } } },
-    });
+    const wanted = new Set(studentIds);
+    const parts = (await this.rows(activityIds)).filter((p) => wanted.has(p.studentId));
     const map = new Map<number, Recipient>();
     for (const p of parts) {
       if (p.student.user.status !== 'ACTIVE') continue;
@@ -118,21 +146,22 @@ export class MessagesService {
     return { students: recipients.length, app, email, emailFailed: emailFailed.slice(0, 20), emailFailedCount: emailFailed.length };
   }
 
-  // Việc chạy định kỳ (GitHub Actions gọi mỗi giờ): nhắc sinh viên đã đăng ký khi hoạt động sắp diễn ra + nhắc tiêu chí hằng ngày nếu bật.
+  // Việc chạy định kỳ (GitHub Actions gọi mỗi giờ): nhắc sinh viên đã đăng ký khi hoạt động sắp diễn ra (online: mọi sinh viên, trước hạn) + nhắc tiêu chí hằng ngày nếu bật.
   async runDue() {
     const now = new Date();
     const candidates = await this.prisma.activity.findMany({
-      where: { published: true, hidden: false, cancelled: false, remindBeforeHours: { not: null }, remindedAt: null, startAt: { gt: now } },
+      where: { published: true, hidden: false, cancelled: false, remindBeforeHours: { not: null }, remindedAt: null, OR: [{ startAt: { gt: now } }, { online: true, endAt: { gt: now } }] },
       include: { participations: { where: { status: 'REGISTERED' }, include: { student: { include: { user: { select: { id: true, name: true, email: true, status: true } } } } } } },
     });
     const activities: { id: number; title: string; students: number; emailed: number }[] = [];
     for (const a of candidates) {
-      if (a.startAt.getTime() - now.getTime() > (a.remindBeforeHours as number) * 3600000) continue; // chưa đến giờ nhắc
-      const recipients: Recipient[] = a.participations
-        .filter((p) => p.student.user.status === 'ACTIVE')
-        .map((p) => ({ studentId: p.studentId, userId: p.student.user.id, mssv: p.student.mssv, name: p.student.user.name, email: p.student.user.email, acts: [a] }));
+      const due = a.online ? a.endAt ?? a.startAt : a.startAt;
+      if (due.getTime() - now.getTime() > (a.remindBeforeHours as number) * 3600000) continue; // chưa đến giờ nhắc
+      const students = a.online ? await this.eligible(a) : a.participations.map((p) => p.student).filter((s) => s.user.status === 'ACTIVE');
+      const act = { id: a.id, title: a.title, startAt: due, location: a.online ? 'Online' : a.location };
+      const recipients: Recipient[] = students.map((s) => ({ studentId: s.id, userId: s.user.id, mssv: s.mssv, name: s.user.name, email: s.user.email, acts: [act] }));
       if (!recipients.length) continue; // chưa ai đăng ký: để lần chạy sau (người đăng ký muộn vẫn được nhắc)
-      const text = a.remindMessage?.trim() || DEFAULT_BODY;
+      const text = a.remindMessage?.trim() || (a.online ? ONLINE_BODY : DEFAULT_BODY);
       const r = await this.deliver(recipients, DEFAULT_SUBJECT, text, { app: true, email: a.remindEmail && !!this.mail.provider(), activityIds: [a.id] });
       await this.prisma.activity.update({ where: { id: a.id }, data: { remindedAt: now } });
       activities.push({ id: a.id, title: a.title, students: r.students, emailed: r.email });

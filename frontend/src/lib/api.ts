@@ -640,7 +640,7 @@ export type MessageTemplate = { id: string; name: string; subject: string; body:
 export type MessageStatus = { emailProvider: 'apps-script' | 'brevo' | 'smtp' | 'dry-run' | null; emailFrom: string | null };
 export type AudienceStudent = {
   studentId: number; mssv: string; name: string; className: string | null; cohort: string | null; email: string | null; active: boolean;
-  activities: { id: number; title: string; status: 'REGISTERED' | 'ATTENDED' | 'ABSENT' }[];
+  activities: { id: number; title: string; status: 'REGISTERED' | 'ATTENDED' | 'ABSENT' | 'ONLINE' }[];
 };
 export type SendMessageInput = { activityIds: number[]; studentIds: number[]; subject: string; body: string; app: boolean; email: boolean };
 export type SendMessageResult = { students: number; app: number; email: number; emailFailed: { mssv: string; reason: string }[]; emailFailedCount: number; ignored: number };

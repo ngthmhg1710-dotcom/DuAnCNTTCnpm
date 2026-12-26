@@ -197,7 +197,7 @@ export default function StaffActivityCreate() {
         startAt: form.startAt ? parseIso(form.startAt) : undefined,
         endAt: parseIso(form.endAt),
         capacity: !pasted && form.capacity ? Number(form.capacity) : undefined,
-        remindBeforeHours: !pasted && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
+        remindBeforeHours: (!pasted || form.online) && form.remindBeforeHours ? Number(form.remindBeforeHours) : null, // null = không tự nhắc
         remindEmail: form.remindEmail,
         remindMessage: form.remindMessage.trim(),
         online: form.online,
@@ -371,12 +371,12 @@ export default function StaffActivityCreate() {
           </div>
             </div>
           </details>}
-          {!pasted && <details className="col-span-2 rounded-lg border border-slate-200">
-            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800"><BellOutlined aria-hidden="true" /> Tự động nhắc sinh viên <span className="font-normal text-slate-400">(mặc định: không nhắc)</span></summary>
+          {(!pasted || form.online) && <details className="col-span-2 rounded-lg border border-slate-200">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800"><BellOutlined aria-hidden="true" /> Tự động nhắc sinh viên <span className="font-normal text-slate-400">({form.online ? 'online: nhắc mọi sinh viên' : 'mặc định: không nhắc'})</span></summary>
             <div className="px-4 pb-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="activitycreate-remind" className="block text-sm font-medium text-slate-700 mb-1.5">Nhắc trước giờ bắt đầu</label>
+                <label htmlFor="activitycreate-remind" className="block text-sm font-medium text-slate-700 mb-1.5">{form.online ? 'Nhắc trước hạn kết thúc' : 'Nhắc trước giờ bắt đầu'}</label>
                 <select id="activitycreate-remind" className="select w-full" value={form.remindBeforeHours} onChange={set('remindBeforeHours')}>
                   <option value="">Không tự nhắc</option>
                   {[1, 3, 6, 12, 24, 48, 72].map(h => <option key={h} value={h}>{h < 24 ? `${h} giờ` : `${h / 24} ngày`} trước</option>)}
