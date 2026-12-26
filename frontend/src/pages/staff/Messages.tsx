@@ -24,7 +24,6 @@ export default function StaffMessages() {
   const [audience, setAudience] = useState<AudienceStudent[]>([])
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [stuSearch, setStuSearch] = useState('')
-  const [actStatus, setActStatus] = useState('')
   const [actUnit, setActUnit] = useState('')
   const [actMode, setActMode] = useState('') // '' | 'online' | 'offline'
   const [className, setClassName] = useState('')
@@ -56,10 +55,9 @@ export default function StaffMessages() {
 
   const visibleActs = useMemo(() => {
     const q = actSearch.trim().toLowerCase()
-    return remindable.filter(a => (!q || has(a.title, q)) && (!actStatus || a.status === actStatus) && (!actUnit || a.unit === actUnit) && (!actMode || !!a.online === (actMode === 'online'))).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
-  }, [remindable, actSearch, actStatus, actUnit, actMode])
+    return remindable.filter(a => (!q || has(a.title, q)) && (!actUnit || a.unit === actUnit) && (!actMode || !!a.online === (actMode === 'online'))).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
+  }, [remindable, actSearch, actUnit, actMode])
   const actUnits = [...new Set(remindable.map(a => a.unit).filter(Boolean) as string[])].sort()
-  const actStatuses = [...new Set(remindable.map(a => a.status))].sort()
 
   const visibleStudents = useMemo(() => {
     const q = stuSearch.trim().toLowerCase()
@@ -147,10 +145,6 @@ export default function StaffMessages() {
             <option value="">Mọi hình thức</option>
             <option value="offline">Offline</option>
             <option value="online">Online</option>
-          </select>
-          <select className="select sm:w-48" aria-label="Lọc theo trạng thái hoạt động" value={actStatus} onChange={e => setActStatus(e.target.value)}>
-            <option value="">Mọi trạng thái</option>
-            {actStatuses.map(v => <option key={v}>{v}</option>)}
           </select>
         </div>
         <div className="max-h-60 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100">
