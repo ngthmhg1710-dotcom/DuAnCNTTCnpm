@@ -1,4 +1,5 @@
 import SearchSelect from '../../components/ui/SearchSelect'
+import { Select } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -26,7 +27,7 @@ export default function StaffMessages() {
   const [stuSearch, setStuSearch] = useState('')
   const [actUnit, setActUnit] = useState('')
   const [actMode, setActMode] = useState('') // '' | 'online' | 'offline'
-  const [className, setClassName] = useState('')
+  const [classNames, setClassNames] = useState<string[]>([])
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [templateId, setTemplateId] = useState('')
@@ -46,7 +47,7 @@ export default function StaffMessages() {
   // Đổi hoạt động đã chọn: tải lại danh sách sinh viên, chọn sẵn tất cả.
   useEffect(() => {
     if (!actIds.length) { setAudience([]); setPicked(new Set()); return }
-    setClassName('')
+    setClassNames([])
     getAudience(actIds).then(a => { setAudience(a); setPicked(new Set(a.filter(s => s.active).map(s => s.studentId))) }).catch(() => setToast('Không tải được danh sách sinh viên.'))
   }, [actIds])
 
@@ -62,10 +63,16 @@ export default function StaffMessages() {
   const visibleStudents = useMemo(() => {
     const q = stuSearch.trim().toLowerCase()
     return audience.filter(s =>
-      (!className || s.className === className) &&
+      (!classNames.length || classNames.includes(s.className ?? '')) &&
       (!q || has(s.mssv, q) || has(s.name, q) || has(s.className ?? '', q)))
-  }, [audience, stuSearch, className])
+  }, [audience, stuSearch, classNames])
   const classOptions = [...new Set(audience.map(s => s.className).filter(Boolean) as string[])].sort()
+
+  // Gửi theo lớp: chọn lớp nào thì người nhận đúng là sinh viên các lớp đó; bỏ hết lớp thì chọn lại tất cả.
+  const pickClasses = (names: string[]) => {
+    setClassNames(names)
+    setPicked(new Set(audience.filter(s => s.active && (!names.length || names.includes(s.className ?? ''))).map(s => s.studentId)))
+  }
 
   const toggleAct = (id: number) => setActIds(ids => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]))
   const toggleStu = (id: number) => setPicked(p => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -164,10 +171,11 @@ export default function StaffMessages() {
 
       {/* Bước 2 */}
       <section className="card p-5 mb-5">
-        <StepHeader n={2} title="Chọn sinh viên" hint="Mặc định chọn tất cả. Hoạt động online gồm mọi sinh viên thuộc đối tượng." right={<Count n={picked.size} total={audience.length} />} />
+        <StepHeader n={2} title="Chọn sinh viên" hint="Mặc định chọn tất cả, chọn lớp để chỉ gửi cho lớp đó. Hoạt động online gồm mọi sinh viên thuộc đối tượng." right={<Count n={picked.size} total={audience.length} />} />
         <div className="flex flex-col sm:flex-row gap-3 mb-3">
           <input className="input flex-1" placeholder="Tìm MSSV, tên, lớp..." value={stuSearch} onChange={e => setStuSearch(e.target.value)} aria-label="Tìm sinh viên" />
-          <SearchSelect label="Lọc theo lớp" placeholder="Tất cả lớp" value={className} onChange={setClassName} options={classOptions} />
+          <Select mode="multiple" allowClear size="large" maxTagCount="responsive" className="w-full sm:w-72" aria-label="Gửi theo lớp" placeholder="Gửi theo lớp (tất cả)"
+            value={classNames} onChange={pickClasses} options={classOptions.map(c => ({ value: c, label: c }))} notFoundContent="Không có lớp" />
         </div>
         {!actIds.length ? (
           <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">Chọn hoạt động ở bước 1 để xem danh sách sinh viên.</div>
