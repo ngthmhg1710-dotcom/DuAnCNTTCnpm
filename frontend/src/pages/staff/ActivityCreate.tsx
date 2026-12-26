@@ -5,7 +5,7 @@ import { Modal } from '../../components/ui/Modal'
 import { createActivity, getActivity, getCategories, updateActivity } from '../../lib/api'
 import { DRL_SECTIONS, DRL_SECTION_MAX, findDrlOption } from '../../data/drl'
 import { DatePicker, Select } from 'antd'
-import { EnvironmentOutlined, GlobalOutlined, DeleteOutlined, PictureOutlined, BellOutlined } from '@ant-design/icons'
+import { DeleteOutlined, PictureOutlined, BellOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import 'dayjs/locale/vi'
 import { BackLink } from '../../components/ui/PageParts'
@@ -228,57 +228,89 @@ export default function StaffActivityCreate() {
 
       <div className="card p-6 space-y-5">
         <div className="grid grid-cols-2 gap-4">
-          <fieldset className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
-            <legend className="px-1 text-sm font-semibold text-slate-700">Hình thức hoạt động</legend>
-
-            {/* Bước 1: Offline hay Online (thẻ lớn, dễ bấm) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Hình thức">
-              {([[false, 'Offline', 'Tổ chức trực tiếp tại địa điểm', <EnvironmentOutlined />], [true, 'Online', 'Làm qua link / biểu mẫu trực tuyến', <GlobalOutlined />]] as const).map(([v, label, hint, icon]) => {
-                const on = form.online === v
-                return (
-                  <button key={label} type="button" role="radio" aria-checked={on}
-                    onClick={() => setForm(f => ({ ...f, online: v, paste: v, registrable: !v }))}
-                    className={`min-h-[56px] flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${on ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500'}`} aria-hidden="true">{icon}</span>
-                    <span className="min-w-0">
-                      <span className={`block text-sm font-semibold ${on ? 'text-blue-800' : 'text-slate-800'}`}>{label}</span>
-                      <span className="block text-xs text-slate-500">{hint}</span>
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Bước 2: cách nhập nội dung */}
-            <div>
-              <div className="mb-1.5 text-xs font-medium text-slate-500">Cách nhập</div>
-              <div className="inline-flex w-full sm:w-auto rounded-lg border border-slate-200 bg-white p-1" role="radiogroup" aria-label="Cách nhập">
-                {([[false, 'Nhập thông tin'], [true, 'Dán nội dung']] as const).map(([v, label]) => (
-                  <button key={label} type="button" role="radio" aria-checked={form.paste === v} onClick={() => setForm(f => ({ ...f, paste: v }))}
-                    className={`flex-1 sm:flex-none min-h-[40px] rounded-md px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${form.paste === v ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>{label}</button>
+          {/* Hình thức: gọn trong một hàng */}
+          <div className="col-span-2 flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-slate-100 pb-4">
+            {([
+              ['Hình thức', [['Offline', !form.online, () => setForm(f => ({ ...f, online: false, paste: false, registrable: true }))], ['Online', form.online, () => setForm(f => ({ ...f, online: true, paste: true, registrable: false }))]]],
+              ['Cách nhập', [['Nhập thông tin', !form.paste, () => setForm(f => ({ ...f, paste: false }))], ['Dán nội dung', form.paste, () => setForm(f => ({ ...f, paste: true }))]]],
+            ] as const).map(([group, options]) => (
+              <div key={group} className="inline-flex rounded-lg bg-slate-100 p-1" role="radiogroup" aria-label={group}>
+                {options.map(([label, on, pick]) => (
+                  <button key={label} type="button" role="radio" aria-checked={on} onClick={pick}
+                    className={`min-h-[36px] rounded-md px-4 text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 ${on ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>{label}</button>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-slate-500">
-                {pasted ? 'Chỉ cần dán nội dung bài đăng, chọn tiêu chí và điểm. Tiêu đề lấy từ dòng đầu của nội dung.' : 'Điền đầy đủ tên, địa điểm, thời gian, số lượng và đối tượng.'}
-              </p>
-            </div>
-
-            {/* Đăng ký tại hệ thống: công tắc */}
-            <label className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white px-4 py-3 cursor-pointer">
-              <span>
-                <span className="block text-sm font-medium text-slate-800">Cho sinh viên đăng ký tại hệ thống</span>
-                <span className="block text-xs text-slate-500">{form.registrable ? 'Sinh viên thấy nút Đăng ký trên trang hoạt động.' : 'Chỉ đăng thông tin, ẩn nút Đăng ký.'}</span>
-              </span>
-              <input type="checkbox" role="switch" className="peer sr-only" checked={form.registrable} onChange={e => setForm(f => ({ ...f, registrable: e.target.checked }))} />
-              <span aria-hidden="true" className="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors peer-checked:bg-blue-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
+            ))}
+            <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" checked={form.registrable} onChange={e => setForm(f => ({ ...f, registrable: e.target.checked }))} /> Cho sinh viên đăng ký
             </label>
-          </fieldset>
+          </div>
+          <h2 className="col-span-2 text-base font-bold text-slate-800 mt-2">1. Thông tin hoạt động</h2>
           {!pasted && <div className="col-span-2">
             <label htmlFor="activitycreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Tên hoạt động <span className="text-red-500">*</span></label>
             <input id="activitycreate-f1" className="input" placeholder="Nhập tên hoạt động" value={form.title} onChange={set('title')} />
           </div>}
-          <div className="col-span-2 rounded-lg border border-blue-100 bg-blue-50/40 p-4 space-y-3">
-            <div className="text-sm font-semibold text-slate-700">Điểm rèn luyện theo quy chế</div>
+          {!pasted && <div className="col-span-2">
+            <label htmlFor="activitycreate-f3" className="block text-sm font-medium text-slate-700 mb-1.5">Đơn vị tổ chức</label>
+            <input id="activitycreate-f3" className="input" placeholder="Tên đơn vị / CLB" value={form.unit} onChange={set('unit')} />
+          </div>}
+          {!pasted && <div>
+            <label htmlFor="activitycreate-f5" className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>
+            <input id="activitycreate-f5" className="input" placeholder="Địa điểm tổ chức" value={form.location} onChange={set('location')} />
+          </div>}
+          <div>
+            <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ)</label>
+            <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" minDate={dayjs()}
+              disabledTime={date => disableTimesAtOrBefore(date, dayjs())}
+              placeholder="Để trống = lấy thời điểm đăng"
+              value={form.startAt ? dayjs(form.startAt) : null}
+              onChange={d => setForm(f => ({ ...f, startAt: d ? d.format(LOCAL) : '' }))} />
+          </div>
+          <div>
+            <label htmlFor="activitycreate-f7" className="block text-sm font-medium text-slate-700 mb-1.5">Kết thúc (ngày, giờ) <span className="text-red-500">*</span></label>
+            <DatePicker id="activitycreate-f7" {...pickerProps} className="w-full"
+              minDate={form.startAt ? dayjs(form.startAt) : dayjs()}
+              disabledTime={date => {
+                const now = dayjs()
+                const startAt = form.startAt ? dayjs(form.startAt) : now
+                const minimum = startAt.isAfter(now) ? startAt : now
+                return disableTimesAtOrBefore(date, minimum)
+              }}
+              placeholder="Chọn ngày giờ kết thúc"
+              value={form.endAt ? dayjs(form.endAt) : null}
+              onChange={d => setForm(f => ({ ...f, endAt: d ? d.format(LOCAL) : '' }))} />
+          </div>
+          <div className="col-span-2">
+            <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{pasted ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
+            <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
+          </div>
+          <div className="col-span-2">
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              Hình ảnh minh họa <span className="text-slate-400 font-normal">(tùy chọn, tối đa 5MB)</span>
+            </label>
+            {form.imageUrl ? (
+              <div className="relative rounded-lg overflow-hidden border border-slate-200 group max-h-56 bg-slate-100 flex items-center justify-center">
+                <img src={form.imageUrl} alt="Minh họa hoạt động" className="w-full h-56 object-cover" />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setForm(f => ({ ...f, imageUrl: '' }))}
+                    className="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700 transition-colors shadow"
+                  >
+                    <DeleteOutlined aria-hidden="true" /> Xóa ảnh minh họa
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <input type="file" accept="image/*" id="activity-image-file" className="peer sr-only" onChange={handleFileChange} />
+                <label htmlFor="activity-image-file" className="btn-secondary cursor-pointer shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-blue-600"><PictureOutlined aria-hidden="true" /> Chọn ảnh</label>
+                <input className="input" aria-label="Đường dẫn ảnh" placeholder="hoặc dán đường dẫn ảnh" value={form.imageUrl} onChange={set('imageUrl')} />
+              </div>
+            )}
+          </div>
+          <h2 className="col-span-2 text-base font-bold text-slate-800 mt-2">2. Điểm rèn luyện theo quy chế</h2>
+          <div className="col-span-2 space-y-3">
             <div>
               <label htmlFor="activitycreate-f2" className="block text-sm font-medium text-slate-700 mb-1.5">Mục lớn <span className="text-red-500">*</span></label>
               <select id="activitycreate-f2" className="select w-full" value={form.category} onChange={pickSection}>
@@ -312,61 +344,9 @@ export default function StaffActivityCreate() {
               </div>
             )}
           </div>
-          {!pasted && <div className="col-span-2">
-            <label htmlFor="activitycreate-f3" className="block text-sm font-medium text-slate-700 mb-1.5">Đơn vị tổ chức</label>
-            <input id="activitycreate-f3" className="input" placeholder="Tên đơn vị / CLB" value={form.unit} onChange={set('unit')} />
-          </div>}
-
-          {/* Image Upload Box */}
-          <div className="col-span-2">
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Hình ảnh minh họa <span className="text-slate-400 font-normal">(Tùy chọn - Tải ảnh từ máy hoặc dán liên kết URL)</span>
-            </label>
-            {form.imageUrl ? (
-              <div className="relative rounded-lg overflow-hidden border border-slate-200 group max-h-56 bg-slate-100 flex items-center justify-center">
-                <img src={form.imageUrl} alt="Minh họa hoạt động" className="w-full h-56 object-cover" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setForm(f => ({ ...f, imageUrl: '' }))}
-                    className="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700 transition-colors shadow"
-                  >
-                    <DeleteOutlined aria-hidden="true" /> Xóa ảnh minh họa
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <div className="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-lg p-5 text-center transition-colors bg-slate-50/50 hover:bg-blue-50/30">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    id="activity-image-file"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
-                  <label htmlFor="activity-image-file" className="cursor-pointer flex flex-col items-center justify-center gap-1.5">
-                    <PictureOutlined className="text-3xl" aria-hidden="true" />
-                    <span className="text-sm font-semibold text-blue-600 hover:underline">Nhấn để chọn hình ảnh từ thiết bị</span>
-                    <span className="text-xs text-slate-400">Hỗ trợ JPG, PNG, WEBP (Tối đa 5MB)</span>
-                  </label>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <span className="w-full border-t border-slate-200" />
-                  <span>hoặc</span>
-                  <span className="w-full border-t border-slate-200" />
-                </div>
-                <input
-                  className="input text-xs"
-                  placeholder="Dán đường dẫn URL hình ảnh (ví dụ: https://images.unsplash.com/...)"
-                  value={form.imageUrl}
-                  onChange={set('imageUrl')}
-                />
-              </div>
-            )}
-          </div>
-
-          {!pasted && <>
+          {!pasted && <details className="col-span-2 rounded-lg border border-slate-200">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800">Đối tượng và số lượng <span className="font-normal text-slate-400">(mặc định: mọi sinh viên, không giới hạn)</span></summary>
+            <div className="grid grid-cols-2 gap-4 px-4 pb-4">
           <div>
             <label htmlFor="activitycreate-f4" className="block text-sm font-medium text-slate-700 mb-1.5">Số lượng tối đa</label>
             <input id="activitycreate-f4" type="number" min={1} className="input" placeholder="Để trống nếu không giới hạn" value={form.capacity} onChange={set('capacity')} />
@@ -389,39 +369,11 @@ export default function StaffActivityCreate() {
               {!classOptions.length && ' Chưa có lớp nào: nhờ admin thêm ở Admin → Danh mục → Lớp.'}
             </p>
           </div>
-          {!pasted && <div>
-            <label htmlFor="activitycreate-f5" className="block text-sm font-medium text-slate-700 mb-1.5">Địa điểm</label>
-            <input id="activitycreate-f5" className="input" placeholder="Địa điểm tổ chức" value={form.location} onChange={set('location')} />
-          </div>}
-          </>}
-          <div>
-            <label htmlFor="activitycreate-f6" className="block text-sm font-medium text-slate-700 mb-1.5">Bắt đầu (ngày, giờ)</label>
-            <DatePicker id="activitycreate-f6" {...pickerProps} className="w-full" minDate={dayjs()}
-              disabledTime={date => disableTimesAtOrBefore(date, dayjs())}
-              placeholder="Để trống = lấy thời điểm đăng"
-              value={form.startAt ? dayjs(form.startAt) : null}
-              onChange={d => setForm(f => ({ ...f, startAt: d ? d.format(LOCAL) : '' }))} />
-          </div>
-          <div>
-            <label htmlFor="activitycreate-f7" className="block text-sm font-medium text-slate-700 mb-1.5">Kết thúc (ngày, giờ) <span className="text-red-500">*</span></label>
-            <DatePicker id="activitycreate-f7" {...pickerProps} className="w-full"
-              minDate={form.startAt ? dayjs(form.startAt) : dayjs()}
-              disabledTime={date => {
-                const now = dayjs()
-                const startAt = form.startAt ? dayjs(form.startAt) : now
-                const minimum = startAt.isAfter(now) ? startAt : now
-                return disableTimesAtOrBefore(date, minimum)
-              }}
-              placeholder="Chọn ngày giờ kết thúc"
-              value={form.endAt ? dayjs(form.endAt) : null}
-              onChange={d => setForm(f => ({ ...f, endAt: d ? d.format(LOCAL) : '' }))} />
-          </div>
-          <div className="col-span-2">
-            <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{pasted ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
-            <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
-          </div>
-          {!pasted && <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-            <div className="font-medium text-slate-800 text-sm"><BellOutlined aria-hidden="true" /> Tự động nhắc sinh viên đã đăng ký</div>
+            </div>
+          </details>}
+          {!pasted && <details className="col-span-2 rounded-lg border border-slate-200">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800"><BellOutlined aria-hidden="true" /> Tự động nhắc sinh viên <span className="font-normal text-slate-400">(mặc định: không nhắc)</span></summary>
+            <div className="px-4 pb-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="activitycreate-remind" className="block text-sm font-medium text-slate-700 mb-1.5">Nhắc trước giờ bắt đầu</label>
@@ -442,7 +394,8 @@ export default function StaffActivityCreate() {
                 <p className="text-xs text-slate-400 mt-1">Biến tự điền: {'{ten}'} {'{hoatdong}'} {'{thoigian}'} {'{diadiem}'}. Đổi giờ bắt đầu thì hệ thống sẽ nhắc lại.</p>
               </div>
             )}
-          </div>}
+            </div>
+          </details>}
         </div>
 
         <div className="flex gap-3 justify-end pt-2 border-t border-slate-100">
