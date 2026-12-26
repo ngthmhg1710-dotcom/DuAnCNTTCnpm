@@ -20,6 +20,8 @@ export default function StaffParticipations() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
+  const [unit, setUnit] = useState('')
+  const [mode, setMode] = useState('') // '' | 'online' | 'offline'
   const [activities, setActivities] = useState<Activity[]>([])
   const [result, setResult] = useState<Awaited<ReturnType<typeof importAttendanceFile>> | null>(null)
   const [toast, setToast] = useState('')
@@ -57,13 +59,21 @@ export default function StaffParticipations() {
     }
   }
 
+  // Đơn vị và hình thức thuộc về hoạt động, nên lọc hoạt động trước rồi lấy lượt tham gia của chúng.
+  const inScope = (a?: Activity) => (!unit || a?.unit === unit) && (!mode || (!!a && !!a.online === (mode === 'online')))
+  const byId = new Map(activities.map(a => [a.id, a]))
+  const scoped = rows.filter(r => inScope(byId.get(r.activityId)))
+  const units = [...new Set(activities.map(a => a.unit).filter(Boolean) as string[])].sort()
+  // Đổi bộ lọc mà hoạt động đang chọn không còn khớp thì bỏ chọn, tránh bảng trống khó hiểu.
+  const dropActivity = () => { if (activityId) pickActivity('') }
+
   const q = search.trim().toLowerCase()
-  const filtered = rows.filter(r =>
+  const filtered = scoped.filter(r =>
     (!q || has(r.name, q) || has(r.mssv, q)) &&
     (!status || r.status === status)
   )
-  const count = (s: string) => rows.filter(r => r.status === s).length
-  const { rows: pageRows, pager } = usePaged(filtered, `${activityId}|${status}|${search}`)
+  const count = (s: string) => scoped.filter(r => r.status === s).length
+  const { rows: pageRows, pager } = usePaged(filtered, `${activityId}|${status}|${search}|${unit}|${mode}`)
 
   return (
     <div className="page-container">
@@ -75,7 +85,7 @@ export default function StaffParticipations() {
       {/* Thống kê nhanh: bấm để lọc theo trạng thái */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {([
-          ['', 'Tổng lượt', rows.length, 'text-slate-800'],
+          ['', 'Tổng lượt', scoped.length, 'text-slate-800'],
           ['REGISTERED', 'Đã đăng ký', count('REGISTERED'), 'text-blue-700'],
           ['ATTENDED', 'Đã tham gia', count('ATTENDED'), 'text-emerald-700'],
           ['ABSENT', 'Vắng', count('ABSENT'), 'text-rose-700'],
@@ -90,11 +100,17 @@ export default function StaffParticipations() {
 
       <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
         <div className="lg:col-span-2">
-          <SearchSelect block label="Chọn hoạt động" placeholder="Tất cả hoạt động" value={activityId} onChange={pickActivity} options={activities.map(a => ({ value: String(a.id), label: a.title }))} />
+          <SearchSelect block label="Chọn hoạt động" placeholder="Tất cả hoạt động" value={activityId} onChange={pickActivity} options={activities.filter(inScope).map(a => ({ value: String(a.id), label: a.title }))} />
         </div>
+        <SearchSelect block label="Lọc theo đơn vị tổ chức" placeholder="Tất cả đơn vị" value={unit} onChange={v => { setUnit(v); dropActivity() }} options={units} />
+        <select className="select w-full" aria-label="Lọc theo hình thức" value={mode} onChange={e => { setMode(e.target.value); dropActivity() }}>
+          <option value="">Mọi hình thức</option>
+          <option value="offline">Offline</option>
+          <option value="online">Online</option>
+        </select>
         <input className="input" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
-        {(activityId || status || search)
-          ? <button onClick={() => { pickActivity(''); setStatus(''); setSearch('') }} className="btn-secondary text-sm justify-center">Xóa bộ lọc</button>
+        {(activityId || status || search || unit || mode)
+          ? <button onClick={() => { pickActivity(''); setStatus(''); setSearch(''); setUnit(''); setMode('') }} className="btn-secondary text-sm justify-center">Xóa bộ lọc</button>
           : <div className="hidden lg:block" />}
       </div>
 
@@ -127,7 +143,7 @@ export default function StaffParticipations() {
         </div>
       </details>
 
-      {!loading && filtered.length !== rows.length && <p className="text-xs text-slate-500 mb-2">Đang hiển thị {filtered.length}/{rows.length} lượt</p>}
+      {!loading && filtered.length !== scoped.length && <p className="text-xs text-slate-500 mb-2">Đang hiển thị {filtered.length}/{scoped.length} lượt</p>}
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
