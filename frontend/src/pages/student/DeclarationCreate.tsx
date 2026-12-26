@@ -1,3 +1,4 @@
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from 'antd'
 import { has } from '../../lib/text'
@@ -141,15 +142,32 @@ export default function DeclarationCreate() {
             <>
           <div className="col-span-1 md:col-span-2">
             {absent.length > 0 && (
-              <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
-                <p className="text-sm text-amber-900 mb-2">Bạn đang bị ghi vắng ở các hoạt động dưới đây. Nếu thực tế có tham gia, hãy chọn để khai báo kèm minh chứng.</p>
-                <div className="flex flex-wrap gap-2">
-                  {absent.map(a => (
-                    <button key={a.id} type="button" aria-pressed={form.activityId === a.id} onClick={() => setForm(f => ({ ...f, activityId: a.id }))}
-                      className={`min-h-[36px] rounded-md border px-3 text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 ${form.activityId === a.id ? 'border-blue-600 bg-blue-600 text-white' : 'border-amber-300 bg-white text-slate-800 hover:border-blue-500'}`}>{a.title}</button>
-                  ))}
-                </div>
-              </div>
+              <section aria-label="Hoạt động bị ghi vắng" className="mb-4 rounded-xl border border-slate-200 overflow-hidden">
+                <header className="flex items-start gap-2.5 bg-slate-50 border-b border-slate-200 px-4 py-3">
+                  <ExclamationCircleOutlined className="mt-0.5 text-amber-600" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-800">Hoạt động bạn đang bị ghi vắng</h3>
+                    <p className="text-xs text-slate-500">Nếu thực tế có tham gia, hãy chọn và khai báo kèm minh chứng.</p>
+                  </div>
+                </header>
+                <ul className="divide-y divide-slate-100 max-h-56 overflow-y-auto">
+                  {absent.map(a => {
+                    const on = form.activityId === a.id
+                    return (
+                      <li key={a.id}>
+                        <button type="button" aria-pressed={on} onClick={() => setForm(f => ({ ...f, activityId: a.id }))}
+                          className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 ${on ? 'bg-blue-50' : 'hover:bg-slate-50'}`}>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-medium text-slate-800">{a.title}</span>
+                            <span className="block text-xs text-slate-500">{fmt(a.startAt)}</span>
+                          </span>
+                          <span className={`shrink-0 text-xs font-semibold ${on ? 'text-blue-700' : 'text-blue-600'}`}>{on ? '✓ Đã chọn' : 'Chọn'}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
             )}
             <label htmlFor="declarationcreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Hoạt động <span className="text-red-500">*</span></label>
             <Select id="declarationcreate-f1" showSearch className="w-full" size="large" placeholder="Chọn hoạt động trong danh sách"
