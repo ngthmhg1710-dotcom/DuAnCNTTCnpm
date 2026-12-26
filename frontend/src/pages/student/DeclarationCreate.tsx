@@ -155,13 +155,13 @@ export default function DeclarationCreate() {
                     const on = form.activityId === a.id
                     return (
                       <li key={a.id}>
-                        <button type="button" aria-pressed={on} onClick={() => setForm(f => ({ ...f, activityId: a.id }))}
-                          className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 ${on ? 'bg-blue-50' : 'hover:bg-slate-50'}`}>
+                        <button type="button" aria-pressed={on} onClick={() => setForm(f => ({ ...f, activityId: f.activityId === a.id ? 0 : a.id }))}
+                          className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 ${on ? 'bg-green-50' : 'hover:bg-slate-50'}`}>
                           <span className="min-w-0">
                             <span className="block text-sm font-medium text-slate-800">{a.title}</span>
                             <span className="block text-xs text-slate-500">{fmt(a.startAt)}</span>
                           </span>
-                          <span className={`shrink-0 rounded-lg border border-red-600 px-3 py-1.5 text-xs font-semibold ${on ? 'bg-red-600 text-white' : 'text-red-600'}`}>{on ? '✓ Đã chọn' : 'Chọn'}</span>
+                          <span className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${on ? 'bg-green-700 text-white' : 'bg-amber-400 text-slate-900'}`}>{on ? '✓ Đã chọn' : 'Chọn'}</span>
                         </button>
                       </li>
                     )
