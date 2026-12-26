@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Toast } from '../../components/ui/Toast'
 import { BackLink, PageHeader } from '../../components/ui/PageParts'
 import { DRL_SECTIONS } from '../../data/drl'
-import { createDeclaration, getActivities, getCategories, getDeclaration, updateDeclaration, type Activity, type EvidenceFile } from '../../lib/api'
+import { createDeclaration, getActivities, getCategories, getDeclaration, getStudentRegistrations, updateDeclaration, type Activity, type EvidenceFile } from '../../lib/api'
 import { PaperClipOutlined, FileTextOutlined } from '@ant-design/icons'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }) : '')
@@ -48,6 +48,10 @@ export default function DeclarationCreate() {
   const [activities, setActivities] = useState<Activity[]>([])
   useEffect(() => { getCategories('CRITERIA_GROUP').then(l => { if (l.length) setGroups(l.map(c => c.name)) }).catch(() => {}) }, [])
   useEffect(() => { getActivities().then(list => setActivities(list.filter(a => a.status !== 'Đã hủy' && new Date(a.startAt) <= new Date()))).catch(() => setToast('Không tải được danh sách hoạt động.')) }, [])
+  // Hoạt động sinh viên bị ghi vắng: gợi ý sẵn để khai báo lại nếu thực tế có tham gia.
+  const [absentIds, setAbsentIds] = useState<number[]>([])
+  useEffect(() => { getStudentRegistrations().then(l => setAbsentIds(l.filter(p => p.status === 'Vắng').map(p => p.activityId))).catch(() => {}) }, [])
+  const absent = activities.filter(a => absentIds.includes(a.id))
   // Thông tin hoạt động lấy từ hoạt động đã chọn, sinh viên không sửa được.
   const picked = useMemo(() => activities.find(a => a.id === form.activityId), [activities, form.activityId])
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -136,6 +140,17 @@ export default function DeclarationCreate() {
           ) : (
             <>
           <div className="col-span-1 md:col-span-2">
+            {absent.length > 0 && (
+              <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                <p className="text-sm text-amber-900 mb-2">Bạn đang bị ghi vắng ở các hoạt động dưới đây. Nếu thực tế có tham gia, hãy chọn để khai báo kèm minh chứng.</p>
+                <div className="flex flex-wrap gap-2">
+                  {absent.map(a => (
+                    <button key={a.id} type="button" aria-pressed={form.activityId === a.id} onClick={() => setForm(f => ({ ...f, activityId: a.id }))}
+                      className={`min-h-[36px] rounded-md border px-3 text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 ${form.activityId === a.id ? 'border-blue-600 bg-blue-600 text-white' : 'border-amber-300 bg-white text-slate-800 hover:border-blue-500'}`}>{a.title}</button>
+                  ))}
+                </div>
+              </div>
+            )}
             <label htmlFor="declarationcreate-f1" className="block text-sm font-medium text-slate-700 mb-1.5">Hoạt động <span className="text-red-500">*</span></label>
             <Select id="declarationcreate-f1" showSearch className="w-full" size="large" placeholder="Chọn hoạt động trong danh sách"
               value={form.activityId || undefined} onChange={(v: number) => setForm(f => ({ ...f, activityId: v }))}
