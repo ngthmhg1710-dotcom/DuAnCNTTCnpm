@@ -13,15 +13,6 @@ const PER_PAGE = 9
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
 
-// Giai đoạn theo thời gian thật: 0 đang diễn ra, 1 sắp diễn ra, 2 đã kết thúc/hủy. Không có giờ kết thúc thì tính hết ngày bắt đầu.
-const phase = (a: Activity) => {
-  if (a.status === 'Đã hủy') return 2
-  if (!a.location && !a.endAt) return 0 // online không có hạn: luôn hiển thị trong nhóm đang diễn ra
-  const now = Date.now()
-  const start = new Date(a.startAt)
-  const end = a.endAt ? +new Date(a.endAt) : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1).getTime()
-  return now >= end ? 2 : now >= +start ? 0 : 1
-}
 
 // Khung xương giữ nguyên kích thước thẻ thật nên trang không bị nhảy khi dữ liệu về.
 function SkeletonCard() {
@@ -85,8 +76,8 @@ export default function StudentActivities() {
       (!from || a.startAt.slice(0, 10) >= from) &&
       (!to || a.startAt.slice(0, 10) <= to)
     )
-    // Đang diễn ra và sắp diễn ra (gần nhất trước) lên đầu, đã kết thúc (mới nhất trước) xuống cuối.
-    .sort((x, y) => phase(x) - phase(y) || (phase(x) === 2 ? +new Date(y.startAt) - +new Date(x.startAt) : +new Date(x.startAt) - +new Date(y.startAt)))
+    // Mới nhất (theo thời gian bắt đầu) lên trên.
+    .sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
   const shown = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
   const hasFilter = !!(search || filterType || filterStatus || filterMode || semesterId || from || to)
   const clearFilters = () => { setSearch(''); setFilterType(''); setFilterStatus(''); setFilterMode(''); setSemesterId(''); setFrom(''); setTo('') }
