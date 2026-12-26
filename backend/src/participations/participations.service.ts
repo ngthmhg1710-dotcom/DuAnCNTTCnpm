@@ -80,7 +80,7 @@ export class ParticipationsService {
       if (seen.has(mssv)) continue; // quét trùng
       seen.add(mssv);
       const student = await this.prisma.student.findUnique({ where: { mssv } });
-      if (!student) { errors.push(`Dòng ${i + 2}: không có sinh viên ${mssv}`); continue; }
+      if (!student) { errors.push(`Dòng ${i + 2}: MSSV ${mssv} không tồn tại trong hệ thống`); continue; }
       const key = { studentId_activityId: { studentId: student.id, activityId } };
       const existed = await this.prisma.participation.findUnique({ where: key });
       if (!existed) {

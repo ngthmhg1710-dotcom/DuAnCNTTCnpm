@@ -161,7 +161,7 @@ export default function AdminSynchronization() {
                     <div key={e.id} className="p-3 text-sm space-y-1">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <span className="text-xs text-slate-400">Dòng {e.rowIndex}</span>
+                          <span className="text-xs text-slate-400">Bản ghi {e.rowIndex}</span>
                           {e.key && <span className="ml-2 font-mono text-xs text-slate-700">{e.key}</span>}
                           {e.resolved
                             ? <span className="ml-2 badge bg-green-50 text-green-700 border border-green-200 text-xs">Đã xử lý</span>

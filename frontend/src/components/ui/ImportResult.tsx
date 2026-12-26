@@ -1,4 +1,5 @@
 import { Modal } from './Modal'
+import { importError } from '../../lib/text'
 
 export type ImportResultData = { created: number; updated?: number; errors: string[] }
 
@@ -19,12 +20,12 @@ export default function ImportResult({ result, onClose }: { result: ImportResult
         )}
         <div className={`flex-1 rounded-lg p-3 text-center ${errors.length ? 'bg-red-50 text-red-700' : 'bg-slate-50 text-slate-500'}`}>
           <div className="text-2xl font-bold">{errors.length}</div>
-          <div className="text-xs">Dòng lỗi</div>
+          <div className="text-xs">Cần kiểm tra</div>
         </div>
       </div>
       {errors.length > 0 && (
         <ul className="text-sm text-red-700 space-y-1 max-h-60 overflow-y-auto">
-          {errors.map(e => <li key={e}>• {e}</li>)}
+          {errors.map(e => <li key={e}>• {importError(e)}</li>)}
         </ul>
       )}
       <div className="flex justify-end pt-4">

@@ -4,7 +4,7 @@ import { Toast } from '../../components/ui/Toast'
 import { getActivities, getParticipations, importAttendanceFile, updateParticipationStatus, type Activity, type ParticipationRow } from '../../lib/api'
 import { usePaged } from '../../components/ui/Pagination'
 import SearchSelect from '../../components/ui/SearchSelect'
-import { has } from '../../lib/text'
+import { has, importError } from '../../lib/text'
 
 const STATUS_LABEL: Record<string, string> = {
   REGISTERED: 'Đã đăng ký',
@@ -98,20 +98,22 @@ export default function StaffParticipations() {
         ))}
       </div>
 
-      <div className="card mb-5 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
-        <div className="lg:col-span-2">
+      <div className="card mb-5 p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div className="lg:flex-1 min-w-0">
           <SearchSelect block label="Chọn hoạt động" placeholder="Tất cả hoạt động" value={activityId} onChange={pickActivity} options={activities.filter(inScope).map(a => ({ value: String(a.id), label: a.title }))} />
         </div>
-        <SearchSelect block label="Lọc theo đơn vị tổ chức" placeholder="Tất cả đơn vị" value={unit} onChange={v => { setUnit(v); dropActivity() }} options={units} />
-        <select className="select w-full" aria-label="Lọc theo hình thức" value={mode} onChange={e => { setMode(e.target.value); dropActivity() }}>
+        <div className="lg:w-52 shrink-0">
+          <SearchSelect block label="Lọc theo đơn vị tổ chức" placeholder="Tất cả đơn vị" value={unit} onChange={v => { setUnit(v); dropActivity() }} options={units} />
+        </div>
+        <select className="select w-full lg:w-44 shrink-0 !min-h-[40px] !py-1.5" aria-label="Lọc theo hình thức" value={mode} onChange={e => { setMode(e.target.value); dropActivity() }}>
           <option value="">Mọi hình thức</option>
           <option value="offline">Offline</option>
           <option value="online">Online</option>
         </select>
-        <input className="input" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
+        <input className="input w-full lg:w-60 shrink-0 !min-h-[40px] !py-1.5" type="search" placeholder="Tìm theo tên, MSSV..." aria-label="Tìm sinh viên" value={search} onChange={e => setSearch(e.target.value)} />
         {(activityId || status || search || unit || mode)
-          ? <button onClick={() => { pickActivity(''); setStatus(''); setSearch(''); setUnit(''); setMode('') }} className="btn-secondary text-sm justify-center">Xóa bộ lọc</button>
-          : <div className="hidden lg:block" />}
+          ? <button onClick={() => { pickActivity(''); setStatus(''); setSearch(''); setUnit(''); setMode('') }} className="btn-secondary text-sm justify-center shrink-0 whitespace-nowrap">Xóa bộ lọc</button>
+          : null}
       </div>
 
       {/* Import: thao tác phụ nên gập gọn, mở khi cần */}
@@ -136,8 +138,8 @@ export default function StaffParticipations() {
           </div>
           {result && (
             <div className="mt-3 text-sm" role="status">
-              <div className="font-medium text-slate-800">Đã xác nhận tham gia: {result.updated} sinh viên đã đăng ký, {result.created} sinh viên đến thẳng; {result.errors.length} lỗi.</div>
-              {result.errors.slice(0, 10).map(e => <div key={e} className="text-red-600">{e}</div>)}
+              <div className="font-medium text-slate-800">Đã ghi nhận tham gia cho {result.updated + result.created} sinh viên (đăng ký trước: {result.updated}, không đăng ký trước: {result.created}).{result.errors.length > 0 && ` Có ${result.errors.length} sinh viên không được ghi nhận:`}</div>
+              {result.errors.slice(0, 10).map(e => <div key={e} className="text-red-600">{importError(e)}</div>)}
             </div>
           )}
         </div>
