@@ -119,7 +119,7 @@ export default function StaffActivities() {
   }
 
   const target = pending && activities.find(a => a.id === pending.id)
-  const { rows: pageRows, pager } = usePaged(filtered, [search, category, status, semesterId, from, to].join("|"))
+  const { rows: pageRows, pager } = usePaged(filtered, [search, category, status, semesterId, from, to].join("|"), viewMode === 'grid' ? 12 : 10) // lưới 2/3 cột: 12 thẻ thì kín hàng
 
   return (
     <div className="page-container">
