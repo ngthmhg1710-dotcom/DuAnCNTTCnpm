@@ -282,7 +282,7 @@ export default function StaffActivityCreate() {
           </div>
           <div className="col-span-2">
             <label htmlFor="activitycreate-f8" className="block text-sm font-medium text-slate-700 mb-1.5">{pasted ? 'Nội dung hoạt động (dán nguyên bài đăng, các link sẽ bấm được)' : 'Mô tả hoạt động'}</label>
-            <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[100px] resize-none'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
+            <textarea id="activitycreate-f8" className={pasted ? 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 resize-none overflow-hidden min-h-[240px]' : 'input min-h-[220px] resize-y'} ref={el => { if (el && pasted) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px' } }} placeholder={pasted ? 'Dán nội dung bài đăng vào đây, gồm cả các link form, bản tin…' : 'Nội dung, mục tiêu hoạt động...'} value={form.description} onChange={set('description')} />
           </div>
           <div className="col-span-2">
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
