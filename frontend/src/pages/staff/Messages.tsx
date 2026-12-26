@@ -51,12 +51,15 @@ export default function StaffMessages() {
     getAudience(actIds).then(a => { setAudience(a); setPicked(new Set(a.filter(s => s.active).map(s => s.studentId))) }).catch(() => setToast('Không tải được danh sách sinh viên.'))
   }, [actIds])
 
+  // Chỉ hoạt động chưa kết thúc (đang mở / đóng đăng ký) mới cần nhắc; nháp, ẩn, hủy, đã kết thúc thì không.
+  const remindable = useMemo(() => activities.filter(a => a.status === 'Đang mở' || a.status === 'Đóng đăng ký'), [activities])
+
   const visibleActs = useMemo(() => {
     const q = actSearch.trim().toLowerCase()
-    return activities.filter(a => (!q || has(a.title, q)) && (!actStatus || a.status === actStatus) && (!actUnit || a.unit === actUnit) && (!actMode || !!a.online === (actMode === 'online'))).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
-  }, [activities, actSearch, actStatus, actUnit, actMode])
-  const actUnits = [...new Set(activities.map(a => a.unit).filter(Boolean) as string[])].sort()
-  const actStatuses = [...new Set(activities.map(a => a.status))].sort()
+    return remindable.filter(a => (!q || has(a.title, q)) && (!actStatus || a.status === actStatus) && (!actUnit || a.unit === actUnit) && (!actMode || !!a.online === (actMode === 'online'))).sort((x, y) => +new Date(y.startAt) - +new Date(x.startAt))
+  }, [remindable, actSearch, actStatus, actUnit, actMode])
+  const actUnits = [...new Set(remindable.map(a => a.unit).filter(Boolean) as string[])].sort()
+  const actStatuses = [...new Set(remindable.map(a => a.status))].sort()
 
   const visibleStudents = useMemo(() => {
     const q = stuSearch.trim().toLowerCase()
@@ -136,7 +139,7 @@ export default function StaffMessages() {
 
       {/* Bước 1 */}
       <section className="card p-5 mb-5">
-        <StepHeader n={1} title="Chọn hoạt động" hint="Có thể chọn nhiều hoạt động cùng lúc." right={<Count n={actIds.length} />} />
+        <StepHeader n={1} title="Chọn hoạt động" hint="Chỉ gồm hoạt động chưa kết thúc. Có thể chọn nhiều hoạt động cùng lúc." right={<Count n={actIds.length} />} />
         <div className="flex flex-col sm:flex-row gap-3 mb-3">
           <input className="input flex-1" placeholder="Tìm hoạt động..." value={actSearch} onChange={e => setActSearch(e.target.value)} aria-label="Tìm hoạt động" />
           <SearchSelect label="Lọc theo đơn vị tổ chức" placeholder="Tất cả đơn vị" value={actUnit} onChange={setActUnit} options={actUnits} width={200} />
